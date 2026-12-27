@@ -111,7 +111,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       ],
       checklist: ["Codice >50 righe? Controlla che la riga citata sia quella giusta", "Hai incollato lo stack trace? Se sì, verifica la riga evidenziata", "Vuoi solo fix o anche ottimizzazioni? Scegli Correzione/Revisione"],
       resources: [
-        { label: "Prompt reali → src/lib/analysisPrompts.ts", href: "https://github.com/gabrieleforestieri0912-lab/Semplycode/blob/main/src/lib/analysisPrompts.ts", external: true },
+        { label: "Prompt reali → src/lib/analysisPrompts.ts", href: "https://github.com/gabvertex/Semplycode/blob/main/src/lib/analysisPrompts.ts", external: true },
         { label: "Esempio live → #demo (58 righe)", href: "/#demo" },
         { label: "Tipi di analisi in Chat AI", href: "/chat" },
       ],
@@ -141,7 +141,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       ],
       checklist: ["Code >50 lines? Check cited line is correct", "Pasted a stack trace? Verify highlighted line", "Want fixes only or also optimizations? Pick Correction/Revision"],
       resources: [
-        { label: "Real prompts → src/lib/analysisPrompts.ts", href: "https://github.com/gabrieleforestieri0912-lab/Semplycode/blob/main/src/lib/analysisPrompts.ts", external: true },
+        { label: "Real prompts → src/lib/analysisPrompts.ts", href: "https://github.com/gabvertex/Semplycode/blob/main/src/lib/analysisPrompts.ts", external: true },
         { label: "Live example → #demo (58 lines)", href: "/#demo" },
         { label: "Analysis types in Chat AI", href: "/chat" },
       ],
@@ -175,7 +175,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       resources: [
         { label: "Cassetto → /notes", href: "/notes" },
         { label: "Cronologia → /dashboard", href: "/dashboard" },
-        { label: "Esportazione → src/lib/exportUtils.ts", href: "https://github.com/gabrieleforestieri0912-lab/Semplycode/blob/main/src/lib/exportUtils.ts", external: true },
+        { label: "Esportazione → src/lib/exportUtils.ts", href: "https://github.com/gabvertex/Semplycode/blob/main/src/lib/exportUtils.ts", external: true },
       ],
       cta: "Continua a chattare — chiedi “perché”",
     },
@@ -205,7 +205,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       resources: [
         { label: "Drawer → /notes", href: "/notes" },
         { label: "History → /dashboard", href: "/dashboard" },
-        { label: "Export → src/lib/exportUtils.ts", href: "https://github.com/gabrieleforestieri0912-lab/Semplycode/blob/main/src/lib/exportUtils.ts", external: true },
+        { label: "Export → src/lib/exportUtils.ts", href: "https://github.com/gabvertex/Semplycode/blob/main/src/lib/exportUtils.ts", external: true },
       ],
       cta: "Keep chatting — ask “why”",
     },
