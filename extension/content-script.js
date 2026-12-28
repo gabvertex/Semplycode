@@ -74,8 +74,9 @@ function showFloatButton(rect, text) {
   btn.append(t('floatAnalyze'));
   btn.title = t('floatTitle');
 
-  const top = Math.min(rect.bottom + 8, window.innerHeight - 48);
-  const left = Math.min(rect.left + rect.width / 2 - 110, window.innerWidth - 230);
+  document.body.appendChild(btn);
+  const top = Math.min(rect.bottom + 8, window.innerHeight - btn.offsetHeight - 8);
+  const left = Math.min(rect.left + (rect.width - btn.offsetWidth) / 2, window.innerWidth - btn.offsetWidth - 8);
   btn.style.top = `${Math.max(8, top)}px`;
   btn.style.left = `${Math.max(8, left)}px`;
 
@@ -96,7 +97,6 @@ function showFloatButton(rect, text) {
   });
 
   floatBtn = btn;
-  document.body.appendChild(btn);
 }
 
 function onSelectionEnd(point) {

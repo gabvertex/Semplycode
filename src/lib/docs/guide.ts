@@ -254,7 +254,7 @@ const it: DocsCopy = {
     },
     {
       id: 'estensione',
-      title: 'Estensione Chrome',
+      title: 'Estensione Chrome (prossimamente)',
       blocks: [
         {
           type: 'p',
@@ -262,17 +262,7 @@ const it: DocsCopy = {
         },
         {
           type: 'note',
-          text: 'L’estensione non è ancora sul Chrome Web Store. Per provarla adesso devi caricarla a mano dalla cartella `extension` del progetto.',
-        },
-        { type: 'h3', text: 'Installazione manuale' },
-        {
-          type: 'steps',
-          items: [
-            'Apri `chrome://extensions` in Chrome.',
-            'Attiva **Modalità sviluppatore** in alto a destra.',
-            'Premi **Carica estensione non pacchettizzata** e scegli la cartella `extension`.',
-            'Fissa l’icona di Semplycode nella barra delle estensioni e cliccala per aprire il pannello.',
-          ],
+          text: 'Prossimamente: l’estensione non è ancora sul Chrome Web Store. Qui sotto trovi come funzionerà.',
         },
         { type: 'h3', text: 'Accesso' },
         {
@@ -289,7 +279,7 @@ const it: DocsCopy = {
           type: 'list',
           items: [
             'Seleziona del codice su una pagina, clic destro, **Spiega con Semplycode AI**. Il pannello si apre con il codice già nell’editor.',
-            'Nel pannello hai le stesse modalità della webapp; sotto la risposta trovi **Salva nel cassetto** e **Copia**. Da una nota puoi aprirla nella webapp.',
+            'Nel pannello hai le stesse modalità della webapp; sopra la chat trovi **Salva nel cassetto** e **Copia**. Da una nota puoi aprirla nella webapp.',
             'La scheda Cassetto mostra le tue note; il pulsante [[?]] fa ripartire il tour guidato.',
           ],
         },
@@ -651,7 +641,7 @@ const en: DocsCopy = {
     },
     {
       id: 'estensione',
-      title: 'Chrome extension',
+      title: 'Chrome extension (coming soon)',
       blocks: [
         {
           type: 'p',
@@ -659,17 +649,7 @@ const en: DocsCopy = {
         },
         {
           type: 'note',
-          text: 'The extension is not on the Chrome Web Store yet. To try it now, load it manually from the project’s `extension` folder.',
-        },
-        { type: 'h3', text: 'Manual install' },
-        {
-          type: 'steps',
-          items: [
-            'Open `chrome://extensions` in Chrome.',
-            'Turn on **Developer mode** in the top right corner.',
-            'Press **Load unpacked** and pick the `extension` folder.',
-            'Pin the Semplycode icon in the extensions bar and click it to open the panel.',
-          ],
+          text: 'Coming soon: the extension is not on the Chrome Web Store yet. Below is how it will work.',
         },
         { type: 'h3', text: 'Signing in' },
         {
@@ -686,7 +666,7 @@ const en: DocsCopy = {
           type: 'list',
           items: [
             'Select code on a page, right-click, **Explain with Semplycode AI**. The panel opens with the code already in the editor.',
-            'The panel has the same modes as the web app; under the answer you find **Save to drawer** and **Copy**. From a note you can open it in the web app.',
+            'The panel has the same modes as the web app; above the chat you find **Save to drawer** and **Copy**. From a note you can open it in the web app.',
             'The Drawer tab shows your notes; the [[?]] button replays the guided tour.',
           ],
         },

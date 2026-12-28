@@ -420,7 +420,7 @@ function renderPlans() {
           <span class="plan-card-tokens">${escapeHtml(planTokens(plan))} <span style="font-weight:500;color:var(--text-faint);">${escapeHtml(t(plan.tokensNote))}</span></span>
         </div>
         <div class="plan-card-price">
-          ${escapeHtml(plan.price === "0" ? t("planAlwaysFree") : t("planPerMonth", plan.price))}
+          ${escapeHtml(plan.price === "—" ? "" : plan.price === "0" ? t("planAlwaysFree") : t("planPerMonth", plan.price))}
         </div>
         <ul class="plan-card-features">
           ${plan.features.map((f) => `<li>${escapeHtml(t(f))}</li>`).join("")}
@@ -509,20 +509,9 @@ function positionSpotlight(step) {
     `0 0 0 2px var(--primary), 0 0 0 5px rgba(16, 185, 129, 0.3)`;
 
   const viewport = { w: window.innerWidth, h: window.innerHeight };
-  const tooltipW = 320;
-  const tooltipH = 200;
-  const gap = 12;
-
-  let leftPos = rect.left + rect.width / 2 - tooltipW / 2;
-  leftPos = Math.max(12, Math.min(viewport.w - tooltipW - 12, leftPos));
-
-  let topPos;
-  if (rect.top > tooltipH + gap * 2) {
-    topPos = rect.top - tooltipH - gap;
-  } else {
-    topPos = rect.bottom + gap;
-  }
-  topPos = Math.max(12, Math.min(viewport.h - tooltipH - 12, topPos));
+  // Tutti i passi indicano un pulsante della barra di sinistra: il riquadro va alla sua destra.
+  const leftPos = Math.max(12, Math.min(viewport.w - tooltip.offsetWidth - 8, left + width + 12));
+  const topPos = Math.max(12, Math.min(viewport.h - tooltip.offsetHeight - 12, rect.top));
 
   tooltip.style.left = leftPos + "px";
   tooltip.style.top = topPos + "px";
@@ -786,7 +775,13 @@ function renderMarkdown(text) {
   if (!text) return "";
   let html = escapeHtml(text);
 
-  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+  // I blocchi di codice restano fuori dalle regole sotto: un commento "# ..."
+  // non è un titolo. Il blocco può essere ancora aperto mentre l'AI scrive.
+  const blocks = [];
+  html = html.replace(/```[^\n`]*\n([\s\S]*?)(?:\n?```|$)/g, (_, code) => {
+    blocks.push(`<pre><code>${code}</code></pre>`);
+    return `<pre>${blocks.length - 1}</pre>`;
+  });
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   html = html.replace(/^### (.+)$/gm, "<h4>$1</h4>");
   html = html.replace(/^## (.+)$/gm, "<h3>$1</h3>");
@@ -815,6 +810,10 @@ function renderMarkdown(text) {
 
   html = html.replace(/\n\n/g, "</p><p>");
   html = html.replace(/\n/g, "<br>");
+  // Titoli, elenchi e blocchi hanno già i loro margini: niente a capo attorno.
+  html = html.replace(/(?:<br>|<\/p><p>)*(<(?:h[2-4]|ul|ol|pre|blockquote|hr)>)/g, "$1");
+  html = html.replace(/(<\/(?:h[2-4]|ul|ol|pre|blockquote)>|<hr>)(?:<br>|<\/p><p>)*/g, "$1");
+  html = html.replace(/<pre>(\d+)<\/pre>/g, (_, i) => blocks[i]);
 
   if (!html.startsWith("<")) {
     html = `<p>${html}</p>`;
@@ -1239,11 +1238,11 @@ async function openNoteDetail(noteId) {
       <div class="notes-detail-card">
         <div class="note-title">${escapeHtml(n.title || t("noteDefaultTitle"))}</div>
         <div class="note-meta">${escapeHtml(n.language)} · ${new Date(n.created_at).toLocaleDateString(t("dateLocale"))}${sourceHost ? ` · ${escapeHtml(t("noteFrom", sourceHost))}` : ""}</div>
-        ${(n.categories || []).length ? `<div style="margin-bottom:10px;">${n.categories.map((c) => `<span class="notes-chip">${escapeHtml(c.name)}</span>`).join("")}</div>` : ""}
+        ${(n.categories || []).length ? `<div class="notes-item-cats">${n.categories.map((c) => `<span class="notes-chip">${escapeHtml(c.name)}</span>`).join("")}</div>` : ""}
         <div class="notes-label">${escapeHtml(t("noteOriginalCode"))}</div>
         <pre class="notes-code">${escapeHtml(n.snippet_code)}</pre>
         <div class="notes-label">${escapeHtml(t("noteExplanation"))}</div>
-        <div class="notes-explain">${escapeHtml(n.explanation).replace(/\n/g, "<br/>")}</div>
+        <div class="notes-explain">${renderMarkdown(n.explanation)}</div>
         ${n.related && n.related.length ? `<div class="notes-label">${escapeHtml(t("noteRelated"))}</div>${n.related.map((r) => `<div class="notes-related">${escapeHtml(r.title)}</div>`).join("")}` : ""}
         <div class="note-actions">
           <button id="notes-open-webapp" class="btn btn-primary">${escapeHtml(t("noteOpenWebapp"))}</button>
@@ -1356,6 +1355,8 @@ function populateAccount() {
 
   if (chip) chip.style.display = "inline-flex";
   if (userEmailEl) userEmailEl.textContent = currentUser?.email || t("guest");
+  if (chip) chip.title = currentUser?.email || "";
+  document.querySelector('[data-action="login"]').hidden = !!currentUser;
   if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
 
   updateAccountSummary();

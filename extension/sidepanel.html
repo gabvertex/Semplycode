@@ -158,8 +158,6 @@
               <option value="revision" data-i18n="modeRevision">Revisione</option>
               <option value="creation" data-i18n="modeCreation">Creazione</option>
             </select>
-            <button id="copy-note-btn" class="btn btn-soft" title="Copia l'ultima risposta" data-i18n-title="copyTitle" data-i18n="copy">Copia</button>
-            <button id="save-note-btn" class="btn btn-ghost" data-i18n="saveToDrawer">Salva nel cassetto</button>
             <button id="analyze-btn" class="btn btn-primary">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span data-i18n="analyze">Analizza</span>
@@ -180,6 +178,10 @@
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
             <span data-i18n="chatLabel">Chat AI</span>
+            <div class="toolbar-actions">
+              <button id="copy-note-btn" class="btn btn-soft" title="Copia l'ultima risposta" data-i18n-title="copyTitle" data-i18n="copy">Copia</button>
+              <button id="save-note-btn" class="btn btn-ghost" data-i18n="saveToDrawer">Salva nel cassetto</button>
+            </div>
           </div>
           <div id="chat-messages"></div>
           <div class="chat-input-row">

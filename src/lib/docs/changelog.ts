@@ -38,6 +38,10 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Estensione: niente più testi sovrapposti o tagliati nel pannello stretto, in chat, note, account, accesso e guida',
+          en: 'Extension: no more overlapping or cut-off text in the narrow panel, across chat, notes, account, sign-in and tour',
+        },
+        {
           it: 'L’AI risponde nella lingua dell’interfaccia: prima chi usava il sito in inglese poteva ricevere risposte in italiano',
           en: 'The AI answers in the interface language: before, people using the site in English could get answers in Italian',
         },
@@ -161,6 +165,10 @@ export const RELEASES: Release[] = [
         },
       ],
       changed: [
+        {
+          it: 'Estensione Chrome indicata come “Prossimamente” finché non è sul Chrome Web Store',
+          en: 'Chrome extension marked as “Coming soon” until it’s on the Chrome Web Store',
+        },
         {
           it: 'Home riordinata: prima il prodotto in azione, poi la prova, le funzioni, i prezzi e le domande',
           en: 'Home page reordered: first the product at work, then the demo, features, pricing and questions',
