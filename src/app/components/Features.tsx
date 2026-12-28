@@ -78,7 +78,7 @@ const COPY = {
   },
 };
 
-const row = 'grid items-center gap-8 border-t border-rule py-12 md:py-16 lg:grid-cols-2 lg:gap-16';
+const row = 'grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-16';
 const h3 = 'mb-3 text-xl font-semibold text-ink sm:text-2xl';
 const body = 'text-[15px] leading-relaxed text-ink-2 sm:text-base';
 const panel = 'overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
@@ -88,7 +88,7 @@ const Features = () => {
   const t = COPY[language === 'en' ? 'en' : 'it'];
 
   return (
-    <section id="funzionalita" className="scroll-mt-16 bg-raised py-20 md:py-28">
+    <section id="funzionalita" className="scroll-mt-16 bg-page py-20 md:py-28">
       <div className="container mx-auto max-w-6xl">
         <div className="mb-4 max-w-2xl md:mb-8">
           <h2 className="mb-4 text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
@@ -219,7 +219,7 @@ const Features = () => {
             name="drawer"
             poster={drawer}
             sizes="(min-width: 640px) 440px, 80vw"
-            className="mx-auto w-full max-w-[440px] cursor-pointer lg:order-1"
+            className="mx-auto w-full max-w-[440px] cursor-pointer drop-shadow-[0_0_1px_rgba(15,23,42,0.45)] lg:order-1"
           />
         </div>
       </div>

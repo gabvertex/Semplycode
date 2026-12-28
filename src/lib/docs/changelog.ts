@@ -138,6 +138,10 @@ export const RELEASES: Release[] = [
       ],
       changed: [
         {
+          it: 'Home senza linee e fasce di colore tra una sezione e l’altra',
+          en: 'Home page without lines or color bands between sections',
+        },
+        {
           it: 'Il modulo di supporto invia le email con FormSubmit al posto di Resend',
           en: 'The support form sends emails through FormSubmit instead of Resend',
         },

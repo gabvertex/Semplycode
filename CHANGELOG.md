@@ -24,6 +24,7 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Home senza linee e fasce di colore tra una sezione e l’altra
 - Il modulo di supporto invia le email con FormSubmit al posto di Resend
 - Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace
 - Nuovo avatar della chat demo: le graffe del marchio, con un cursore che lampeggia mentre l’AI scrive

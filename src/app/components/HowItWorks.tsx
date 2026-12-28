@@ -81,11 +81,11 @@ const HowItWorks = () => {
         </div>
 
         {/* I tre passi sono una sequenza: numerati come righe di codice */}
-        <ol className="grid grid-cols-1 border-t border-rule md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-16">
           {t.steps.map((step, i) => (
             <li
               key={step.slug}
-              className="flex flex-col border-b border-rule py-8 md:border-b-0 md:px-8 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l"
+              className="flex flex-col"
             >
               <span className="mb-5 font-mono text-sm tabular-nums text-muted">{i + 1}</span>
               <Scene3D {...STEPS_3D[i]} sizes="280px" className="mb-6 w-full max-w-[280px]" replayOnHover />

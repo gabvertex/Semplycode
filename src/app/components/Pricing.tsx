@@ -280,7 +280,7 @@ const Pricing = () => {
   };
 
   return (
-    <section id="prezzi" className="scroll-mt-16 bg-raised py-20 md:py-28">
+    <section id="prezzi" className="scroll-mt-16 bg-page py-20 md:py-28">
       <div className="container mx-auto max-w-6xl">
         <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
@@ -290,7 +290,7 @@ const Pricing = () => {
             <p className="text-base leading-relaxed text-ink-2 sm:text-lg">{current.subtitle}</p>
           </div>
 
-          <div role="group" aria-label={current.title} className="inline-flex shrink-0 self-start rounded-lg border border-rule bg-page p-1 text-sm md:self-auto">
+          <div role="group" aria-label={current.title} className="inline-flex shrink-0 self-start rounded-lg border border-rule bg-raised p-1 text-sm md:self-auto">
             {(["monthly", "annual"] as const).map((cycle) => (
               <button
                 key={cycle}
@@ -389,7 +389,7 @@ const Pricing = () => {
           })}
         </div>
 
-        <div className="mt-10 grid gap-6 border-t border-rule pt-8 md:grid-cols-[1fr_auto] md:items-start">
+        <div className="mt-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-start">
           <div className="max-w-2xl">
             <h3 className="mb-1.5 text-sm font-medium text-ink">{current.creditsTitle}</h3>
             <p className="text-sm leading-relaxed text-ink-2">{current.creditsText}</p>
