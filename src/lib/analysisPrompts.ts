@@ -126,6 +126,19 @@ const STRUCTURE_BY_TYPE: Record<string, string> = {
   creation: BASE_CREATION,
 };
 
+/** Un blocco per file, con il suo percorso: le righe si contano da 1 in ognuno. */
+export function buildFilesPrompt(
+  files: { name: string; path?: string; content: string; language: string }[],
+  en: boolean,
+): string {
+  const intro = en
+    ? `Analyze these ${files.length} files and, where relevant, the relationships between them. For each issue give the file and the line, counted from 1 in each file.`
+    : `Analizza questi ${files.length} file e, se pertinenti, le relazioni tra di essi. Per ogni problema indica il file e la riga, contata da 1 in ciascun file.`;
+  // Quattro apici: un file Markdown contiene già blocchi da tre.
+  const blocks = files.map((f) => `${f.path ?? f.name}\n\`\`\`\`${f.language}\n${f.content}\n\`\`\`\``);
+  return [intro, ...blocks].join('\n\n');
+}
+
 export function buildAnalysisSystemPrompt({
   analysisType = 'correction',
   lang = 'javascript',

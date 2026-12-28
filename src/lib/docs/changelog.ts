@@ -38,6 +38,14 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri',
+          en: 'With several files uploaded, the analysis reads all of them: before, the AI got the contents of the first and only the names of the others',
+        },
+        {
+          it: 'Se il codice supera la lunghezza del piano, il messaggio dice qual è il limite',
+          en: 'When the code is too long for your plan, the message says what the limit is',
+        },
+        {
           it: 'Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme',
           en: 'You can open another chat while the AI is answering: each answer lands in its own conversation, even with several requests at once',
         },

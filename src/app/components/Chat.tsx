@@ -16,7 +16,7 @@ import Onboarding, { ONBOARDING_KEY } from "./Onboarding";
 import QuotaBadge from "./QuotaBadge";
 import CodeApplyModal from "./playground/CodeApplyModal";
 import ModePicker from "./ModePicker";
-import { buildAnalysisSystemPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
+import { buildAnalysisSystemPrompt, buildFilesPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
 import { postChat, postChatStream } from "@/lib/playgroundApi";
 import { mergeSuggestion } from "@/lib/codeMerge";
 import {
@@ -1203,7 +1203,7 @@ export default function Chat() {
   }[uiLang];
   const getLimitText = (code?: string, serverMessage?: string): string => {
     if (code === "GUEST_LIMIT") return t.limitGuest;
-    if (code === "PLAN_LIMIT") return t.limitPlan;
+    if (code === "PLAN_LIMIT") return serverMessage || t.limitPlan;
     if (uiLang === "en") return t.limitGeneric;
     return serverMessage || t.limitGeneric;
   };
@@ -1360,7 +1360,7 @@ export default function Chat() {
       setUploadedFiles(updated);
       setCode(buildCombinedCodeFromFiles(updated));
       setDetectedLang(updated[idx]?.language || detectLanguage(finalCode));
-      performAutoAnalysisRef.current?.(finalCode, updated[idx]?.language, updated);
+      performAutoAnalysisRef.current?.(finalCode, updated[idx]?.language);
     } else {
       const result = mergeSuggestion(code, suggested);
       if (!result.safe) {
@@ -1453,7 +1453,7 @@ export default function Chat() {
       const isMod = e.ctrlKey || e.metaKey;
       if (isMod && e.key === "Enter") {
         e.preventDefault();
-        if (code.trim()) performAutoAnalysisRef.current?.(code);
+        if (code.trim()) performAutoAnalysisRef.current?.(code, undefined, uploadedFiles);
       }
       if (isMod && (e.key === "s" || e.key === "S")) {
         e.preventDefault();
@@ -1642,7 +1642,7 @@ export default function Chat() {
       setMessages(withoutAi);
       sendChatMessage(lastUserMessage.content);
     } else {
-      performAutoAnalysis(code);
+      performAutoAnalysis(code, undefined, uploadedFiles);
     }
   };
 
@@ -1800,9 +1800,8 @@ export default function Chat() {
     clearMessages();
     setInsightsTab("full");
 
-    const firstFile = fileData[0];
-    if (autoAnalyze && firstFile && firstFile.content.trim().length > 5) {
-      performAutoAnalysisRef.current?.(firstFile.content, firstFile.language, fileData);
+    if (autoAnalyze && fileData.some((f) => f.content.trim().length > 5)) {
+      performAutoAnalysisRef.current?.(combined, fileData[0].language, fileData);
     }
   };
 
@@ -2028,11 +2027,14 @@ export default function Chat() {
     }
   };
 
+  /** Con `sourceFiles` analizza tutti i file; senza, solo `inputCode` (es. dopo una modifica a un file, per non rimandarli tutti). */
   const performAutoAnalysis = async (
-    currentCode: string,
+    inputCode: string,
     langOverride?: string,
-    sourceFiles: FileInfo[] = uploadedFiles,
+    sourceFiles: FileInfo[] = [],
   ) => {
+    const multiFile = sourceFiles.length > 1;
+    const currentCode = sourceFiles.length === 1 ? sourceFiles[0].content : inputCode;
     if (!currentCode || !currentCode.trim() || currentCode.length < 5) return;
 
     const key = threadKey;
@@ -2050,12 +2052,6 @@ export default function Chat() {
     const lineCount = currentCode.split("\n").length;
     const needsLineRefs = lineCount > 50;
     const en = uiLang === "en";
-    const filesNote =
-      sourceFiles.length > 0
-        ? en
-          ? `\n\nSource: ${sourceFiles.length} uploaded file(s) (${sourceFiles.map((f) => f.name).join(", ")}). Analyze each file and, where relevant, the relationships between them.`
-          : `\n\nOrigine: ${sourceFiles.length} file caricato/i (${sourceFiles.map((f) => f.name).join(", ")}). Analizza ogni file e, se pertinenti, le relazioni tra di essi.`
-        : "";
     const errorNote =
       errorContext.trim() && (analysisType === "debug" || errorContext.trim())
         ? en
@@ -2079,9 +2075,11 @@ export default function Chat() {
           { role: "system", content: systemPrompt },
           {
             role: "user",
-            content: uiLang === "en"
-              ? `Analyze this ${lang} code (${lineCount} lines):${filesNote}${errorNote}\n\n\`\`\`${lang}\n${currentCode}\n\`\`\``
-              : `Analizza questo codice ${lang} (${lineCount} righe):${filesNote}${errorNote}\n\n\`\`\`${lang}\n${currentCode}\n\`\`\``,
+            content: multiFile
+              ? buildFilesPrompt(sourceFiles, en) + errorNote
+              : en
+              ? `Analyze this ${lang} code (${lineCount} lines):${errorNote}\n\n\`\`\`${lang}\n${currentCode}\n\`\`\``
+              : `Analizza questo codice ${lang} (${lineCount} righe):${errorNote}\n\n\`\`\`${lang}\n${currentCode}\n\`\`\``,
           },
         ],
         (chunk) => {
@@ -2096,7 +2094,9 @@ export default function Chat() {
 
           if (user?.email) {
             saveThread(key, [{ role: "assistant", content: cleaned }], {
-              title: currentCode.slice(0, 40) + (currentCode.length > 40 ? "..." : ""),
+              title: multiFile
+                ? sourceFiles.map((f) => f.name).join(", ").slice(0, 80)
+                : currentCode.slice(0, 40) + (currentCode.length > 40 ? "..." : ""),
               language: lang,
             });
           }
@@ -3869,7 +3869,7 @@ export default function Chat() {
               setCode(buildCombinedCodeFromFiles(updated));
               setDetectedLang(updated[idx]?.language || detectLanguage(newCode));
               setApplyModal(null);
-              performAutoAnalysisRef.current?.(newCode, updated[idx]?.language, updated);
+              performAutoAnalysisRef.current?.(newCode, updated[idx]?.language);
             } else {
               setCode(newCode);
               setDetectedLang(detectLanguage(newCode));

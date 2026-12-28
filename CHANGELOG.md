@@ -35,6 +35,8 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri
+- Se il codice supera la lunghezza del piano, il messaggio dice qual è il limite
 - Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme
 - La chat su computer è di nuovo leggibile dagli screen reader
 - Estensione: il riconoscimento del codice trova anche frammenti brevi e non scambia più il testo normale per codice
