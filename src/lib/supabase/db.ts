@@ -1,5 +1,6 @@
 import { getServiceClient } from './service';
 import type { User, ChatHistory, ShareLink } from './types';
+import { isNewMonth } from '@/lib/tokenBudget';
 
 // ─── USERS ───────────────────────────────────────────
 
@@ -65,6 +66,27 @@ export async function updateUser(email: string, updates: Partial<User>) {
     .single();
   if (error) throw error;
   return data as User;
+}
+
+/**
+ * Aggiunge token al mese in corso. Scrive solo se il totale non è cambiato dalla
+ * lettura, altrimenti rilegge: due risposte che finiscono insieme contano entrambe.
+ */
+export async function addUserTokens(email: string, amount: number) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const user = await findUserByEmail(email);
+    if (!user) return;
+    const current = isNewMonth(user.tokens_period_start) ? 0 : user.tokens_used_month;
+    const { data, error } = await getServiceClient()
+      .from('users')
+      .update({ tokens_used_month: current + amount, tokens_period_start: new Date().toISOString() })
+      .eq('id', user.id)
+      .eq('tokens_used_month', user.tokens_used_month)
+      .select('id');
+    if (error) throw error;
+    if (data.length > 0) return;
+  }
+  throw new Error('troppe scritture contemporanee');
 }
 
 export async function getUserStats(email: string) {

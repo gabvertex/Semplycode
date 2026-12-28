@@ -38,6 +38,10 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme',
+          en: 'You can open another chat while the AI is answering: each answer lands in its own conversation, even with several requests at once',
+        },
+        {
           it: 'La chat su computer è di nuovo leggibile dagli screen reader',
           en: 'The desktop chat is readable by screen readers again',
         },

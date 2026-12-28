@@ -35,6 +35,7 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme
 - La chat su computer è di nuovo leggibile dagli screen reader
 - Estensione: il riconoscimento del codice trova anche frammenti brevi e non scambia più il testo normale per codice
 - Estensione: piano e crediti si caricano, ogni selezione viene analizzata una sola volta e gli a capo del codice restano al loro posto

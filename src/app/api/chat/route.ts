@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { addTokens, peekTokens } from '@/lib/rateLimiter';
 import { getAuthUser } from '@/lib/api-auth';
 import { GUEST_COOKIE, generateGuestId } from '@/lib/guestSession';
-import { findUserByEmail, updateUser } from '@/lib/supabase/db';
+import { addUserTokens, findUserByEmail, updateUser } from '@/lib/supabase/db';
 import { chatWithAI, chatWithAIStream, type ChatMessage } from '@/lib/ai-provider';
 import {
   GUEST_DAILY_TOKEN_BUDGET,
@@ -221,16 +221,8 @@ export async function POST(req: NextRequest) {
       const total = inputTokens + outputTokens;
 
       if (email && plan) {
-        const budget = getPlanTokenBudget(plan);
-        if (budget !== null) {
-          const user = await findUserByEmail(email).catch(() => null);
-          if (user) {
-            const current = isNewMonth(user.tokens_period_start) ? 0 : (user.tokens_used_month || 0);
-            await updateUser(email, {
-              tokens_used_month: current + total,
-              tokens_period_start: new Date().toISOString(),
-            }).catch(() => {});
-          }
+        if (getPlanTokenBudget(plan) !== null) {
+          await addUserTokens(email, total).catch((err) => console.error('Crediti non registrati:', err));
         }
         return;
       }

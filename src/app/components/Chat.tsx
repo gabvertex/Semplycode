@@ -17,7 +17,7 @@ import QuotaBadge from "./QuotaBadge";
 import CodeApplyModal from "./playground/CodeApplyModal";
 import ModePicker from "./ModePicker";
 import { buildAnalysisSystemPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
-import { postChat, postChatStream, formatApiError } from "@/lib/playgroundApi";
+import { postChat, postChatStream } from "@/lib/playgroundApi";
 import { mergeSuggestion } from "@/lib/codeMerge";
 import {
   MessageSquare,
@@ -167,6 +167,22 @@ interface ChatHistoryItem {
   messages?: Message[];
   language?: string;
 }
+
+/** Una conversazione aperta: ognuna ha la sua risposta in corso, anche se non è quella a schermo. */
+interface ChatThread {
+  messages: Message[];
+  startedAt: number | null;
+  chatId: string | null;
+  /** Codice analizzato: apre la chat salvata, ma non si vede nel pannello. */
+  intro?: Message;
+  editor?: { code: string; files: FileInfo[]; fileIndex: number; language: string };
+}
+
+const EMPTY_THREAD: ChatThread = { messages: [], startedAt: null, chatId: null };
+
+const RunningIcon = ({ label }: { label: string }) => (
+  <Loader2 size={13} role="img" aria-label={label} className="animate-spin text-primary shrink-0" />
+);
 
 interface RenameState {
   chatId: string;
@@ -852,15 +868,48 @@ export default function Chat() {
   };
   const [code, setCode] = useState("");
   const [detectedLang, setDetectedLang] = useState("javascript");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [threads, setThreads] = useState<Record<string, ChatThread>>({});
+  const [threadKey, setThreadKey] = useState("first");
+  // Le risposte arrivano dopo il render che le ha chieste: leggono da qui lo stato attuale.
+  const threadsRef = useRef(threads);
+  const runsRef = useRef<Record<string, AbortController>>({});
+  const { messages, startedAt: loadingStartedAt, chatId: currentChatId } = threads[threadKey] ?? EMPTY_THREAD;
+  const isLoading = loadingStartedAt !== null;
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingStartedAt, setLoadingStartedAt] = useState<number | null>(null);
+  const patchThread = (key: string, patch: Partial<ChatThread>) => {
+    threadsRef.current = {
+      ...threadsRef.current,
+      [key]: { ...(threadsRef.current[key] ?? EMPTY_THREAD), ...patch },
+    };
+    setThreads(threadsRef.current);
+  };
+
+  const setMessages = (next: Message[]) => patchThread(threadKey, { messages: next });
+
+  /** Nella stessa conversazione una nuova richiesta sostituisce quella in corso. */
+  const startRun = (key: string, patch: Partial<ChatThread>) => {
+    runsRef.current[key]?.abort();
+    const run = new AbortController();
+    runsRef.current[key] = run;
+    patchThread(key, { ...patch, startedAt: Date.now() });
+    return run.signal;
+  };
+
+  const clearMessages = () => {
+    runsRef.current[threadKey]?.abort();
+    patchThread(threadKey, { messages: [], startedAt: null, chatId: null, intro: undefined });
+  };
+
+  const setLastAnswer = (key: string, content: string) => {
+    const list = threadsRef.current[key]?.messages ?? [];
+    if (list[list.length - 1]?.role !== "assistant") return;
+    patchThread(key, { messages: [...list.slice(0, -1), { role: "assistant", content, _streamed: true }] });
+  };
+
   const [elapsedSec, setElapsedSec] = useState(0);
   const [chatHistory, setChatHistory] = useState<ChatHistoryItem[]>([]);
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [historySearch, setHistorySearch] = useState("");
-  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [user, setUser] = useState<UserInfo | null>(null);
   const [chatInput, setChatInput] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -880,13 +929,12 @@ export default function Chat() {
 
   // Secondaggio elaborazione: parte quando isLoading diventa true, si azzera alla fine.
   useEffect(() => {
-    if (!isLoading || loadingStartedAt === null) return;
-    setElapsedSec(0);
-    const timer = setInterval(() => {
-      setElapsedSec(Math.floor((Date.now() - (loadingStartedAt as number)) / 1000));
-    }, 500);
+    if (loadingStartedAt === null) return;
+    const tick = () => setElapsedSec(Math.floor((Date.now() - loadingStartedAt) / 1000));
+    tick();
+    const timer = setInterval(tick, 500);
     return () => clearInterval(timer);
-  }, [isLoading, loadingStartedAt]);
+  }, [loadingStartedAt]);
 
   const [insightsTab, setInsightsTab] = useState<"full" | "files">("full");
   const [showGithubComposer, setShowGithubComposer] = useState(false);
@@ -920,6 +968,8 @@ export default function Chat() {
   const t = {
     it: {
       newChat: "Nuova Chat",
+      openChats: "Aperte",
+      answering: "Risposta in corso",
       newChatA11y: "Nuova chat",
       searchChats: "Cerca chat",
       searchChatsPlaceholder: "Cerca chat...",
@@ -1035,6 +1085,8 @@ export default function Chat() {
     },
     en: {
       newChat: "New Chat",
+      openChats: "Open",
+      answering: "Answering",
       newChatA11y: "New chat",
       searchChats: "Search chats",
       searchChatsPlaceholder: "Search chats...",
@@ -1442,13 +1494,82 @@ export default function Chat() {
     }
   };
 
+  /** Passa a un'altra conversazione: quella che lasci tiene il suo codice e la sua risposta in corso. */
+  const openThread = (key: string, language = "javascript") => {
+    if (key === threadKey) return;
+    debouncedRef.current.cancel();
+    patchThread(threadKey, {
+      editor: { code, files: uploadedFiles, fileIndex: activeFileIndex, language: detectedLang },
+    });
+    const editor = threadsRef.current[key]?.editor;
+    setCode(editor?.code ?? "");
+    setUploadedFiles(editor?.files ?? []);
+    setActiveFileIndex(editor?.fileIndex ?? 0);
+    setDetectedLang(editor?.language ?? language);
+    setHighlightedLine(null);
+    setThreadKey(key);
+  };
+
+  const findThreadKey = (chatId: string) =>
+    Object.keys(threadsRef.current).find((key) => threadsRef.current[key].chatId === chatId);
+
   const loadChat = (chat: ChatHistoryItem) => {
-    setCode("");
-    setUploadedFiles([]);
-    setActiveFileIndex(0);
-    setMessages(chat.messages || []);
-    setCurrentChatId(chat._id);
-    setDetectedLang(chat.language || "javascript");
+    let key = findThreadKey(chat._id);
+    if (!key) {
+      key = crypto.randomUUID();
+      patchThread(key, { messages: chat.messages || [], chatId: chat._id });
+    }
+    openThread(key, chat.language);
+  };
+
+  // Conversazioni lasciate a metà che la cronologia non mostra ancora: senza elenco non ci si torna.
+  const unsavedThreads = Object.entries(threads).filter(
+    ([key, th]) => key !== threadKey && !th.chatId && th.messages.length > 0,
+  );
+  const openThreadsList = unsavedThreads.length > 0 && (
+    <div className="space-y-1.5 pb-1.5">
+      <span className="block px-1 text-xs font-bold text-gray-400 uppercase tracking-wider">{t.openChats}</span>
+      {unsavedThreads.map(([key, th]) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => openThread(key)}
+          className="w-full flex items-center gap-2 p-2.5 rounded-xl text-left text-[13px] font-medium text-gray-400 hover:bg-emerald-950/30 hover:text-gray-200 transition-colors"
+        >
+          {th.startedAt !== null && <RunningIcon label={t.answering} />}
+          <span className="truncate">
+            {(th.intro ?? th.messages.find((m) => m.role === "user"))?.content.slice(0, 60) || t.newChat}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+  const isChatRunning = (chatId: string) =>
+    Object.values(threads).some((th) => th.chatId === chatId && th.startedAt !== null);
+
+  const saveThread = async (
+    key: string,
+    toSave: Message[],
+    extra: { language: string; title?: string; generateTitleFrom?: string },
+  ) => {
+    const { chatId, intro } = threadsRef.current[key] ?? EMPTY_THREAD;
+    const first = toSave[0]?.content;
+    try {
+      const res = await fetch("/api/chat/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId, messages: intro ? [intro, ...toSave] : toSave, ...extra }),
+      });
+      const data: { chat?: { _id?: string; id?: string } } = await res.json();
+      const savedId = data.chat?._id || data.chat?.id;
+      // Se intanto è partita una nuova analisi, il salvataggio riguarda la chat precedente.
+      if (savedId && threadsRef.current[key]?.messages[0]?.content === first) {
+        patchThread(key, { chatId: savedId });
+      }
+      loadChatHistory();
+    } catch (err) {
+      console.error("Auto-save failed:", err);
+    }
   };
 
   const deleteChat = async (e: ReactMouseEvent, chatId: string) => {
@@ -1464,12 +1585,13 @@ export default function Chat() {
       await fetch(`/api/chat/history?chatId=${chatId}`, {
         method: "DELETE",
       });
-      if (currentChatId === chatId) {
-        setCurrentChatId(null);
-        setMessages([]);
-        setCode("");
-        setUploadedFiles([]);
-        setActiveFileIndex(0);
+      const key = findThreadKey(chatId);
+      if (key) {
+        runsRef.current[key]?.abort();
+        if (key === threadKey) startNewChat();
+        const { [key]: _deleted, ...rest } = threadsRef.current;
+        threadsRef.current = rest;
+        setThreads(rest);
       }
       loadChatHistory();
     } catch (err) {
@@ -1524,13 +1646,7 @@ export default function Chat() {
     }
   };
 
-  const startNewChat = () => {
-    setCurrentChatId(null);
-    setMessages([]);
-    setCode("");
-    setUploadedFiles([]);
-    setActiveFileIndex(0);
-  };
+  const startNewChat = () => openThread(crypto.randomUUID());
 
   const handleLogout = async () => {
     setUser(null);
@@ -1681,7 +1797,7 @@ export default function Chat() {
     setActiveFileIndex(0);
     setCode(combined);
     setDetectedLang(lang);
-    setMessages([]);
+    clearMessages();
     setInsightsTab("full");
 
     const firstFile = fileData[0];
@@ -1759,7 +1875,7 @@ export default function Chat() {
       setUploadedFiles([]);
       setActiveFileIndex(0);
       setCode("");
-      setMessages([]);
+      clearMessages();
       return;
     }
     setActiveFileIndex(Math.min(activeFileIndex, next.length - 1));
@@ -1770,7 +1886,7 @@ export default function Chat() {
     setUploadedFiles([]);
     setActiveFileIndex(0);
     setCode("");
-    setMessages([]);
+    clearMessages();
   };
 
   // La risposta dell'agente entra nella chat come ogni altra e si salva con lei.
@@ -1782,18 +1898,7 @@ export default function Chat() {
       { role: "assistant", content: reply, _streamed: true },
     ];
     setMessages(next);
-    try {
-      const res = await fetch("/api/chat/history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId: currentChatId, messages: next, language: detectedLang }),
-      });
-      const data: { chat?: { _id?: string } } = await res.json();
-      if (data.chat?._id) setCurrentChatId(data.chat._id);
-      loadChatHistory();
-    } catch (err) {
-      console.error("Auto-save failed:", err);
-    }
+    await saveThread(threadKey, next, { language: detectedLang });
   };
 
   const saveToNotes = async (explanationOverride?: string) => {
@@ -1928,17 +2033,20 @@ export default function Chat() {
     langOverride?: string,
     sourceFiles: FileInfo[] = uploadedFiles,
   ) => {
-    if (!currentCode || !currentCode.trim() || currentCode.length < 5) {
-      setIsLoading(false);
-      return;
-    }
+    if (!currentCode || !currentCode.trim() || currentCode.length < 5) return;
 
-    setIsLoading(true);
-    setLoadingStartedAt(Date.now());
-    setElapsedSec(0);
-    setMessages([{ role: "assistant", content: "" }]);
-
+    const key = threadKey;
     const lang = langOverride || detectedLang;
+    // Ogni analisi è una chat nuova nella cronologia: non sovrascrive quella aperta.
+    const signal = startRun(key, {
+      messages: [{ role: "assistant", content: "" }],
+      chatId: null,
+      intro: {
+        role: "user",
+        content: currentCode.slice(0, 500) + (currentCode.length > 500 ? `...${t.truncatedCode}` : ""),
+      },
+    });
+
     const lineCount = currentCode.split("\n").length;
     const needsLineRefs = lineCount > 50;
     const en = uiLang === "en";
@@ -1966,8 +2074,7 @@ export default function Chat() {
 
     let accumulatedContent = "";
 
-    try {
-      postChatStream(
+    postChatStream(
         [
           { role: "system", content: systemPrompt },
           {
@@ -1979,186 +2086,71 @@ export default function Chat() {
         ],
         (chunk) => {
           accumulatedContent += chunk;
-          const visible = stripThinking(accumulatedContent);
-          setMessages((prev) => {
-            const next = [...prev];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") {
-              next[next.length - 1] = { ...last, content: visible, _streamed: true };
-            }
-            return next;
-          });
+          setLastAnswer(key, stripThinking(accumulatedContent));
         },
         (fullContent) => {
           const cleaned = stripThinking(fullContent);
-          // Sostituisce il contenuto con la versione pulita (senza <think>)
-          setMessages((prev) => {
-            const next = [...prev];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") {
-              next[next.length - 1] = { ...last, content: cleaned, _streamed: true };
-            }
-            return next;
-          });
-          setIsLoading(false);
-          setLoadingStartedAt(null);
+          setLastAnswer(key, cleaned);
+          patchThread(key, { startedAt: null });
           window.dispatchEvent(new Event("semplycode:stats:refresh"));
 
-          if (user?.email && code.trim()) {
-            const title =
-              code.slice(0, 40) + (code.length > 40 ? "..." : "") ||
-              t.codeAnalysis;
-            fetch("/api/chat/history", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                chatId: currentChatId,
-                title,
-                messages: [
-                  {
-                    role: "user",
-                    content:
-                      code.slice(0, 500) +
-                      (code.length > 500 ? `...${t.truncatedCode}` : ""),
-                  },
-                  { role: "assistant", content: cleaned },
-                ],
-                language: detectedLang,
-              }),
-            })
-              .then(() => loadChatHistory())
-              .catch((err) => console.error("Auto-save failed:", err));
+          if (user?.email) {
+            saveThread(key, [{ role: "assistant", content: cleaned }], {
+              title: currentCode.slice(0, 40) + (currentCode.length > 40 ? "..." : ""),
+              language: lang,
+            });
           }
         },
-        (error, code) => {
-          setIsLoading(false);
-          setLoadingStartedAt(null);
-          const errMsg = error;
-          const isLimit = code === "GUEST_LIMIT" || code === "PLAN_LIMIT" || /esaurito|limite|piano|upgrade|token mensili|token giornalieri/i.test(error);
-          if (isLimit) {
-            setLimitModal({ message: getLimitText(code, errMsg), code });
-          }
-          setMessages([{ role: "assistant", content: `**${isLimit ? getLimitText(code, errMsg) : errMsg}**` }]);
-        },
+        (error, code) => showRunError(key, error, code),
+        { signal },
       );
-    } catch (error) {
-      const err = error as { status?: number; code?: string; message?: string };
-      if (err?.status === 429) {
-        setLimitModal({
-          message: getLimitText(err.code, formatApiError(err as Error)),
-          code: err.code,
-        });
-      }
-      setMessages([
-        {
-          role: "assistant",
-          content: `**${formatApiError(err as Error)}**`,
-        },
-      ]);
-      setIsLoading(false);
-      setLoadingStartedAt(null);
-    }
+  };
+
+  const showRunError = (key: string, error: string, code?: string) => {
+    const isLimit = code === "GUEST_LIMIT" || code === "PLAN_LIMIT" || /esaurito|limite|piano|upgrade|token mensili|token giornalieri/i.test(error);
+    const message = isLimit ? getLimitText(code, error) : error;
+    if (isLimit) setLimitModal({ message, code });
+    const list = threadsRef.current[key]?.messages ?? [];
+    if (!list[list.length - 1]?.content) setLastAnswer(key, `**${message}**`);
+    patchThread(key, { startedAt: null });
   };
 
   const sendChatMessage = async (userMessage: string) => {
     if (!userMessage.trim() || isLoading) return;
 
-    const newUserMessage: Message = { role: "user", content: userMessage.trim() };
-    const updatedMessages = [...messages, newUserMessage];
-    setMessages(updatedMessages);
+    const key = threadKey;
+    const language = detectedLang;
+    const isFirstMessageInNewChat = !currentChatId && messages.length === 0;
+    const updatedMessages: Message[] = [...messages, { role: "user", content: userMessage.trim() }];
+    const signal = startRun(key, { messages: [...updatedMessages, { role: "assistant", content: "" }] });
     setChatInput("");
-    setIsLoading(true);
-    setLoadingStartedAt(Date.now());
-    setElapsedSec(0);
-
-    const placeholderMessage: Message = { role: "assistant", content: "" };
-    const messagesWithPlaceholder = [...updatedMessages, placeholderMessage];
-    setMessages(messagesWithPlaceholder);
 
     let accumulatedContent = "";
+    const currentCode = activeFile?.content ?? code;
+    const systemPrompt = `Sei un esperto Code Reviewer italiano. Rispondi sempre nella stessa lingua del messaggio dell'utente (italiano o inglese), in modo chiaro e utile. ${REVIEWER_DEPTH_RULES} Non mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale. Il codice corrente è:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\nContesto errore:\n${errorContext.trim()}` : ""}`;
 
-    try {
-      const currentCode = activeFile?.content ?? code;
-      const systemPrompt = `Sei un esperto Code Reviewer italiano. Rispondi sempre nella stessa lingua del messaggio dell'utente (italiano o inglese), in modo chiaro e utile. ${REVIEWER_DEPTH_RULES} Non mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale. Il codice corrente è:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\nContesto errore:\n${errorContext.trim()}` : ""}`;
+    postChatStream(
+      [{ role: "system", content: systemPrompt }, ...updatedMessages],
+      (chunk) => {
+        accumulatedContent += chunk;
+        setLastAnswer(key, stripThinking(accumulatedContent));
+      },
+      (fullContent) => {
+        const cleaned = stripThinking(fullContent);
+        setLastAnswer(key, cleaned);
+        patchThread(key, { startedAt: null });
+        window.dispatchEvent(new Event("semplycode:stats:refresh"));
 
-      postChatStream(
-        [
-          { role: "system", content: systemPrompt },
-          ...updatedMessages,
-        ],
-        (chunk) => {
-          accumulatedContent += chunk;
-          const visible = stripThinking(accumulatedContent);
-          setMessages((prev) => {
-            const next = [...prev];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") {
-              next[next.length - 1] = { ...last, content: visible, _streamed: true };
-            }
-            return next;
+        if (user?.email) {
+          saveThread(key, [...updatedMessages, { role: "assistant", content: cleaned, _streamed: true }], {
+            language,
+            ...(isFirstMessageInNewChat && { generateTitleFrom: userMessage.trim() }),
           });
-        },
-        async (fullContent) => {
-          const cleaned = stripThinking(fullContent);
-          const finalMessages = [...updatedMessages, { role: "assistant" as const, content: cleaned, _streamed: true }];
-          setMessages(finalMessages);
-          setIsLoading(false);
-          setLoadingStartedAt(null);
-          window.dispatchEvent(new Event("semplycode:stats:refresh"));
-
-          if (user?.email) {
-            const isFirstMessageInNewChat =
-              !currentChatId && messages.length === 0;
-            try {
-              const saveRes = await fetch("/api/chat/history", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  chatId: currentChatId,
-                  messages: finalMessages,
-                  language: detectedLang,
-                  ...(isFirstMessageInNewChat && {
-                    generateTitleFrom: userMessage.trim(),
-                  }),
-                }),
-              });
-              const saveData: { chat?: { _id?: string } } = await saveRes.json();
-              if (saveData.chat?._id) {
-                setCurrentChatId(saveData.chat._id);
-              }
-              loadChatHistory();
-            } catch (err) {
-              console.error("Auto-save failed:", err);
-            }
-          }
-        },
-        (error, code) => {
-          const errMsg = error;
-          const isLimit = code === "GUEST_LIMIT" || code === "PLAN_LIMIT" || /esaurito|limite|piano|upgrade|token mensili|token giornalieri/i.test(error);
-          if (isLimit) {
-            setLimitModal({ message: getLimitText(code, errMsg), code });
-          }
-          setMessages((prev) => {
-            const withError = [...prev];
-            const last = withError[withError.length - 1];
-            if (last?.role === "assistant" && !last.content) {
-              withError[withError.length - 1] = { role: "assistant", content: `**${isLimit ? getLimitText(code, errMsg) : errMsg}**` };
-            }
-            return withError;
-          });
-          setIsLoading(false);
-          setLoadingStartedAt(null);
-        },
-      );
-    } catch (err) {
-      const error = err as { status?: number; code?: string; message?: string };
-      if (error?.status === 429) {
-        setLimitModal({ message: getLimitText(error.code, formatApiError(error as Error)), code: error.code });
-      }
-      setMessages([...updatedMessages, { role: "assistant", content: `**${formatApiError(error as Error)}**` }]);
-      setIsLoading(false);
-      setLoadingStartedAt(null);
-    }
+        }
+      },
+      (error, code) => showRunError(key, error, code),
+      { signal },
+    );
   };
 
   const performAutoAnalysisRef = useRef(performAutoAnalysis);
@@ -2283,7 +2275,7 @@ export default function Chat() {
 
       if (!newCode.trim()) {
         debouncedRef.current.cancel();
-        setMessages([]);
+        clearMessages();
         return;
       }
       if (newCode.trim().length > 5) {
@@ -2299,7 +2291,7 @@ export default function Chat() {
 
     if (!newCode.trim()) {
       debouncedRef.current.cancel();
-      setMessages([]);
+      clearMessages();
       return;
     }
 
@@ -2481,6 +2473,8 @@ export default function Chat() {
                           {t.newChat}
                         </span>
                       </button>
+
+                      {openThreadsList}
 
                       {/* Search filter */}
                       {chatHistory.length > 0 && (
@@ -2709,6 +2703,7 @@ export default function Chat() {
                                               </form>
                                             ) : (
                                               <>
+                                                {isChatRunning(chat._id) && <RunningIcon label={t.answering} />}
                                                 <span className="truncate flex-1 pr-1 font-medium">
                                                   {chat.title}
                                                 </span>
@@ -2854,6 +2849,7 @@ export default function Chat() {
                                   </form>
                                 ) : (
                                   <>
+                                    {isChatRunning(chat._id) && <RunningIcon label={t.answering} />}
                                     <span className="truncate flex-1 pr-1 font-medium">
                                       {chat.title}
                                     </span>
