@@ -8,14 +8,13 @@ import Hero from "./components/Hero";
 const belowFoldLoaders = {
   HowItWorks: dynamic(() => import("./components/HowItWorks"), { ssr: true }),
   Features: dynamic(() => import("./components/Features"), { ssr: true }),
-  ImportCodeSection: dynamic(() => import("./components/ImportCodeSection"), { ssr: true }),
   Pricing: dynamic(() => import("./components/Pricing"), { ssr: true }),
   ExtensionSection: dynamic(() => import("./components/ExtensionSection"), { ssr: true }),
   FAQ: dynamic(() => import("./components/FAQ"), { ssr: true }),
   Footer: dynamic(() => import("./components/Footer"), { ssr: true }),
 };
 
-const { HowItWorks: HowItWorksLazy, Features: FeaturesLazy, ImportCodeSection: ImportCodeSectionLazy, Pricing: PricingLazy, ExtensionSection: ExtensionSectionLazy, FAQ: FaqLazy, Footer: FooterLazy } = belowFoldLoaders;
+const { HowItWorks: HowItWorksLazy, Features: FeaturesLazy, Pricing: PricingLazy, ExtensionSection: ExtensionSectionLazy, FAQ: FaqLazy, Footer: FooterLazy } = belowFoldLoaders;
 
 const DemoSection = dynamic(() => import("./components/Demo"), {
   ssr: false,
@@ -31,22 +30,20 @@ export default function Home() {
       <div className="grow">
         <Hero />
 
+        <HowItWorksLazy />
+
         <Suspense fallback={null}>
           <div
             id="demo"
-            className="container mx-auto max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] pt-4 sm:pt-8 pb-4 md:pt-12 md:pb-6"
+            className="scroll-mt-16 container mx-auto max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px]"
           >
             <DemoSection />
           </div>
         </Suspense>
 
-        <HowItWorksLazy />
-
         <FeaturesLazy />
-
-        <ImportCodeSectionLazy />
-        <PricingLazy />
         <ExtensionSectionLazy />
+        <PricingLazy />
         <FaqLazy />
       </div>
 

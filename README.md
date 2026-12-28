@@ -46,7 +46,7 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 │   │   │   ├── Features.tsx · HowItWorks.tsx · WhyChoose.tsx
 │   │   │   ├── Pricing.tsx         # Piani Free/Starter/Pro/Enterprise
 │   │   │   ├── Demo.tsx            # Demo live landing (CodeMirror, modalità correzione/revisione/creazione)
-│   │   │   ├── ExtensionSection.tsx · ImportCodeSection.tsx · FAQ.tsx · Footer.tsx
+│   │   │   ├── ExtensionSection.tsx · DemoVideo.tsx · FAQ.tsx · Footer.tsx
 │   │   │   ├── Chat.tsx            # Playground principale (composer centrale → in fondo, streaming, report, apply al file attivo)
 │   │   │   ├── EditorWrapper.tsx   # CodeMirror dynamic import (scrollbar dopo 30 righe, max-h 720px)
 │   │   │   ├── ChromeLogo.tsx      # Icona Chrome (FontAwesome faChrome)
