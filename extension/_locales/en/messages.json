@@ -11,17 +11,11 @@
   "menuExplain": {
     "message": "Explain with Semplycode AI"
   },
-  "menuExplainCode": {
-    "message": "Explain the code with Semplycode"
-  },
   "floatAnalyze": {
     "message": "Analyze with Semplycode"
   },
   "floatTitle": {
     "message": "Send the selected text to the AI"
-  },
-  "floatNotCode": {
-    "message": "Text not recognized as code"
   },
   "floatOpening": {
     "message": "Opening panel…"
@@ -68,7 +62,7 @@
     }
   },
   "authErr500": {
-    "message": "Internal server error (500). Check the 'npm run dev' terminal for the error details."
+    "message": "The server had a problem. Try again shortly."
   },
   "authErr429": {
     "message": "Too many attempts. Wait a minute before trying again."
@@ -87,17 +81,6 @@
   },
   "authErrVerify": {
     "message": "Error while verifying the code."
-  },
-  "authCodeExpired": {
-    "message": "Code expired. Request a new one."
-  },
-  "authCodeValidFor": {
-    "message": "Code valid for $SECONDS$s",
-    "placeholders": {
-      "seconds": {
-        "content": "$1"
-      }
-    }
   },
   "authResendIn": {
     "message": "You can request a new code in $SECONDS$s",
@@ -232,14 +215,8 @@
   "userMsgCorrect": {
     "message": "Fix this code"
   },
-  "userMsgReviewWriting": {
-    "message": "Review this writing:"
-  },
   "errorPrefix": {
     "message": "Error"
-  },
-  "revisionErrorPrefix": {
-    "message": "Revision error"
   },
   "errAiStatus": {
     "message": "Error $STATUS$ from the AI server",
@@ -275,9 +252,6 @@
   },
   "promptChatNoCode": {
     "message": "You are a programming expert. Answer in English, clearly and helpfully."
-  },
-  "promptProofread": {
-    "message": "You are an expert proofreader in English (and Italian if the text is in Italian). Fix spelling, grammar, punctuation and style.\nAnswer in English with this Markdown structure:\n## Revised text\n[corrected, fluent version, ready to copy]\n\n## Main corrections\n- [bullet list of the most important changes]\n\n## Style suggestions\n- [any advice to improve clarity/conciseness]\n\nKeep the original meaning, do not add new content. If the text is code, say so."
   },
   "notesTitle": {
     "message": "My drawer"
@@ -565,5 +539,29 @@
   },
   "tour5Desc": {
     "message": "Switch the extension's theme. Your choice is remembered next time."
+  },
+  "authChangeEmail": {
+    "message": "Use another email"
+  },
+  "authLinkSummary": {
+    "message": "Already signed in to the web app?"
+  },
+  "authLinkHint": {
+    "message": "Open the web app, copy the link code and paste it here."
+  },
+  "authLinkOpen": {
+    "message": "Get the code"
+  },
+  "authLinkLabel": {
+    "message": "Link code"
+  },
+  "authLinkSubmit": {
+    "message": "Link"
+  },
+  "authErrLink": {
+    "message": "This code is invalid, expired or already used. Generate a new one."
+  },
+  "errEmptyAnswer": {
+    "message": "The AI didn't answer. Try again."
   }
 }

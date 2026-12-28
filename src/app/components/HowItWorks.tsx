@@ -1,8 +1,15 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import step1 from '@/assets/3d/step-1.webp';
+import step2 from '@/assets/3d/step-2.webp';
+import step3 from '@/assets/3d/step-3.webp';
+
+// Stessa lastra in tre momenti: codice, riga sbagliata, riga corretta.
+const STEP_IMAGES = [step1, step2, step3];
 
 type Step = { title: string; desc: string; slug: string };
 
@@ -77,6 +84,7 @@ const HowItWorks = () => {
               className="flex flex-col border-b border-rule py-8 md:border-b-0 md:px-8 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l"
             >
               <span className="mb-5 font-mono text-sm tabular-nums text-muted">{i + 1}</span>
+              <Image src={STEP_IMAGES[i]} alt="" sizes="280px" className="mb-6 w-full max-w-[280px]" />
               <h3 className="mb-3 text-lg font-semibold text-ink">{step.title}</h3>
               <p className="mb-5 text-[15px] leading-relaxed text-ink-2">{step.desc}</p>
               <Link

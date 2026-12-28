@@ -1450,7 +1450,7 @@ const DemoSection = () => {
                               {t.createAccount}
                             </Link>
                             <Link
-                              href="/#pricing"
+                              href="/pricing"
                               className="flex-1 text-center py-2.5 rounded-xl border border-emerald-900/30 text-gray-300 text-sm hover:text-primary hover:border-primary/40 transition-colors"
                             >
                               {t.seePlans}
@@ -1459,7 +1459,7 @@ const DemoSection = () => {
                         ) : (
                           <>
                             <Link
-                              href="/#pricing"
+                              href="/pricing"
                               className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors"
                             >
                               {t.upgrade}

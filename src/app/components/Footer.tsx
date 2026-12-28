@@ -59,7 +59,7 @@ const Footer = () => {
         ["/#come-funziona", t.howItWorks],
         ["/#funzionalita", t.features],
         ["/#demo", t.liveDemo],
-        ["/#prezzi", t.pricing],
+        ["/pricing", t.pricing],
         ["/#estensione", t.chromeExtension],
       ];
   const groups: { title: string; links: [string, string][] }[] = [

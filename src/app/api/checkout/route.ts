@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
       ],
       mode: 'subscription',
       success_url: `${siteUrl}/dashboard?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/#prezzi?canceled=true`,
+      cancel_url: `${siteUrl}/pricing?canceled=true`,
       metadata: {
         planId: basePlan,
         billingInterval: interval === 'year' ? 'year' : 'month',

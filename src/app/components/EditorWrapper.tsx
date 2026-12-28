@@ -25,7 +25,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
   const [themeObj, setThemeObj] = useState<unknown>(null);
   const { theme } = useTheme();
   const { language } = useLanguage();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const editorViewRef = React.useRef<any>(null);
 
   useEffect(() => {
@@ -89,10 +89,10 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
       const resolvedTheme = (themeModule as Record<string, unknown>).oneDark || (themeModule as Record<string, unknown>).default || themeModule;
       const EditorView = (viewModule as Record<string, unknown>).EditorView || viewModule;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       setCM(() => (CodeMirror as any).default || CodeMirror);
       setThemeObj(resolvedTheme);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       setBaseExtensions([
         (EditorView as any).lineWrapping,
         (EditorView as any).theme({
@@ -104,6 +104,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
       setLangExtension(makeLang(detectedLang ?? "javascript"));
     })();
     return () => { mounted = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- i moduli si caricano una volta; il cambio di linguaggio lo segue l'effetto qui sotto
   }, []);
 
   useEffect(() => {
@@ -170,7 +171,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
     return <div className="h-full w-full flex items-center justify-center text-sm text-gray-500">{language === "en" ? "Loading editor…" : "Caricamento editor…"}</div>;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const CodeMirrorComp: any = CM;
 
   return (

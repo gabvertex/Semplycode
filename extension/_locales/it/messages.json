@@ -11,17 +11,11 @@
   "menuExplain": {
     "message": "Spiega con Semplycode AI"
   },
-  "menuExplainCode": {
-    "message": "Spiega il codice con Semplycode"
-  },
   "floatAnalyze": {
     "message": "Analizza con Semplycode"
   },
   "floatTitle": {
     "message": "Invia il testo selezionato all'AI"
-  },
-  "floatNotCode": {
-    "message": "Testo non riconosciuto come codice"
   },
   "floatOpening": {
     "message": "Apertura pannello…"
@@ -68,7 +62,7 @@
     }
   },
   "authErr500": {
-    "message": "Errore interno del server (500). Controlla il terminale di 'npm run dev' per il dettaglio dell'errore."
+    "message": "Il server ha avuto un problema. Riprova tra poco."
   },
   "authErr429": {
     "message": "Troppi tentativi. Aspetta un minuto prima di riprovare."
@@ -87,17 +81,6 @@
   },
   "authErrVerify": {
     "message": "Errore durante la verifica del codice."
-  },
-  "authCodeExpired": {
-    "message": "Codice scaduto. Richiedine uno nuovo."
-  },
-  "authCodeValidFor": {
-    "message": "Codice valido per $SECONDS$s",
-    "placeholders": {
-      "seconds": {
-        "content": "$1"
-      }
-    }
   },
   "authResendIn": {
     "message": "Puoi richiedere un nuovo codice tra $SECONDS$s",
@@ -232,14 +215,8 @@
   "userMsgCorrect": {
     "message": "Correggi questo codice"
   },
-  "userMsgReviewWriting": {
-    "message": "Rivedi questa scrittura:"
-  },
   "errorPrefix": {
     "message": "Errore"
-  },
-  "revisionErrorPrefix": {
-    "message": "Errore revisione"
   },
   "errAiStatus": {
     "message": "Errore $STATUS$ dal server AI",
@@ -275,9 +252,6 @@
   },
   "promptChatNoCode": {
     "message": "Sei un esperto di programmazione. Rispondi in italiano in modo chiaro e utile."
-  },
-  "promptProofread": {
-    "message": "Sei un correttore di bozze esperto in italiano (e inglese se il testo è in inglese). Correggi ortografia, grammatica, punteggiatura e stile.\nRispondi in italiano con questa struttura Markdown:\n## Testo rivisto\n[versione corretta e fluida, pronta da copiare]\n\n## Correzioni principali\n- [elenco puntato delle modifiche più importanti]\n\n## Suggerimenti di stile\n- [eventuali consigli per migliorare chiarezza/concisioni]\n\nMantieni il significato originale, non aggiungere contenuti nuovi. Se il testo è codice, segnalalo."
   },
   "notesTitle": {
     "message": "Il mio Cassetto"
@@ -565,5 +539,29 @@
   },
   "tour5Desc": {
     "message": "Alterna il tema dell'estensione. La tua scelta viene ricordata al prossimo avvio."
+  },
+  "authChangeEmail": {
+    "message": "Usa un'altra email"
+  },
+  "authLinkSummary": {
+    "message": "Hai già fatto l'accesso nella webapp?"
+  },
+  "authLinkHint": {
+    "message": "Apri la webapp, copia il codice di collegamento e incollalo qui."
+  },
+  "authLinkOpen": {
+    "message": "Ottieni il codice"
+  },
+  "authLinkLabel": {
+    "message": "Codice di collegamento"
+  },
+  "authLinkSubmit": {
+    "message": "Collega"
+  },
+  "authErrLink": {
+    "message": "Codice non valido, scaduto o già usato. Generane uno nuovo."
+  },
+  "errEmptyAnswer": {
+    "message": "L'AI non ha risposto. Riprova."
   }
 }

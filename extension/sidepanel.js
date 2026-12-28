@@ -269,7 +269,7 @@ let sharedApi = null;
 function getSharedApi() {
   if (!sharedApi && window.SemplycodeAPI) {
     sharedApi = window.SemplycodeAPI.createApiClient({
-      baseUrl: () => API_BASE,
+      baseUrl: SITE_BASE, // i metodi del client aggiungono già /api
       getToken: () => currentToken,
       onUnauthorized: () => handleSessionExpired(),
     });
@@ -280,7 +280,7 @@ function getSharedApi() {
 async function apiFetch(path, options = {}) {
   const api = getSharedApi();
   if (api) {
-    return api.fetch(path, { ...options, headers: { ...langHeaders(), ...(options.headers || {}) } });
+    return api.fetch(`/api${path}`, { ...options, headers: { ...langHeaders(), ...(options.headers || {}) } });
   }
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -312,7 +312,15 @@ function showApp() {
   document.body.classList.remove("auth-mode");
 }
 
+function showAuthStep(step) {
+  $("auth-email-step").style.display = step === "email" ? "flex" : "none";
+  $("auth-code-step").style.display = step === "code" ? "flex" : "none";
+  $("auth-error").style.display = "none";
+}
+
 function showAuth() {
+  stopNotesPolling();
+  showAuthStep("email");
   document.body.classList.add("auth-mode");
 }
 
@@ -320,14 +328,14 @@ function showAuth() {
 
 function initHubUi() {
   document.querySelectorAll(".dash-action-card").forEach((card) => {
-    card.addEventListener("click", () => {
+    card.onclick = () => {
       const action = card.dataset.action;
       const base = SITE_BASE();
       if (action === "notes") chrome.tabs.create({ url: base + "/notes" });
       if (action === "settings") chrome.tabs.create({ url: base + "/settings" });
       if (action === "webapp") chrome.tabs.create({ url: base });
       if (action === "login") showAuth();
-    });
+    };
   });
 }
 
@@ -417,7 +425,7 @@ function renderPlans() {
         <ul class="plan-card-features">
           ${plan.features.map((f) => `<li>${escapeHtml(t(f))}</li>`).join("")}
         </ul>
-        <button class="btn btn-primary plan-card-cta" data-plan="${plan.id}">
+        <button class="btn btn-primary plan-card-cta">
           ${escapeHtml(isCurrent ? t("planCurrent") : t("planManage"))}
         </button>
       </div>
@@ -425,27 +433,14 @@ function renderPlans() {
   }).join("");
 
   list.querySelectorAll(".plan-card-cta").forEach((btn) => {
-    btn.onclick = () => {
-      const planId = btn.dataset.plan;
-      const base = SITE_BASE();
-      if (planId === "free") {
-        chrome.tabs.create({ url: base + "/register" });
-      } else {
-        chrome.tabs.create({ url: base + "/#prezzi" });
-      }
-    };
+    btn.onclick = () => chrome.tabs.create({ url: SITE_BASE() + "/pricing" });
   });
 }
 
 async function fetchAccountPlan() {
   if (!currentUser || !currentToken) return;
   try {
-    const api = getSharedApi();
-    const res = api
-      ? await api.fetch("/api/usage/stats")
-      : await fetch(`${API_BASE}/api/usage/stats`, {
-          headers: { Authorization: `Bearer ${currentToken}` },
-        });
+    const res = await apiFetch("/usage/stats");
     const data = await res.json().catch(() => ({}));
     if (data?.plan) {
       currentUser.plan = data.plan;
@@ -599,12 +594,12 @@ function initTour() {
   const overlay = $("tour-overlay");
   if (!overlay) return;
 
-  overlay.addEventListener("click", (e) => {
+  overlay.onclick = (e) => {
     if (e.target === overlay) closeTour();
-  });
+  };
 
   const tooltip = $("tour-tooltip");
-  if (tooltip) tooltip.addEventListener("click", (e) => e.stopPropagation());
+  if (tooltip) tooltip.onclick = (e) => e.stopPropagation();
 
   const tourBtn = $("tour-btn");
   if (tourBtn) tourBtn.onclick = startTour;
@@ -616,9 +611,9 @@ function initTour() {
   if (prevBtn) prevBtn.onclick = prevTourStep;
   if (skipBtn) skipBtn.onclick = closeTour;
 
-  window.addEventListener("resize", () => {
+  window.onresize = () => {
     if (tourActive) showTourStep();
-  });
+  };
 
   storage.get("tourSeen").then((r) => {
     if (!r.tourSeen) {
@@ -632,95 +627,112 @@ function initTour() {
 // ===== Auth =====
 
 function initAuth() {
-  const emailStep = $("auth-email-step");
-  const codeStep = $("auth-code-step");
   const emailInput = $("auth-email");
   const sendBtn = $("auth-send-code");
-  const sendBtnLabel = $("auth-send-code-label");
   const codeInput = $("auth-code");
   const verifyBtn = $("auth-verify");
   const resendBtn = $("auth-resend");
+  const cooldownEl = $("auth-cooldown");
+  const linkInput = $("auth-link-code");
+  const linkBtn = $("auth-link-submit");
   const errorBox = $("auth-error");
-  const emailDisplay = $("auth-email-display");
 
   let emailForCode = "";
+  let cooldownTimer = null;
 
   const showError = (msg) => {
-    if (errorBox) {
-      errorBox.textContent = msg;
-      errorBox.style.display = "block";
-    }
+    errorBox.textContent = msg;
+    errorBox.style.display = "block";
   };
+
+  async function post(path, body) {
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...langHeaders() },
+        body: JSON.stringify(body),
+      });
+    } catch (_) {
+      throw new Error(t(API_BASE.includes("localhost") ? "authErrLocal" : "authErrNetwork"));
+    }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data;
+    if (res.status === 401 && path === "/auth/link-code") throw new Error(t("authErrLink"));
+    if (res.status === 429) throw new Error(t("authErr429"));
+    if (res.status >= 500) throw new Error(t("authErr500"));
+    throw new Error(data.error || t("authErrSendStatus", String(res.status)));
+  }
+
+  // Supabase accetta una nuova richiesta per la stessa email ogni 60 secondi.
+  function startCooldown() {
+    clearInterval(cooldownTimer);
+    const end = Date.now() + 60 * 1000;
+    const tick = () => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      resendBtn.disabled = left > 0;
+      cooldownEl.style.display = left > 0 ? "block" : "none";
+      cooldownEl.textContent = t("authResendIn", String(left));
+      if (left <= 0) clearInterval(cooldownTimer);
+    };
+    tick();
+    cooldownTimer = setInterval(tick, 1000);
+  }
+
+  async function sendCode(email) {
+    await post("/auth/send-login-code", { email });
+    emailForCode = email;
+    $("auth-email-display").textContent = email;
+    codeInput.value = "";
+    showAuthStep("code");
+    startCooldown();
+    codeInput.focus();
+  }
+
+  async function signIn(data, fallbackEmail) {
+    if (!data.token) throw new Error(t("authErrVerify"));
+    currentToken = data.token;
+    currentUser = { email: data.user?.email || fallbackEmail };
+    await storage.set({ token: currentToken, user: currentUser });
+    codeInput.value = "";
+    linkInput.value = "";
+    enterApp();
+  }
 
   sendBtn.onclick = async () => {
     const email = emailInput.value.trim();
-    if (!email) {
+    if (!email || !emailInput.checkValidity()) {
       showError(t("authErrEmail"));
       return;
     }
-
+    const label = $("auth-send-code-label");
     sendBtn.disabled = true;
-    if (sendBtnLabel) sendBtnLabel.textContent = t("authSending");
-    if (errorBox) errorBox.style.display = "none";
-
+    label.textContent = t("authSending");
+    errorBox.style.display = "none";
     try {
-      const url = `${API_BASE}/auth/send-login-code`;
-      console.log('[Semplycode] Invio codice a:', url);
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...langHeaders() },
-        body: JSON.stringify({ email }),
-      });
-
-      let data = {};
-      try {
-        data = await res.json();
-      } catch (e) {
-        console.error("Risposta non JSON:", res);
-      }
-
-      if (!res.ok) {
-        const msg = data.error || data.message || t("authErrSendStatus", String(res.status));
-        console.error("Send login code failed:", msg, data);
-
-        if (res.status === 500) {
-          throw new Error(t("authErr500"));
-        }
-        if (res.status === 429) {
-          throw new Error(t("authErr429"));
-        }
-
-        throw new Error(msg);
-      }
-
-      emailForCode = email;
-      if (emailDisplay) emailDisplay.textContent = email;
-
-      if (emailStep) emailStep.style.display = "none";
-      if (codeStep) codeStep.style.display = "flex";
-
-      startCodeExpiryTimer(60);
-
-      if (data.reset) {
-        startCooldownTimer(data.reset);
-      } else {
-        startCooldownTimer(Date.now() + 60 * 1000);
-      }
+      await sendCode(email);
     } catch (err) {
-      console.error("Errore invio codice:", err);
-      const isLocal = API_BASE.includes("localhost");
-
-      let userMessage = err.message || t("authErrUnknown");
-
-      if (isLocal && !err.message?.includes("500")) {
-        userMessage = t("authErrLocal");
-      }
-
-      showError(userMessage);
+      showError(err.message);
     } finally {
       sendBtn.disabled = false;
-      if (sendBtnLabel) sendBtnLabel.textContent = t("authSendCode");
+      label.textContent = t("authSendCode");
     }
+  };
+
+  resendBtn.onclick = async () => {
+    resendBtn.disabled = true;
+    errorBox.style.display = "none";
+    try {
+      await sendCode(emailForCode);
+    } catch (err) {
+      showError(err.message);
+      resendBtn.disabled = false;
+    }
+  };
+
+  $("auth-change-email").onclick = () => {
+    showAuthStep("email");
+    emailInput.focus();
   };
 
   verifyBtn.onclick = async () => {
@@ -729,126 +741,43 @@ function initAuth() {
       showError(t("authErrCode"));
       return;
     }
-
     verifyBtn.disabled = true;
     verifyBtn.textContent = t("authVerifying");
-    if (errorBox) errorBox.style.display = "none";
-
+    errorBox.style.display = "none";
     try {
-      const res = await fetch(`${API_BASE}/auth/verify-login-code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...langHeaders() },
-        body: JSON.stringify({ email: emailForCode, code }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.error || data.message || t("authErrInvalidCode"));
-      }
-
-      currentToken = data.token || null;
-      currentUser = { email: data.user?.email || emailForCode };
-      if (currentToken) {
-        await storage.set({ token: currentToken, user: currentUser });
-      }
-
-      enterApp();
-      fetchAccountPlan();
+      await signIn(await post("/auth/verify-login-code", { email: emailForCode, code }), emailForCode);
     } catch (err) {
-      console.error("Errore verifica codice:", err);
-      showError(err.message || t("authErrVerify"));
+      showError(err.message);
     } finally {
       verifyBtn.disabled = false;
       verifyBtn.textContent = t("authVerify");
     }
   };
 
-  let codeExpiryInterval = null;
-
-  function startCodeExpiryTimer(seconds = 60) {
-    const expiryEl = $("auth-code-expiry");
-    if (!expiryEl) return;
-    clearInterval(codeExpiryInterval);
-
-    const end = Date.now() + seconds * 1000;
-    expiryEl.style.display = "block";
-    const tick = () => {
-      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
-      if (left <= 0) {
-        expiryEl.textContent = t("authCodeExpired");
-        if (codeInput) codeInput.disabled = true;
-        clearInterval(codeExpiryInterval);
-      } else {
-        expiryEl.textContent = t("authCodeValidFor", String(left));
-      }
-    };
-    tick();
-    codeExpiryInterval = setInterval(tick, 1000);
-  }
-
-  function startCooldownTimer(endTime) {
-    const cooldownEl = $("auth-cooldown");
-    if (!cooldownEl) return;
-    const end = typeof endTime === "number" ? endTime : Date.now() + 60 * 1000;
-    cooldownEl.style.display = "block";
-    const tick = () => {
-      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
-      if (left <= 0) {
-        cooldownEl.style.display = "none";
-        resendBtn.disabled = false;
-      } else {
-        cooldownEl.textContent = t("authResendIn", String(left));
-      }
-    };
-    tick();
-    const interval = setInterval(() => {
-      if (Date.now() >= end) {
-        clearInterval(interval);
-      }
-      tick();
-    }, 1000);
-  }
-
-  function resetCodeStepUI() {
-    const expiryEl = $("auth-code-expiry");
-    if (expiryEl) {
-      expiryEl.style.display = "none";
-      expiryEl.textContent = "";
-    }
-    if (codeInput) {
-      codeInput.disabled = false;
-      codeInput.value = "";
-    }
-    if (verifyBtn) verifyBtn.disabled = false;
-  }
-
-  resendBtn.onclick = async () => {
-    if (!emailForCode) return;
-
-    resetCodeStepUI();
-    resendBtn.disabled = true;
-
+  // Accesso con il codice generato dalla webapp in /extension-link.
+  $("auth-link-open").onclick = () => chrome.tabs.create({ url: SITE_BASE() + "/extension-link" });
+  linkBtn.onclick = async () => {
+    const code = linkInput.value.trim();
+    if (!code) return linkInput.focus();
+    linkBtn.disabled = true;
+    errorBox.style.display = "none";
     try {
-      const res = await fetch(`${API_BASE}/auth/send-login-code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...langHeaders() },
-        body: JSON.stringify({ email: emailForCode }),
-      });
-
-      if (res.ok) {
-        startCodeExpiryTimer(60);
-        startCooldownTimer(Date.now() + 60 * 1000);
-      } else {
-        const data = await res.json().catch(() => ({}));
-        console.error("Resend failed:", data.error || res.status);
-        showError(t("authErrResend"));
-      }
-    } catch (e) {
-      console.error("Errore durante il reinvio del codice:", e);
-      showError(t("authErrNetwork"));
-      resendBtn.disabled = false;
+      await signIn(await post("/auth/link-code", { code }), "");
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      linkBtn.disabled = false;
     }
   };
+
+  const submitOnEnter = (input, button) => {
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") button.click();
+    };
+  };
+  submitOnEnter(emailInput, sendBtn);
+  submitOnEnter(codeInput, verifyBtn);
+  submitOnEnter(linkInput, linkBtn);
 }
 
 // ===== Chat / messages =====
@@ -954,29 +883,20 @@ function clearChat() {
   lastAssistantReply = "";
 }
 
-async function sendToAI(messages) {
-  const res = await apiFetch("/chat", {
-    method: "POST",
-    body: JSON.stringify({ messages, stream: false }),
-  });
+let activeStream = null;
 
-  if (!res.ok) {
-    let data = {};
-    try { data = await res.json(); } catch (_) {}
-    throw new Error(data.error || t("errAiStatus", String(res.status)));
-  }
-
-  const data = await res.json();
-  // support both {message:{content}} and {choices:[{message:{content}}]}
-  return data?.message?.content || data?.choices?.[0]?.message?.content || "";
-}
-
-async function sendToAIStream(messages, onChunk, onDone, onError, extraMode) {
+// Una sola risposta alla volta: una nuova richiesta interrompe la precedente,
+// che non chiama più onDone né onError.
+async function sendToAIStream(messages, onChunk, onDone, onError) {
+  activeStream?.abort();
+  const controller = new AbortController();
+  activeStream = controller;
+  const finish = (full) => (full.trim() ? onDone(full) : onError(t("errEmptyAnswer")));
   try {
-    const modeToSend = extraMode || (typeof currentMode !== 'undefined' ? currentMode : 'correction');
     const res = await apiFetch("/chat", {
       method: "POST",
-      body: JSON.stringify({ messages, stream: true, analysisType: modeToSend }),
+      body: JSON.stringify({ messages, stream: true, analysisType: currentMode }),
+      signal: controller.signal,
     });
 
     if (!res.ok) {
@@ -1004,15 +924,15 @@ async function sendToAIStream(messages, onChunk, onDone, onError, extraMode) {
         if (!dataStr || dataStr === "[DONE]") continue;
         try {
           const parsed = JSON.parse(dataStr);
-          if (parsed.done) { onDone(fullContent); return; }
+          if (parsed.done) { finish(fullContent); return; }
           const chunk = parsed.content || parsed?.choices?.[0]?.delta?.content || "";
           if (chunk) { fullContent += chunk; onChunk(chunk); }
         } catch (_) {}
       }
     }
-    onDone(fullContent);
+    finish(fullContent);
   } catch (err) {
-    if (err.name !== "AbortError") onError(err.message || t("errStreaming"));
+    if (!controller.signal.aborted) onError(err.message || t("errStreaming"));
   }
 }
 
@@ -1034,6 +954,8 @@ function updateModeHint() {
     else btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ' + escapeHtml(t("analyze"));
   }
 }
+
+let runAnalysis = null;
 
 function initPlayground() {
   const analyzeBtn = $("analyze-btn");
@@ -1083,13 +1005,14 @@ function initPlayground() {
     };
   }
 
-  function setAnalyzing(on) {
+  function setBusy(on) {
     analyzeBtn.disabled = on;
+    chatSend.disabled = on;
     if (on) analyzeBtn.textContent = t("analyzing");
     else updateModeHint();
   }
 
-  analyzeBtn.onclick = async () => {
+  runAnalysis = () => {
     const code = getEditorValue().trim();
     if (!code) { showToast(t("toastEnterCode")); return; }
 
@@ -1098,7 +1021,7 @@ function initPlayground() {
     clearChat();
     const modeLabel = currentMode === 'creation' ? t("userMsgCreate") : currentMode === 'revision' ? t("userMsgRevise") : t("userMsgCorrect");
     addMessage("user", modeLabel);
-    setAnalyzing(true);
+    setBusy(true);
 
     // La risposta dell'AI segue la lingua del pannello.
     const systemPrompts = {
@@ -1118,24 +1041,25 @@ function initPlayground() {
       (full) => {
         lastAssistantReply = streaming.finalize();
         chatMessages.push({ role: "assistant", content: lastAssistantReply });
-        setAnalyzing(false);
+        setBusy(false);
       },
       (err) => {
         streaming.el.remove();
         addMessage("assistant", t("errorPrefix") + ": " + err);
-        setAnalyzing(false);
+        setBusy(false);
       }
     );
   };
+  analyzeBtn.onclick = runAnalysis;
 
   const sendChat = async () => {
     const question = chatInput.value.trim();
-    if (!question) return;
+    if (!question || chatSend.disabled) return;
 
     const code = getEditorValue().trim();
     addMessage("user", question);
     chatInput.value = "";
-    chatSend.disabled = true;
+    setBusy(true);
 
     const systemCtx = code
       ? `${t("promptChatCodeIntro")}\n\`\`\`\n${code}\n\`\`\`\n${t("promptChatAnswer")}`
@@ -1153,77 +1077,54 @@ function initPlayground() {
       (full) => {
         lastAssistantReply = streaming.finalize();
         chatMessages.push({ role: "assistant", content: lastAssistantReply });
-        chatSend.disabled = false;
+        setBusy(false);
       },
       (err) => {
         streaming.el.remove();
         addMessage("assistant", t("errorPrefix") + ": " + err);
-        chatSend.disabled = false;
+        setBusy(false);
       }
     );
   };
 
+  setBusy(false); // dopo un'uscita a metà risposta
   chatSend.onclick = sendChat;
   chatInput.onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
   };
 }
 
-// ===== Revision (prosa) =====
+// ===== Codice in arrivo dalla pagina =====
 
-async function handleRevision(text) {
-  if (!text || !text.trim()) return;
-  const nav = document.querySelector('.nav-item[data-section="playground"]');
-  if (nav) nav.click();
-  if (!codeEditor && !$("code-editor-fallback")) await initCodeEditor();
-  clearChat();
-  // Mostra il testo originale come messaggio utente
-  addMessage("user", `${t("userMsgReviewWriting")}\n\n"${text.slice(0, 4000)}"`);
-  const systemPrompt = t("promptProofread");
-  const messages = [
-    { role: "system", content: systemPrompt },
-    { role: "user", content: text },
-  ];
-  const streaming = addStreamingMessage();
-  sendToAIStream(
-    messages,
-    (chunk) => streaming.append(chunk),
-    (full) => {
-      lastAssistantReply = streaming.finalize();
-      chatMessages.push({ role: "assistant", content: lastAssistantReply });
-    },
-    (err) => {
-      streaming.el.remove();
-      addMessage("assistant", t("revisionErrorPrefix") + ": " + err);
-    }
-  );
+// Pagina da cui arriva l'ultimo codice, per il campo "fonte" della nota.
+let lastSource = { code: "", url: "" };
+let pendingQueue = Promise.resolve();
+
+// In fila, così apertura del pannello e avviso di storage non leggono la
+// stessa richiesta due volte (e l'analisi non consuma il doppio dei crediti).
+function consumePendingAnalysis() {
+  pendingQueue = pendingQueue
+    .then(async () => {
+      // Senza accesso la richiesta resta in attesa fino al login.
+      if (!currentToken && !DEV_BYPASS_AUTH) return;
+      const { pendingAnalysis } = await chrome.storage.session.get("pendingAnalysis");
+      if (!pendingAnalysis) return;
+      // Con più finestre aperte risponde solo il pannello di quella giusta.
+      const win = await chrome.windows.getCurrent();
+      if (pendingAnalysis.windowId !== win.id) return;
+      await chrome.storage.session.remove("pendingAnalysis");
+
+      lastSource = { code: pendingAnalysis.code, url: pendingAnalysis.url };
+      document.querySelector('.nav-item[data-section="playground"]')?.click();
+      setEditorValue(pendingAnalysis.code);
+      runAnalysis();
+    })
+    .catch((err) => console.warn("[Semplycode] Codice selezionato non caricato:", err));
 }
 
-async function loadReviseTextFromStorage() {
-  const data = await storage.get("reviseText");
-  if (data.reviseText) {
-    const txt = data.reviseText;
-    await storage.remove("reviseText");
-    handleRevision(txt);
-  }
-}
-
-// ===== Context menu code =====
-
-async function loadSelectedCodeFromContextMenu(autoAnalyze = false) {
-  const data = await storage.get("selectedCode");
-  if (data.selectedCode) {
-    setEditorValue(data.selectedCode);
-    await storage.remove("selectedCode");
-
-    if (autoAnalyze) {
-      setTimeout(() => {
-        const btn = $("analyze-btn");
-        if (btn) btn.click();
-      }, 400);
-    }
-  }
-}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "session" && changes.pendingAnalysis?.newValue) consumePendingAnalysis();
+});
 
 // ===== Notes (Cassetto) =====
 
@@ -1235,14 +1136,16 @@ async function saveCurrentNote() {
     return;
   }
 
-  const sourceUrl = await currentTabUrl();
+  const sourceUrl = lastSource.code === code ? lastSource.url : await currentTabUrl();
+  // Il linguaggio è quello del primo blocco di codice nella risposta.
+  const language = explanation.match(/```(\w+)/)?.[1];
   try {
     const res = await apiFetch("/notes", {
       method: "POST",
       body: JSON.stringify({
         snippet_code: code,
         explanation,
-        language: "javascript",
+        language,
         source_type: "extension",
         source_url: sourceUrl || null,
       }),
@@ -1465,6 +1368,8 @@ function initSettings() {
     await storage.remove(["token", "user"]);
     currentToken = null;
     currentUser = null;
+    activeStream?.abort();
+    clearChat();
     populateAccount();
     showAuth();
   };
@@ -1523,18 +1428,17 @@ async function initLanguage() {
 
 // ===== Main init =====
 
-function enterApp() {
+async function enterApp() {
   showApp();
   initNavigation();
   initHubUi();
   initPlayground();
-  loadSelectedCodeFromContextMenu(true);
-  loadReviseTextFromStorage();
-  initCodeEditor();
   initSettings();
   initTour();
   populateAccount();
   fetchAccountPlan();
+  await initCodeEditor();
+  consumePendingAnalysis();
 }
 
 async function init() {
@@ -1558,21 +1462,5 @@ async function init() {
     enterApp();
   }
 }
-
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === "start-analysis" && msg.code) {
-    const apply = async () => {
-      setEditorValue(msg.code);
-      if (!codeEditor) await initCodeEditor();
-      const nav = document.querySelector('.nav-item[data-section="playground"]');
-      if (nav) nav.click();
-      setTimeout(() => $("analyze-btn")?.click(), 500);
-    };
-    apply();
-  }
-  if (msg.action === "start-revision" && msg.text) {
-    handleRevision(msg.text);
-  }
-});
 
 init();

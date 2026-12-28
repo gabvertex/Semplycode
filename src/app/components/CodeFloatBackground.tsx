@@ -394,6 +394,7 @@ export default function CodeFloatBackground({
   // Seed deterministico lato server (evita mismatch hydration);
   // dopo il mount il client rimescola con un seed casuale → codice diverso a ogni load.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- il valore casuale può arrivare solo dopo l'hydration
     setSeed(Math.floor(Math.random() * 1_000_000));
   }, []);
 

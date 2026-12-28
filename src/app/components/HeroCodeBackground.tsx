@@ -8,11 +8,9 @@ type Kind = "kw" | "str" | "num" | "com" | "fn" | "type" | "plain";
 type Token = { text: string; kind: Kind };
 
 const KEYWORDS: Record<HeroLang, ReadonlySet<string>> = {
-  ts: new Set(["export", "function", "const", "let", "return", "async", "await", "new", "typeof", "if", "else", "for", "of", "type", "import", "from", "true", "false", "null"]),
   py: new Set(["from", "import", "def", "return", "for", "in", "if", "else", "not", "and", "or", "None", "True", "False", "with", "as"]),
   go: new Set(["func", "for", "range", "return", "var", "go", "defer", "make", "len", "if", "else", "type", "struct"]),
   rust: new Set(["fn", "let", "if", "return", "Some", "None", "mut", "as", "match", "impl", "pub", "use"]),
-  sql: new Set(["SELECT", "FROM", "LEFT", "JOIN", "ON", "WHERE", "GROUP", "BY", "ORDER", "DESC", "LIMIT", "AS", "AND"]),
   java: new Set(["record", "double", "return", "new", "public", "static", "void", "int"]),
   php: new Set(["function", "string", "return", "if", "else", "foreach", "as", "new"]),
   cs: new Set(["async", "await", "for", "var", "try", "catch", "when", "return", "new"]),
@@ -32,7 +30,7 @@ function tokenize(line: string, lang: HeroLang): Token[] {
       const after = line.slice((m.index ?? 0) + full.length);
       if (KEYWORDS[lang].has(word)) out.push({ text: full, kind: "kw" });
       else if (/^\s*[(<]/.test(after) && !/^[A-Z]/.test(word)) out.push({ text: full, kind: "fn" });
-      else if (/^[A-Z][a-z]/.test(word) && lang !== "sql") out.push({ text: full, kind: "type" });
+      else if (/^[A-Z][a-z]/.test(word)) out.push({ text: full, kind: "type" });
       else out.push({ text: full, kind: "plain" });
     } else out.push({ text: full, kind: "plain" });
   }
@@ -62,19 +60,16 @@ function RawCode({ snippet }: { snippet: HeroSnippet }) {
 }
 
 /*
- * Dove sta ogni file. Le posizioni sono ai lati del contenuto della hero;
+ * Dove sta ogni file. Ai lati del titolo ci sono le graffe 3D: il codice parte da sotto;
  * la maschera in CSS li sfuma dietro titolo e pulsanti, così il testo resta pulito.
  * `tier`: 1 e 2 da 1280 px, 3 da 1600 px. Sotto i 1440 px i pannelli si
  * stringono e si avvicinano al bordo (vedi il CSS).
  */
 const SLOTS: { file: string; side: "l" | "r"; top: string; inset: string; tier: 1 | 2 | 3 }[] = [
-  { file: "useDebounce.ts", side: "l", top: "7%", inset: "1vw", tier: 1 },
-  { file: "media.py", side: "l", top: "33%", inset: "2.5vw", tier: 1 },
+  { file: "media.py", side: "l", top: "37%", inset: "2.5vw", tier: 1 },
   { file: "fetch.go", side: "l", top: "57%", inset: "1.5vw", tier: 2 },
   { file: "slug.php", side: "l", top: "86%", inset: "4vw", tier: 3 },
-  // all'altezza del titolo: esce dal bordo destro, così si tagliano le fine riga
-  { file: "report.sql", side: "r", top: "9%", inset: "-72px", tier: 1 },
-  { file: "port.rs", side: "r", top: "35%", inset: "2vw", tier: 1 },
+  { file: "port.rs", side: "r", top: "37%", inset: "2vw", tier: 1 },
   { file: "Carrello.java", side: "r", top: "59%", inset: "1.5vw", tier: 2 },
   { file: "Retry.cs", side: "r", top: "80%", inset: "3.5vw", tier: 3 },
 ];

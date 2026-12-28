@@ -1,13 +1,5 @@
-.semplycode-selection-highlight {
-  background: rgba(16, 185, 129, 0.22) !important;
-  color: inherit !important;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
-  padding: 0 1px;
-}
-
 .semplycode-float-analyze {
-  position: absolute;
+  position: fixed;
   z-index: 2147483646;
   display: inline-flex;
   align-items: center;
@@ -39,13 +31,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.semplycode-warning-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #f59e0b;
 }
 
 /* Dark theme enhancements */

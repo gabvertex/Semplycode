@@ -386,7 +386,7 @@ export default function NotesPage() {
       setSelectedNoteId(noteId);
       window.history.replaceState({}, "", "/notes");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [notes, selectedNoteId]);
 
   // Sincronizzazione: una nota salvata dall'estensione appare qui
@@ -407,9 +407,9 @@ export default function NotesPage() {
 
   useEffect(() => {
     if (!sessionUser?.email) return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     let supabase: any = null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     let channel: any = null;
     try {
       supabase = createClient();
@@ -749,6 +749,7 @@ export default function NotesPage() {
       <AnimatePresence>
         {selectedNote && (
           <NoteDetailModal
+            key={selectedNote.id}
             note={selectedNote}
             onClose={() => setSelectedNoteId(null)}
             onDelete={() => handleDelete(selectedNote.id)}
@@ -926,6 +927,15 @@ function NoteCard({
   );
 }
 
+// L'indirizzo arriva dall'estensione: può non essere un URL valido.
+function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
 function NoteDetailModal({
   note,
   onClose,
@@ -948,8 +958,6 @@ function NoteDetailModal({
   const locale = language === "en" ? "en-US" : "it-IT";
   const [title, setTitle] = useState(note.title);
   const [showCode, setShowCode] = useState(false);
-
-  useEffect(() => setTitle(note.title), [note.id]);
 
   return (
     <motion.div
@@ -986,7 +994,7 @@ function NoteDetailModal({
                 {langLabel(note.language)} · {formatDate(note.created_at, locale)}
                 {note.source_url && (
                   <span className="ml-2 inline-flex items-center gap-1 text-primary">
-                    <Globe size={10} /> {new URL(note.source_url).hostname}
+                    <Globe size={10} /> {sourceHost(note.source_url)}
                   </span>
                 )}
               </p>

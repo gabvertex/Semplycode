@@ -4,7 +4,7 @@
  * Indentazione con spazi; il Go usa 2 spazi al posto del tab.
  */
 
-export type HeroLang = 'ts' | 'py' | 'go' | 'rust' | 'sql' | 'java' | 'php' | 'cs';
+export type HeroLang = 'py' | 'go' | 'rust' | 'java' | 'php' | 'cs';
 
 export type HeroSnippet = {
   file: string;
@@ -13,20 +13,6 @@ export type HeroSnippet = {
 };
 
 export const HERO_SNIPPETS: HeroSnippet[] = [
-  {
-    file: 'useDebounce.ts',
-    lang: 'ts',
-    code: `import { useEffect, useState } from "react";
-
-export function useDebounce<T>(v: T) {
-  const [out, setOut] = useState(v);
-  useEffect(() => {
-    const t = setTimeout(setOut, 300, v);
-    return () => clearTimeout(t);
-  }, [v]);
-  return out;
-}`,
-  },
   {
     file: 'media.py',
     lang: 'py',
@@ -37,17 +23,6 @@ def media_voti(studenti):
     if not voti:
         return None
     return round(mean(voti), 1)`,
-  },
-  {
-    file: 'report.sql',
-    lang: 'sql',
-    code: `SELECT u.email, COUNT(n.id) AS note
-FROM users u
-LEFT JOIN notes n ON n.user_id = u.email
-WHERE u.plan = 'pro'
-GROUP BY u.email
-ORDER BY note DESC
-LIMIT 10;`,
   },
   {
     file: 'port.rs',

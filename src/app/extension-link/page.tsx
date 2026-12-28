@@ -22,10 +22,10 @@ export default function ExtensionLinkPage() {
       copyError: "Impossibile copiare automaticamente: seleziona e copia il codice.",
       howTo: "Come collegare",
       step1: "Copia il codice qui sopra",
-      step2a: "Apri l'estensione Semplycode → sezione",
-      step2b: "Impostazioni",
+      step2a: "Nella schermata di accesso dell'estensione apri",
+      step2b: "“Hai già fatto l'accesso nella webapp?”",
       step3a: "Incolla il codice in",
-      step3b: "“Collega account webapp”",
+      step3b: "“Codice di collegamento”",
       step3c: "e premi",
       step3d: "Collega",
     },
@@ -41,10 +41,10 @@ export default function ExtensionLinkPage() {
       copyError: "Could not copy automatically: select and copy the code.",
       howTo: "How to link",
       step1: "Copy the code above",
-      step2a: "Open the Semplycode extension →",
-      step2b: "Settings",
+      step2a: "On the extension's sign-in screen, open",
+      step2b: "“Already signed in to the web app?”",
       step3a: "Paste the code into",
-      step3b: "“Link webapp account”",
+      step3b: "“Link code”",
       step3c: "and press",
       step3d: "Link",
     },
@@ -55,8 +55,6 @@ export default function ExtensionLinkPage() {
   const [error, setError] = useState("");
 
   const generateCode = async () => {
-    setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/auth/link-code/create", {
         method: "POST",
@@ -73,7 +71,8 @@ export default function ExtensionLinkPage() {
   };
 
   useEffect(() => {
-    generateCode();
+    void generateCode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- un codice all'apertura, non a ogni cambio di lingua
   }, []);
 
   const handleCopy = async () => {
@@ -121,7 +120,7 @@ export default function ExtensionLinkPage() {
             ) : code ? (
               <>
                 <div className="text-center my-6">
-                  <div className="font-mono text-2xl tracking-[0.3em] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl py-4 select-all">
+                  <div className="max-h-28 overflow-y-auto break-all px-4 font-mono text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl py-4 select-all">
                     {code}
                   </div>
                   <p className="text-[11px] text-[#94a3b8] mt-2">
@@ -140,7 +139,11 @@ export default function ExtensionLinkPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={generateCode}
+                    onClick={() => {
+                      setLoading(true);
+                      setError("");
+                      void generateCode();
+                    }}
                     className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold border border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] hover:text-[#0f172a] transition-colors"
                     title={t.newCodeTitle}
                   >

@@ -34,8 +34,8 @@ export function SkeletonChart() {
   return (
     <div className="animate-pulse bg-white border border-[#e2e8f0] rounded-2xl p-5 shadow-sm">
       <div className="flex items-end gap-3 h-40">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="flex-1 bg-[#e2e8f0] rounded-t-lg" style={{ height: `${30 + Math.random() * 70}%` }} />
+        {[55, 80, 40, 95, 65, 35, 75].map((height, i) => (
+          <div key={i} className="flex-1 bg-[#e2e8f0] rounded-t-lg" style={{ height: `${height}%` }} />
         ))}
       </div>
     </div>

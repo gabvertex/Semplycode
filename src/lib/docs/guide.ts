@@ -277,7 +277,7 @@ const it: DocsCopy = {
         { type: 'h3', text: 'Accesso' },
         {
           type: 'p',
-          text: 'Nel pannello inserisci la tua email e premi **Invia codice di accesso**. Ti arriva un codice di 6 cifre: scrivilo e premi **Verifica codice**. L’accesso dura 30 giorni.',
+          text: 'Nel pannello inserisci la tua email e premi **Invia codice di accesso**. Ti arriva un codice di 6 cifre: scrivilo e premi **Verifica codice**. L’accesso dura 30 giorni. Se hai già fatto l’accesso nella webapp, apri **Hai già fatto l’accesso nella webapp?** e usa il codice della pagina `/extension-link`.',
         },
         { type: 'h3', text: 'Lingua' },
         {
@@ -292,6 +292,28 @@ const it: DocsCopy = {
             'Nel pannello hai le stesse modalità della webapp; sotto la risposta trovi **Salva nel cassetto** e **Copia**. Da una nota puoi aprirla nella webapp.',
             'La scheda Cassetto mostra le tue note; il pulsante [[?]] fa ripartire il tour guidato.',
           ],
+        },
+      ],
+    },
+    {
+      id: 'agentcloud',
+      title: 'AgentCloud',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Se usi anche AgentCloud puoi passare una risposta della chat a un tuo agente, per esempio per scriverne la documentazione o un post tecnico, e leggere il risultato nella stessa chat.',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Apri **Impostazioni → AgentCloud** e premi **Collega AgentCloud**, poi conferma sul sito di AgentCloud.',
+            'In chat premi **Passa a un agente** sotto una risposta.',
+            'Scegli l’agente, scrivi cosa deve fare e premi **Invia all’agente**.',
+          ],
+        },
+        {
+          type: 'note',
+          text: 'Ad AgentCloud arrivano solo la risposta che scegli e la tua richiesta. Il lavoro dell’agente usa i crediti di AgentCloud, non quelli di Semplycode. Puoi scollegarlo quando vuoi dalla stessa pagina.',
         },
       ],
     },
@@ -651,7 +673,7 @@ const en: DocsCopy = {
         { type: 'h3', text: 'Signing in' },
         {
           type: 'p',
-          text: 'In the panel enter your email and press **Send sign-in code**. You get a 6-digit code: type it and press **Verify code**. The session lasts 30 days.',
+          text: 'In the panel enter your email and press **Send sign-in code**. You get a 6-digit code: type it and press **Verify code**. The session lasts 30 days. If you are already signed in to the web app, open the matching option in the panel and use the code from the `/extension-link` page.',
         },
         { type: 'h3', text: 'Language' },
         {
@@ -666,6 +688,28 @@ const en: DocsCopy = {
             'The panel has the same modes as the web app; under the answer you find **Save to drawer** and **Copy**. From a note you can open it in the web app.',
             'The Drawer tab shows your notes; the [[?]] button replays the guided tour.',
           ],
+        },
+      ],
+    },
+    {
+      id: 'agentcloud',
+      title: 'AgentCloud',
+      blocks: [
+        {
+          type: 'p',
+          text: 'If you also use AgentCloud you can hand a chat answer to one of your agents, for example to turn it into documentation or a technical post, and read the result in the same chat.',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Open **Settings → AgentCloud** and press **Link AgentCloud**, then confirm on the AgentCloud site.',
+            'In the chat press **Hand to an agent** under an answer.',
+            'Pick the agent, write what it should do and press **Send to the agent**.',
+          ],
+        },
+        {
+          type: 'note',
+          text: 'AgentCloud only receives the answer you choose and your request. The agent’s work uses AgentCloud credits, not Semplycode ones. You can unlink it at any time from the same page.',
         },
       ],
     },

@@ -1,8 +1,10 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { AlertTriangle, Bookmark, Copy, FileCode, Share2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import drawer from '@/assets/3d/drawer.webp';
 
 // Limiti reali: src/lib/planLimits.ts. Se cambiano là, aggiorna qui.
 const COPY = {
@@ -33,6 +35,9 @@ const COPY = {
     b3Modes: ['Correzione', 'Revisione', 'Creazione'],
     b3ModesLabel: 'Modalità',
     b3Actions: 'Poi copi il codice, lo condividi con un link o lo salvi nel cassetto per ripassarlo.',
+    b4Title: 'Quello che impari resta nel cassetto',
+    b4Text:
+      'Salva una spiegazione e la ritrovi con il suo codice, già divisa per categoria. Quando la ripassi, un mini-quiz controlla se la ricordi: se rispondi bene torna più avanti, se sbagli torna domani.',
     copy: 'Copia',
     share: 'Condividi',
     save: 'Salva',
@@ -64,6 +69,9 @@ const COPY = {
     b3Modes: ['Correction', 'Revision', 'Creation'],
     b3ModesLabel: 'Mode',
     b3Actions: 'Then copy the code, share it with a link or save it to your drawer to review later.',
+    b4Title: 'What you learn stays in the drawer',
+    b4Text:
+      'Save an explanation and find it again with its code, already sorted by category. When you review it, a mini-quiz checks whether you remember: get it right and it comes back later, get it wrong and it comes back tomorrow.',
     copy: 'Copy',
     share: 'Share',
     save: 'Save',
@@ -199,6 +207,15 @@ const Features = () => {
               })}
             </div>
           </div>
+        </div>
+
+        {/* 4. Cassetto */}
+        <div className={row}>
+          <div className="lg:order-2">
+            <h3 className={h3}>{t.b4Title}</h3>
+            <p className={body}>{t.b4Text}</p>
+          </div>
+          <Image src={drawer} alt="" sizes="(min-width: 640px) 440px, 80vw" className="mx-auto w-full max-w-[440px] lg:order-1" />
         </div>
       </div>
     </section>

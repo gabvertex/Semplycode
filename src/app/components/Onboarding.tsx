@@ -136,7 +136,6 @@ export default function Onboarding({ onClose }: OnboardingProps) {
   const [place, setPlace] = useState<'below' | 'above' | 'center'>('below');
   const closedRef = useRef(false);
   const stepRef = useRef(0);
-  stepRef.current = step;
   const total = STEPS.length;
 
   const finish = () => {
@@ -146,7 +145,11 @@ export default function Onboarding({ onClose }: OnboardingProps) {
     onClose?.();
   };
   const finishRef = useRef(finish);
-  finishRef.current = finish;
+  // Prima dell'effetto dello step, che legge entrambi i ref.
+  useEffect(() => {
+    stepRef.current = step;
+    finishRef.current = finish;
+  });
 
   // Risolve lo step corrente sull'elemento reale: scroll, misura, posiziona.
   // Gli step senza target visibile (es. pannello nascosto su mobile) vengono saltati.
@@ -201,7 +204,7 @@ export default function Onboarding({ onClose }: OnboardingProps) {
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
     };
-  }, [step]);
+  }, [step, STEPS]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

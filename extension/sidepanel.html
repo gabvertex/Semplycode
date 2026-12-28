@@ -29,20 +29,30 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span id="auth-send-code-label" data-i18n="authSendCode">Invia codice di accesso</span>
         </button>
-        <div id="auth-cooldown" class="timer-line" style="display:none;"></div>
+        <details class="auth-link">
+          <summary data-i18n="authLinkSummary">Hai già fatto l'accesso nella webapp?</summary>
+          <p class="hint" data-i18n="authLinkHint">Apri la webapp, copia il codice di collegamento e incollalo qui.</p>
+          <button id="auth-link-open" class="btn btn-ghost btn-block" data-i18n="authLinkOpen">Ottieni il codice</button>
+          <div class="field">
+            <label for="auth-link-code" data-i18n="authLinkLabel">Codice di collegamento</label>
+            <input type="text" id="auth-link-code" class="input" autocomplete="off" spellcheck="false" />
+          </div>
+          <button id="auth-link-submit" class="btn btn-primary btn-block" data-i18n="authLinkSubmit">Collega</button>
+        </details>
       </div>
 
       <!-- Code verification step -->
       <div id="auth-code-step" class="auth-step" style="display:none;">
         <p class="hint"><span data-i18n="authCodeSentTo">Abbiamo inviato un codice a 6 cifre a</span> <strong id="auth-email-display"></strong></p>
         <div class="field">
-          <input type="text" id="auth-code" class="input input-code" maxlength="6" placeholder="123456" inputmode="numeric" />
+          <input type="text" id="auth-code" class="input input-code" aria-label="Codice" data-i18n-aria-label="authErrCode" autocomplete="one-time-code" maxlength="6" placeholder="123456" inputmode="numeric" />
         </div>
         <div class="btn-row">
           <button id="auth-verify" class="btn btn-primary" data-i18n="authVerify">Verifica codice</button>
           <button id="auth-resend" class="btn btn-ghost" data-i18n="authResend">Invia di nuovo</button>
         </div>
-        <div id="auth-code-expiry" class="timer-line warn" style="display:none;"></div>
+        <div id="auth-cooldown" class="timer-line" style="display:none;"></div>
+        <button id="auth-change-email" class="btn btn-ghost" data-i18n="authChangeEmail">Usa un'altra email</button>
       </div>
 
       <div id="auth-error" class="alert alert-error" style="display:none;"></div>

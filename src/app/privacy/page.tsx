@@ -7,7 +7,7 @@ const MAIL = `[${CONTACT}](mailto:${CONTACT})`;
 
 const it: LegalDoc = {
   title: 'Privacy policy',
-  updated: 'Ultimo aggiornamento: 13 dicembre 2026',
+  updated: 'Ultimo aggiornamento: 27 dicembre 2026',
   intro: `Questa pagina spiega quali dati tratta Semplycode, perché, con quali fornitori e per quanto tempo. Per qualsiasi domanda scrivi a ${MAIL}.`,
   sections: [
     {
@@ -37,7 +37,8 @@ const it: LegalDoc = {
         '**Vercel**: hosting del sito e statistiche di visita aggregate.',
         '**Fornitore del modello AI** (API compatibile OpenAI): riceve il codice e i messaggi solo per generare la risposta e li tratta secondo le proprie condizioni d’uso.',
         '**Stripe**: pagamenti e abbonamenti.',
-        '**Resend**: invio delle email del modulo di supporto.',
+        '**FormSubmit**: invio delle email del modulo di supporto. Il messaggio parte dal tuo browser, quindi FormSubmit vede anche il tuo indirizzo IP.',
+        '**AgentCloud**: solo se colleghi il tuo account. Riceve la risposta della chat che scegli di passare a un agente e la tua richiesta; la chiave del collegamento è salvata cifrata e si elimina quando scolleghi.',
       ],
       after: ['Non condividiamo i tuoi dati con nessun altro, e mai per pubblicità o marketing.'],
     },
@@ -69,7 +70,7 @@ const it: LegalDoc = {
 
 const en: LegalDoc = {
   title: 'Privacy policy',
-  updated: 'Last updated: 13 December 2026',
+  updated: 'Last updated: 27 December 2026',
   intro: `This page explains what data Semplycode handles, why, with which providers and for how long. For any question write to ${MAIL}.`,
   sections: [
     {
@@ -99,7 +100,8 @@ const en: LegalDoc = {
         '**Vercel**: site hosting and aggregate visit statistics.',
         '**AI model provider** (OpenAI-compatible API): receives your code and messages only to generate the answer and handles them under its own terms of use.',
         '**Stripe**: payments and subscriptions.',
-        '**Resend**: sending the support form emails.',
+        '**FormSubmit**: sending the support form emails. The message leaves from your browser, so FormSubmit also sees your IP address.',
+        '**AgentCloud**: only if you link your account. It receives the chat answer you choose to hand to an agent and your request; the link key is stored encrypted and deleted when you unlink.',
       ],
       after: ["We don't share your data with anyone else, and never for advertising or marketing."],
     },

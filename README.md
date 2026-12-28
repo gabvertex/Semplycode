@@ -20,7 +20,7 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 | Auth | Supabase Auth (email/password, OAuth Google/GitHub, OTP via email) |
 | AI Engine | xKiro OpenAI-compatible (default `qwen/qwen3-coder-plus:free`) |
 | Pagamenti | Stripe (subscription model) |
-| Email | Supabase Auth (OTP login code), Resend (feedback), Nodemailer SMTP (password reset, se configurato) |
+| Email | Supabase Auth (OTP login code), FormSubmit (feedback, inviato dal browser) |
 | Rate Limiting | Redis (`ioredis`, fallback in-memory) |
 | Editor | CodeMirror 6 |
 | Markdown | react-markdown + remark-gfm (report AI stile editor) |
@@ -107,6 +107,11 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 - Tutte le chiamate usano `Authorization: Bearer <jwt>`; sul server `getAuthUser()` accetta **cookie Supabase O Bearer JWT custom O access token Supabase**.
 - **Link-code delegation**: pagina `/extension-link` genera un codice (2 min) → `POST /api/auth/link-code` → token estensione, senza ridigitare la password.
 - Il token non viene mai esposto al content script (contesto pagina potenzialmente non fidato).
+
+### Collegamento con AgentCloud
+- Impostazioni → AgentCloud: consenso su AgentCloud (`/connect/semplycode`), ritorno su `/api/agentcloud/callback` con codice + PKCE. La chiave `ack_…` è salvata cifrata (AES-256-GCM, chiave derivata da `JWT_SECRET`) in `agentcloud_connections`: se `JWT_SECRET` cambia, gli utenti devono ricollegarsi.
+- In chat, **Passa a un agente** invia solo la risposta scelta e la richiesta (`/api/agentcloud/agents`).
+- Serve la tabella di `supabase/supabase-schema.sql`. In locale: `AGENTCLOUD_URL` qui e `SEMPLYCODE_URL` su AgentCloud.
 
 ### Protezione route (proxy)
 `src/proxy.ts` (Next 16: `proxy` al posto di `middleware`): pagine protette (`/dashboard`, `/settings`, `/chat`) → redirect a `/login`; API protette → 401; header CORS su `/api/*`.
@@ -272,7 +277,7 @@ Il prompt system viene costruito in `analysisPrompts.ts`:
 - **Sezione account**: piani di abbonamento identici al Pricing webapp (Gratis/Starter/Pro/Enterprise), piano corrente evidenziato via `/api/usage/stats`.
 - **Micro-azioni**: Salva nel cassetto / Copia risposta / Apri nella webapp (deep link `/notes?note=<id>`).
 - **Dark theme di default** con toggle; persistenza in `chrome.storage.local`.
-- **Build API client**: `npm run build:extension-api` → esbuild produce `chrome-extension/api-client.js` (attenzione: la cartella reale è `extension/`, lo script va aggiornato) da `src/lib/apiClient.extension.ts` (unica fonte di verità per URL, errori, shape).
+- **Build API client**: `npm run build:extension-api` → esbuild produce `extension/api-client.js` da `src/lib/apiClient.extension.ts` (unica fonte di verità per URL, errori, shape).
 
 ---
 
@@ -300,14 +305,9 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 
-# Email: Resend per OTP login (se assente i codici sono loggati in console).
-# SMTP opzionale per reset password via Nodemailer.
-RESEND_API_KEY=re_...
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=user
-SMTP_PASS=pass
-SMTP_FROM="Semplycode <no-reply@example.com>"
+# Email: i codici di accesso li invia Supabase Auth, i feedback FormSubmit.
+# Al primo invio FormSubmit manda a questo indirizzo un link di attivazione.
+FEEDBACK_TO_EMAIL=supporto@example.com
 
 # AI Provider (xKiro OpenAI-compatible)
 AI_API_KEY=your_ai_api_key
@@ -326,9 +326,10 @@ REDIS_URL=redis://localhost:6379
 npm install
 # compila .env con le variabili sopra
 npm run dev                  # http://localhost:3000
-npm run build:extension-api  # rigenera chrome-extension/api-client.js
+npm run build:extension-api  # rigenera extension/api-client.js
 npm run build                # build di produzione
 npm run lint                 # eslint
+npm test                     # riconoscimento codice e collegamento AgentCloud
 npm run changelog            # rigenera CHANGELOG.md da src/lib/docs/changelog.ts
 npx tsc --noEmit             # typecheck (obbligatorio prima di ogni commit)
 ```

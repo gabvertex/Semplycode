@@ -38,6 +38,22 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'La chat su computer è di nuovo leggibile dagli screen reader',
+          en: 'The desktop chat is readable by screen readers again',
+        },
+        {
+          it: 'Estensione: il riconoscimento del codice trova anche frammenti brevi e non scambia più il testo normale per codice',
+          en: 'Extension: code detection also finds short snippets and no longer mistakes plain text for code',
+        },
+        {
+          it: 'Estensione: piano e crediti si caricano, ogni selezione viene analizzata una sola volta e gli a capo del codice restano al loro posto',
+          en: 'Extension: plan and credits load, each selection is analyzed only once and line breaks in the code are kept',
+        },
+        {
+          it: 'I link “Passa a un piano superiore” e “Prezzi” portano alla pagina dei piani anche dopo l’accesso',
+          en: '“Upgrade” and “Pricing” links lead to the plans page after signing in too',
+        },
+        {
           it: 'I titoli delle chat seguono la lingua del primo messaggio invece di essere sempre in italiano',
           en: 'Chat titles follow the language of the first message instead of always being in Italian',
         },
@@ -59,6 +75,18 @@ export const RELEASES: Release[] = [
         },
       ],
       added: [
+        {
+          it: 'Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione',
+          en: '3D objects on the home page: the logo braces around the title, the three steps, the notes drawer and the extension',
+        },
+        {
+          it: 'Collegamento con AgentCloud: passa una risposta della chat a un tuo agente e leggi il risultato nella stessa chat',
+          en: 'AgentCloud link: hand a chat answer to one of your agents and read the result in the same chat',
+        },
+        {
+          it: 'Estensione: accesso con il codice della webapp, senza aspettare l’email',
+          en: 'Extension: sign in with a code from the web app, without waiting for the email',
+        },
         {
           it: 'Dashboard nuova, costruita sulle tue chat: errori più frequenti con un consiglio per ciascuno, gravità, linguaggi, modalità, orari, attività dell’ultimo anno e andamento degli errori rispetto al mese scorso',
           en: 'New dashboard built from your chats: most common errors with a tip for each, severity, languages, modes, hours, last year of activity and error trend vs last month',
@@ -90,6 +118,10 @@ export const RELEASES: Release[] = [
       ],
       changed: [
         {
+          it: 'Il modulo di supporto invia le email con FormSubmit al posto di Resend',
+          en: 'The support form sends emails through FormSubmit instead of Resend',
+        },
+        {
           it: 'Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace',
           en: 'After signing in you stay in the workspace: home, login and sign-up lead to the chat, and the bar shows workspace links',
         },
@@ -120,6 +152,16 @@ export const RELEASES: Release[] = [
         {
           it: 'Uno dei file ha un bug segnalato come in un editor, con la spiegazione sotto la riga',
           en: 'One of the files has a bug flagged like in an editor, with the explanation under the line',
+        },
+      ],
+      security: [
+        {
+          it: 'Il codice che collega l’estensione vale una volta sola',
+          en: 'The code that links the extension works only once',
+        },
+        {
+          it: 'Dipendenze aggiornate: nessuna vulnerabilità nota',
+          en: 'Dependencies updated: no known vulnerabilities',
         },
       ],
     },

@@ -1,11 +1,14 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useSupabaseSession } from "@/lib/auth";
 import { useLanguage } from "@/context/LanguageContext";
 import { AlertTriangle } from "lucide-react";
 import HeroCodeBackground from "./HeroCodeBackground";
+import braceLeft from "@/assets/3d/brace-left.webp";
+import braceRight from "@/assets/3d/brace-right.webp";
 
 const COPY = {
   it: {
@@ -78,6 +81,18 @@ const Hero = () => {
     transition: { duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] as const },
   });
 
+  // Le graffe arrivano dai lati e si fermano attorno al titolo.
+  // unoptimized: sono file statici da 15 KB, pronti senza passare dal ridimensionamento.
+  const hug = (from: number) => ({
+    initial: { opacity: 0, x: from },
+    animate: { opacity: 1, x: 0 },
+    transition: { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] as const },
+  });
+  // Metà larghezza del titolo più un respiro: segue il clamp() del corpo del testo.
+  // Sotto i 1120 px il titolo italiano sta su due righe larghe e non c'è posto.
+  const braceInset = language === "en" ? "calc(50% + min(27.3vw, 393px) + 30px)" : "calc(50% + max(300px, min(25.2vw, 364px)))";
+  const brace = "pointer-events-none absolute -top-10 hidden w-[min(11.5vw,176px)] select-none min-[1120px]:block";
+
   const goToApp = () => {
     window.location.href = status === "authenticated" ? "/chat" : "/login";
   };
@@ -89,14 +104,26 @@ const Hero = () => {
 
       <div className="container relative z-10 mx-auto max-w-5xl 2xl:max-w-6xl">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-0">
-          <motion.h1
-            {...enter(0)}
-            className="mb-6 text-[clamp(2.25rem,5.2vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink text-balance"
-          >
-            {t.titleA}
-            <br />
-            {t.titleB}
-          </motion.h1>
+          <div className="relative mb-6">
+            <div aria-hidden="true" className={brace} style={{ right: braceInset }}>
+              <motion.div {...hug(-72)}>
+                <Image src={braceLeft} alt="" unoptimized />
+              </motion.div>
+            </div>
+            <div aria-hidden="true" className={brace} style={{ left: braceInset }}>
+              <motion.div {...hug(72)}>
+                <Image src={braceRight} alt="" unoptimized />
+              </motion.div>
+            </div>
+            <motion.h1
+              {...enter(0)}
+              className="text-[clamp(2.25rem,5.2vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink text-balance"
+            >
+              {t.titleA}
+              <br />
+              {t.titleB}
+            </motion.h1>
+          </div>
 
           <motion.p
             {...enter(0.06)}

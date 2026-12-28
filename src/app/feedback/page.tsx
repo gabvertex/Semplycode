@@ -178,8 +178,20 @@ export default function FeedbackPage() {
           message: formData.message,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (res.ok) {
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        mail?: { action: string; fields: Record<string, string> };
+      };
+      if (res.ok && data.mail) {
+        const sent = await fetch(data.mail.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data.mail.fields),
+          keepalive: true, // può impiegare un minuto: prosegue anche se si cambia pagina
+        });
+        // FormSubmit risponde 200 anche quando rifiuta: l'esito è in `success`, come stringa.
+        const outcome = (await sent.json()) as { success?: string | boolean; message?: string };
+        if (String(outcome.success) !== 'true') throw new Error(outcome.message);
         setViaMailto(false);
         setSubmitted(true);
       } else if (res.status === 429) {
@@ -190,7 +202,8 @@ export default function FeedbackPage() {
         setViaMailto(true);
         setSubmitted(true);
       }
-    } catch {
+    } catch (err) {
+      console.error('Invio con FormSubmit non riuscito:', err);
       openMailtoFallback();
       setViaMailto(true);
       setSubmitted(true);

@@ -1,4 +1,6 @@
+import { createHash } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { once } from '@/lib/rateLimiter';
 import { verifyLinkCode } from '@/lib/linkCode';
 import { signExtensionToken } from '@/lib/api-auth';
 
@@ -13,6 +15,16 @@ export async function POST(req: NextRequest) {
     if (!email) {
       return NextResponse.json(
         { error: 'Codice non valido o scaduto. Generane uno nuovo dalla webapp.' },
+        { status: 401 },
+      );
+    }
+
+    // Il codice vale una volta sola: dura 2 minuti, quindi basta ricordarlo per 2 minuti.
+    const digest = createHash('sha256').update(code.trim()).digest('hex');
+    const firstUse = await once(`link-code:${digest}`, 2 * 60 * 1000, 1);
+    if (!firstUse.allowed) {
+      return NextResponse.json(
+        { error: 'Codice già usato. Generane uno nuovo dalla webapp.' },
         { status: 401 },
       );
     }

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSupabaseSession } from "@/lib/auth";
+import AgentHandoffDialog from "./AgentHandoffDialog";
 import { createClient } from "@/lib/supabase/client";
 import dynamic from "next/dynamic";
 import EditorWrapper from "./EditorWrapper";
@@ -42,6 +43,7 @@ import {
   Github,
   Archive,
   Bookmark,
+  Bot,
   AlertCircle,
   Search,
   Copy,
@@ -596,12 +598,13 @@ interface ChatMessageProps {
   enableTyping?: boolean;
   onRegenerate?: () => void;
   onSave?: () => void;
+  onHandoff?: () => void;
   highlightedLine?: number | null;
   userAvatar?: string | null;
   userName?: string;
 }
 
-const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave, highlightedLine, userAvatar, userName }: ChatMessageProps) => {
+const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave, onHandoff, highlightedLine, userAvatar, userName }: ChatMessageProps) => {
   const { language: uiLang } = useLanguage();
   const tMsg = {
     it: {
@@ -613,6 +616,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
       saveToNotes: "Salva nel cassetto",
       save: "Salva",
       regenerate: "Rielabora",
+      handoff: "Passa a un agente",
       you: "Tu",
     },
     en: {
@@ -624,6 +628,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
       saveToNotes: "Save to drawer",
       save: "Save",
       regenerate: "Regenerate",
+      handoff: "Hand to an agent",
       you: "You",
     },
   }[uiLang];
@@ -682,7 +687,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
               highlightedLine={highlightedLine}
             />
             {displayContent && (
-              <div className="flex items-center gap-1 mt-3 pt-2 border-t border-emerald-900/15">
+              <div className="flex flex-wrap items-center gap-1 mt-3 pt-2 border-t border-emerald-900/15">
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -719,6 +724,16 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                   >
                     <Bookmark size={12} />
                     {tMsg.save}
+                  </button>
+                )}
+                {onHandoff && (
+                  <button
+                    type="button"
+                    onClick={onHandoff}
+                    className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-emerald-400 rounded-md hover:bg-emerald-900/15 transition-all"
+                  >
+                    <Bot size={12} />
+                    {tMsg.handoff}
                   </button>
                 )}
                 {onRegenerate && (
@@ -811,6 +826,7 @@ function getProcessingLabel(elapsedSec: number, lang: "it" | "en" = "it"): strin
 export default function Chat() {
   const router = useRouter();
   const { user: sessionUser } = useSupabaseSession();
+  const [handoffText, setHandoffText] = useState<string | null>(null);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
   const [isSidebarPinned, setIsSidebarPinned] = useState(false);
 
@@ -1755,6 +1771,29 @@ export default function Chat() {
     setActiveFileIndex(0);
     setCode("");
     setMessages([]);
+  };
+
+  // La risposta dell'agente entra nella chat come ogni altra e si salva con lei.
+  const addAgentReply = async (agentName: string, instruction: string, reply: string) => {
+    setHandoffText(null);
+    const next: Message[] = [
+      ...messages,
+      { role: "user", content: `${agentName} (AgentCloud): ${instruction}` },
+      { role: "assistant", content: reply, _streamed: true },
+    ];
+    setMessages(next);
+    try {
+      const res = await fetch("/api/chat/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId: currentChatId, messages: next, language: detectedLang }),
+      });
+      const data: { chat?: { _id?: string } } = await res.json();
+      if (data.chat?._id) setCurrentChatId(data.chat._id);
+      loadChatHistory();
+    } catch (err) {
+      console.error("Auto-save failed:", err);
+    }
   };
 
   const saveToNotes = async (explanationOverride?: string) => {
@@ -3144,7 +3183,6 @@ export default function Chat() {
         </section>
 
         <section
-          aria-hidden={activeMobilePanel !== "insights"}
           className={`flex-1 flex flex-col border-r border-emerald-900/30 bg-[#0d1117]/30 md:flex relative ${activeMobilePanel === "insights" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
         >
           <div className="h-12 border-b border-emerald-900/20 flex items-center justify-between px-3 sm:px-6 bg-[#0d1117]/50 md:flex shrink-0">
@@ -3431,6 +3469,11 @@ export default function Chat() {
                         onSave={
                           m.role === "assistant" && m.content
                             ? () => saveToNotes(m.content)
+                            : undefined
+                        }
+                        onHandoff={
+                          user?.email && m.role === "assistant" && m.content && !isLoading
+                            ? () => setHandoffText(stripThinking(m.content))
                             : undefined
                         }
                         highlightedLine={highlightedLine}
@@ -3841,6 +3884,14 @@ export default function Chat() {
         />
       )}
 
+      {handoffText !== null && (
+        <AgentHandoffDialog
+          text={handoffText}
+          onClose={() => setHandoffText(null)}
+          onReply={addAgentReply}
+        />
+      )}
+
       {limitModal && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4">
           <div className="max-w-md w-full bg-[#0d1117] border border-emerald-900/40 rounded-2xl p-6 shadow-2xl">
@@ -3857,7 +3908,7 @@ export default function Chat() {
                 </Link>
               ) : (
                 <Link
-                  href="/#pricing"
+                  href="/pricing"
                   className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm"
                   onClick={() => setLimitModal(null)}
                 >

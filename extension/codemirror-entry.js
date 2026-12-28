@@ -1,5 +1,5 @@
 // Entry point per il bundle CodeMirror dell'estensione.
-// Genera chrome-extension/codemirror-bundle.js con:
+// Genera extension/codemirror-bundle.js con:
 //   npm run build:extension-codemirror
 // NON modificare mai a mano il bundle minificato: rigeneralo da qui.
 import { EditorView, basicSetup } from "@uiw/react-codemirror";

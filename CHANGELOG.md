@@ -10,6 +10,9 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione
+- Collegamento con AgentCloud: passa una risposta della chat a un tuo agente e leggi il risultato nella stessa chat
+- Estensione: accesso con il codice della webapp, senza aspettare l’email
 - Dashboard nuova, costruita sulle tue chat: errori più frequenti con un consiglio per ciascuno, gravità, linguaggi, modalità, orari, attività dell’ultimo anno e andamento degli errori rispetto al mese scorso
 - Pagina /pricing con i piani, raggiungibile anche dopo l’accesso
 - Barra dei crediti nella chat: una minimappa in cui ogni riga è un’analisi, con il dettaglio di crediti, analisi rimaste e azzeramento
@@ -20,6 +23,7 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Il modulo di supporto invia le email con FormSubmit al posto di Resend
 - Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace
 - Nuovo avatar della chat demo: le graffe del marchio, con un cursore che lampeggia mentre l’AI scrive
 - Il codice sullo sfondo della home è tutto corretto: niente bug, import o funzioni mancanti
@@ -31,11 +35,20 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- La chat su computer è di nuovo leggibile dagli screen reader
+- Estensione: il riconoscimento del codice trova anche frammenti brevi e non scambia più il testo normale per codice
+- Estensione: piano e crediti si caricano, ogni selezione viene analizzata una sola volta e gli a capo del codice restano al loro posto
+- I link “Passa a un piano superiore” e “Prezzi” portano alla pagina dei piani anche dopo l’accesso
 - I titoli delle chat seguono la lingua del primo messaggio invece di essere sempre in italiano
 - I messaggi sui limiti della chat riportano i crediti reali (prima promettevano 10 analisi al giorno)
 - La home si apre sempre in tema chiaro, a meno che tu non abbia scelto lo scuro nelle impostazioni: prima, dopo aver usato la chat, restava scura
 - Prezzi, FAQ e sezioni della home riportano i limiti reali dei piani (ospiti: circa 6 analisi al giorno, non 3; file e ZIP per piano)
 - Il menu account non mostra più il badge Pro a chi non ha il piano Pro
+
+### Sicurezza
+
+- Il codice che collega l’estensione vale una volta sola
+- Dipendenze aggiornate: nessuna vulnerabilità nota
 
 ## [0.10.2] - 2026-12-13
 

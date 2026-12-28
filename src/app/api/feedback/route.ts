@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
 import { once as rateOnce } from '@/lib/rateLimiter';
 import { getAuthUser } from '@/lib/api-auth';
 import { findUserByEmail } from '@/lib/supabase/db';
@@ -7,13 +6,7 @@ import { clientIp } from '@/lib/clientIp';
 import { supportTier, type SupportTier } from '@/lib/support';
 import { tr } from '@/lib/serverLang';
 
-let resend: Resend | undefined;
-if (process.env.RESEND_API_KEY) {
-  resend = new Resend(process.env.RESEND_API_KEY);
-}
-
 const FEEDBACK_TO = process.env.FEEDBACK_TO_EMAIL || 'gabriele.forestieri0912@gmail.com';
-const FEEDBACK_FROM = process.env.FEEDBACK_FROM_EMAIL || 'Semplycode <onboarding@resend.dev>';
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
@@ -26,9 +19,10 @@ const TIER_PREFIX: Record<SupportTier, string> = {
   standard: '',
 };
 
-const esc = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
+/**
+ * Controlla la richiesta e prepara l'email per FormSubmit. La spedisce il
+ * browser (vedi feedback/page.tsx): FormSubmit risponde 403 ai server di Vercel.
+ */
 export async function POST(req: NextRequest) {
   try {
     const { name, email, category, message } = (await req.json()) as {
@@ -69,39 +63,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!resend) {
-      console.error('feedback error: RESEND_API_KEY mancante');
-      return NextResponse.json({ error: tr(req, 'Servizio email non configurato.', 'The email service isn\'t configured.'), fallback: true }, { status: 503 });
-    }
-
-    const { error } = await resend.emails.send({
-      from: FEEDBACK_FROM,
-      to: [FEEDBACK_TO],
-      replyTo: cleanEmail,
-      subject: `${TIER_PREFIX[tier]}[Semplycode] ${cleanCategory === 'support' ? 'Supporto' : 'Feedback'} (${cleanCategory}) — ${cleanName}`,
-      // I client di posta mostrano le richieste Pro come ad alta priorità.
-      headers: tier === 'priority' ? { 'X-Priority': '1 (Highest)', Importance: 'high' } : undefined,
-      text:
-        `Nome: ${cleanName}\n` +
-        `Email: ${cleanEmail}${authUser ? ' (account verificato)' : ''}\n` +
-        `Piano: ${plan}\n` +
-        `Categoria: ${cleanCategory}\n\n` +
-        `Messaggio:\n${cleanMessage}`,
-      html:
-        `<p><strong>Nome:</strong> ${esc(cleanName)}<br/>` +
-        `<strong>Email:</strong> ${esc(cleanEmail)}${authUser ? ' (account verificato)' : ''}<br/>` +
-        `<strong>Piano:</strong> ${esc(plan)}<br/>` +
-        `<strong>Categoria:</strong> ${esc(cleanCategory)}</p>` +
-        `<p><strong>Messaggio:</strong></p>` +
-        `<p>${esc(cleanMessage).replace(/\n/g, '<br/>')}</p>`,
+    return NextResponse.json({
+      ok: true,
+      tier,
+      mail: {
+        action: `https://formsubmit.co/ajax/${encodeURI(FEEDBACK_TO)}`,
+        fields: {
+          _subject: `${TIER_PREFIX[tier]}[Semplycode] ${cleanCategory === 'support' ? 'Supporto' : 'Feedback'} (${cleanCategory}) — ${cleanName}`,
+          _template: 'box',
+          Nome: cleanName,
+          email: cleanEmail, // FormSubmit lo usa come indirizzo di risposta
+          Account: authUser ? 'verificato' : 'ospite',
+          Piano: plan,
+          Categoria: cleanCategory,
+          Messaggio: cleanMessage,
+        },
+      },
     });
-
-    if (error) {
-      console.error('feedback resend error:', error);
-      return NextResponse.json({ error: tr(req, 'Invio non riuscito. Riprova più tardi.', 'Sending failed. Try again later.'), fallback: true }, { status: 502 });
-    }
-
-    return NextResponse.json({ ok: true, tier });
   } catch (error) {
     console.error('feedback error:', error);
     return NextResponse.json(

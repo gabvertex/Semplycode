@@ -279,3 +279,16 @@ create policy learning_path_notes_delete on public.learning_path_notes for delet
       where p.id = path_id and (auth.jwt() ->> 'email') = p.user_id
     )
   );
+
+-- ------------------------------------------------------------
+-- Collegamento con AgentCloud (Impostazioni → AgentCloud)
+-- La chiave dell'utente è cifrata (AES-256-GCM). RLS attiva senza policy:
+-- la tabella è gestita solo dal service role, mai dal browser.
+-- ------------------------------------------------------------
+create table if not exists public.agentcloud_connections (
+  user_id       text primary key, -- email dell'utente, come in public.notes
+  key_encrypted text not null,
+  account_email text,
+  connected_at  timestamptz not null default now()
+);
+alter table public.agentcloud_connections enable row level security;

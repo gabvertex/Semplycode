@@ -26,6 +26,7 @@ import { supportTier } from "@/lib/support";
 import { useTheme } from "@/context/ThemeContext";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import AgentCloudSettings from "@/app/components/AgentCloudSettings";
 import { SkeletonSettings } from "@/app/components/Skeleton";
 
 interface UserInfo {
@@ -394,6 +395,8 @@ export default function SettingsPage() {
             </Link>
           </div>
         </motion.div>
+
+        <AgentCloudSettings />
 
         {/* ── Lingua ────────────────────────────────────── */}
         <motion.div
