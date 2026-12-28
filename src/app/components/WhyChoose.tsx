@@ -129,7 +129,7 @@ const WhyChoose = () => {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 whileHover={{ y: -3 }}
-                className="flex gap-4 rounded-2xl p-5 sm:p-6 3xl:p-8 transition-all duration-300"
+                className="flex gap-4 rounded-2xl p-5 sm:p-6 3xl:p-8 transition-colors duration-300"
                 style={{
                   background: "#ffffff",
                   border: "1px solid rgba(0,0,0,0.08)",

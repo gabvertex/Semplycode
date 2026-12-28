@@ -10,6 +10,7 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe
 - Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione
 - Collegamento con AgentCloud: passa una risposta della chat a un tuo agente e leggi il risultato nella stessa chat
 - Estensione: accesso con il codice della webapp, senza aspettare l’email
@@ -35,6 +36,7 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi
 - Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri
 - Se il codice supera la lunghezza del piano, il messaggio dice qual è il limite
 - Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme

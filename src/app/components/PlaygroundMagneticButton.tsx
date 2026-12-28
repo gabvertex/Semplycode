@@ -61,12 +61,10 @@ export default function PlaygroundMagneticButton() {
             y: position.y,
           }}
           transition={{
-            type: "spring",
-            stiffness: 150,
-            damping: 15,
+            duration: 0.3, ease: [0.22, 1, 0.36, 1],
             mass: 0.8,
           }}
-          className="relative flex items-center justify-center gap-3 px-10 py-4.5 rounded-2xl font-semibold text-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-emerald-500/40 group-hover:scale-[1.02] border border-white/10 overflow-hidden"
+          className="relative flex items-center justify-center gap-3 px-10 py-4.5 rounded-2xl font-semibold text-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25 transition-colors duration-300 group-hover:shadow-xl group-hover:shadow-emerald-500/40 border border-white/10 overflow-hidden"
         >
           <div
             className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"

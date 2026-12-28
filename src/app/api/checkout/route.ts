@@ -1,31 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { getVerifiedEmail } from '@/lib/supabase/server';
 import { findUserByEmail, updateUser } from '@/lib/supabase/db';
-
-let stripe: Stripe | null = null;
-
-function getStripe(): Stripe {
-  if (!stripe) {
-    const key = process.env.STRIPE_SECRET_KEY;
-    if (!key) {
-      throw new Error('STRIPE_SECRET_KEY non configurata');
-    }
-    stripe = new Stripe(key);
-  }
-  return stripe;
-}
-
-// I prezzi sono in centesimi e allineati a quelli mostrati nella UI (/pricing).
-// Supporta sia l'intervallo mensile che annuale (con sconto annuale).
-// Enterprise/Team non è acquistabile qui: è su lista d'attesa e il suo
-// budget è illimitato, quindi va attivato a mano dopo un accordo.
-const PLANS: Record<string, { productName: string; amount: number; currency: string; interval: 'month' | 'year' }> = {
-  starter: { productName: 'Semplycode Starter', amount: 499, currency: 'eur', interval: 'month' },
-  starter_annual: { productName: 'Semplycode Starter (Annuale)', amount: 4788, currency: 'eur', interval: 'year' },
-  pro: { productName: 'Semplycode Pro', amount: 799, currency: 'eur', interval: 'month' },
-  pro_annual: { productName: 'Semplycode Pro (Annuale)', amount: 7668, currency: 'eur', interval: 'year' },
-};
+import { getOrCreatePrice, getPortalConfiguration, getSiteUrl, getStripe, PLANS, planChangeFlow } from '@/lib/stripe';
+import { reqLang } from '@/lib/serverLang';
 
 // Alias: i priceId del frontend puntano al piano corrispondente.
 const PRICE_ALIASES: Record<string, string> = {
@@ -40,61 +18,6 @@ function resolvePlan(priceId?: string, planId?: string, interval?: string): stri
     return `${base}_annual`;
   }
   return base;
-}
-
-async function getOrCreatePrice(planKey: string): Promise<Stripe.Price> {
-  const plan = PLANS[planKey];
-  if (!plan) {
-    throw new Error(`Piano sconosciuto: ${planKey}`);
-  }
-
-  const stripe = getStripe();
-
-  // 1) Cerca un prezzo esistente per prodotto + importo + valuta + intervallo,
-  //    così non si creano prezzi duplicati a ogni checkout.
-  const products = await stripe.products.list({ active: true, limit: 100 });
-  let product = products.data.find((p) => p.name === plan.productName);
-
-  if (!product) {
-    product = await stripe.products.create({
-      name: plan.productName,
-      description: `Semplycode ${planKey} Plan`,
-    });
-  }
-
-  const prices = await stripe.prices.list({
-    product: product.id,
-    active: true,
-    limit: 100,
-  });
-  const existing = prices.data.find(
-    (p) =>
-      p.unit_amount === plan.amount &&
-      p.currency === plan.currency &&
-      p.recurring?.interval === plan.interval,
-  );
-  if (existing) return existing;
-
-  // 2) Nessun prezzo compatibile: creane uno nuovo.
-  return stripe.prices.create({
-    product: product.id,
-    unit_amount: plan.amount,
-    currency: plan.currency,
-    recurring: { interval: plan.interval },
-  });
-}
-
-function getSiteUrl(req: NextRequest): string {
-  const forwardedHost = req.headers.get('x-forwarded-host');
-  const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
-  if (forwardedHost) return `${forwardedProto}://${forwardedHost}`;
-  const host = req.headers.get('host');
-  if (host && !host.includes('localhost')) return `${forwardedProto}://${host}`;
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (envUrl && !envUrl.includes('localhost')) return envUrl.replace(/\/$/, '');
-  const origin = req.headers.get('origin');
-  if (origin && !origin.includes('localhost')) return origin;
-  return 'https://semplycode.vercel.app';
 }
 
 export async function POST(req: NextRequest) {
@@ -138,6 +61,24 @@ export async function POST(req: NextRequest) {
     }
 
     const siteUrl = getSiteUrl(req);
+
+    // Chi è già abbonato cambia piano sull'abbonamento che ha: un nuovo checkout
+    // ne aprirebbe un secondo e gli addebiterebbe entrambi.
+    if (user?.stripe_customer_id) {
+      const { data } = await getStripe().subscriptions.list({ customer: user.stripe_customer_id, limit: 100 });
+      const open = data.filter((s) => s.status !== 'incomplete');
+      if (open.length) {
+        const portal = await getStripe().billingPortal.sessions.create({
+          customer: user.stripe_customer_id,
+          configuration: await getPortalConfiguration(),
+          locale: reqLang(req),
+          return_url: `${siteUrl}/settings`,
+          flow_data: planChangeFlow(open, price.id, `${siteUrl}/settings`),
+        });
+        return NextResponse.json({ url: portal.url });
+      }
+    }
+
     const sessionConfig: Stripe.Checkout.SessionCreateParams = {
       line_items: [
         {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSupabaseSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
@@ -9,28 +9,12 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  Bookmark,
-  Search,
-  Tag,
-  Calendar,
-  Globe,
-  Code2,
-  Trash2,
-  X,
-  Sparkles,
-  RefreshCw,
-  Check,
-  GraduationCap,
-  Layers,
-  Plus,
-  ExternalLink,
-  Loader2,
-  FileText,
-  Clock,
-} from "lucide-react";
+import { Search, Tag, Calendar, Globe, Code2, Trash2, X, RefreshCw, Check, GraduationCap, Layers, Plus, Loader2, Clock } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import Toast, { useToast } from "@/app/components/Toast";
+import Scene3D from "@/app/components/scene3d/Scene3D";
+import drawer from "@/assets/3d/drawer.webp";
 import { SkeletonSettings } from "@/app/components/Skeleton";
 import { useLanguage } from "../../context/LanguageContext";
 import type {
@@ -135,7 +119,7 @@ const STRINGS = {
     nextReviewShort: "prossimo ripasso",
     quizTitle: "Mini-quiz di ripasso",
     closeQuiz: "Chiudi quiz",
-    correct: "Risposta corretta!",
+    correct: "Risposta corretta",
     wrong: "Non proprio, ecco il perche:",
     continue: "Continua",
     close: "Chiudi",
@@ -147,7 +131,7 @@ const STRINGS = {
     quizError: "Errore generazione quiz",
     noteDeleted: "Nota eliminata",
     catsUpdated: "Categorie aggiornate",
-    pathCreated: "Percorso «{n}» creato!",
+    pathCreated: "Percorso «{n}» creato",
     confirmDelete: "Eliminare questa nota?",
   },
   en: {
@@ -198,7 +182,7 @@ const STRINGS = {
     nextReviewShort: "next review",
     quizTitle: "Quick review quiz",
     closeQuiz: "Close quiz",
-    correct: "Correct answer!",
+    correct: "Correct answer",
     wrong: "Not quite, here's why:",
     continue: "Continue",
     close: "Close",
@@ -210,7 +194,7 @@ const STRINGS = {
     quizError: "Failed to generate quiz",
     noteDeleted: "Note deleted",
     catsUpdated: "Categories updated",
-    pathCreated: "Path «{n}» created!",
+    pathCreated: "Path «{n}» created",
     confirmDelete: "Delete this note?",
   },
 };
@@ -242,14 +226,7 @@ export default function NotesPage() {
   const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([]);
   const [creatingPath, setCreatingPath] = useState<string | null>(null);
 
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const showToast = useCallback((message: string) => {
-    setToast(message);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3500);
-  }, []);
+  const { toast, showToast } = useToast();
 
   const loadNotes = useCallback(async () => {
     const data = await api.notes.list({
@@ -274,7 +251,7 @@ export default function NotesPage() {
       setPaths(pathsData.paths || []);
       setDueNotes(dueData.notes || []);
     } catch (error) {
-      showToast((error as Error).message || t.loadError);
+      showToast((error as Error).message || t.loadError, "error");
     } finally {
       setLoading(false);
     }
@@ -366,7 +343,7 @@ export default function NotesPage() {
       showToast(t.pathCreated.replace("{n}", suggestion.categoryName));
       loadAll();
     } catch (error) {
-      showToast((error as Error).message || t.pathError);
+      showToast((error as Error).message || t.pathError, "error");
     } finally {
       setCreatingPath(null);
     }
@@ -448,7 +425,7 @@ export default function NotesPage() {
       showToast(t.noteDeleted);
       loadAll();
     } catch (error) {
-      showToast((error as Error).message || t.deleteError);
+      showToast((error as Error).message || t.deleteError, "error");
     }
   };
 
@@ -458,7 +435,7 @@ export default function NotesPage() {
       await api.notes.update(noteId, { title: title.trim() });
       loadNotes();
     } catch (error) {
-      showToast((error as Error).message || t.renameError);
+      showToast((error as Error).message || t.renameError, "error");
     }
   };
 
@@ -468,7 +445,7 @@ export default function NotesPage() {
       showToast(t.catsUpdated);
       loadAll();
     } catch (error) {
-      showToast((error as Error).message || t.catError);
+      showToast((error as Error).message || t.catError, "error");
     }
   };
 
@@ -482,7 +459,7 @@ export default function NotesPage() {
       setQuiz(data.quiz);
       setQuizNoteId(noteId);
     } catch (error) {
-      showToast((error as Error).message || t.quizError);
+      showToast((error as Error).message || t.quizError, "error");
     } finally {
       setQuizLoading(false);
     }
@@ -536,49 +513,29 @@ export default function NotesPage() {
     <>
       <Navbar />
 
-      <section className="w-full max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] mx-auto px-4 sm:px-6 md:px-12 py-6 sm:py-8 md:py-12 bg-white rounded-2xl sm:rounded-3xl border border-[#e2e8f0] shadow-xl shadow-black/5 mt-20 sm:mt-24 mb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-linear-to-br from-primary/10 via-emerald-500/5 to-transparent rounded-full blur-[150px] pointer-events-none -translate-y-1/2 translate-x-1/3"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-linear-to-tr from-emerald-500/5 to-transparent rounded-full blur-[120px] pointer-events-none translate-y-1/2 -translate-x-1/3"></div>
-
-        <div className="relative z-10 space-y-8">
+      <section className="container mx-auto pb-24 pt-28 sm:pt-32">
+        <div className="space-y-8">
           {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-          >
-            <div className="flex items-center gap-4">
-              <div className="relative shrink-0">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary to-emerald-500 rounded-2xl blur-lg opacity-40 animate-pulse"></div>
-                <div className="relative w-14 h-14 bg-gradient-to-br from-primary to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
-                  <Bookmark className="text-white w-7 h-7" />
-                </div>
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-[#0f172a]">
-                  {t.drawer}
-                </h1>
-                <p className="text-sm text-[#64748b] mt-1">
-                  {notes.length} {t.notesSaved} · {categories.length} {t.categoriesWord}
-                  {dueNotes.length > 0 && (
-                    <span className="ml-2 inline-flex items-center gap-1 text-[#b45309] bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 text-xs font-semibold">
-                      <Clock size={12} /> {dueNotes.length} {t.toReview}
-                    </span>
-                  )}
-                </p>
-              </div>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <h1 className="mb-2 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">{t.drawer}</h1>
+              <p className="text-ink-2">
+                {notes.length} {t.notesSaved} · {categories.length} {t.categoriesWord}
+                {dueNotes.length > 0 && ` · ${dueNotes.length} ${t.toReview}`}
+              </p>
             </div>
             <div className="relative w-full md:w-80">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8] w-4 h-4" />
+              <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
-                type="text"
+                type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.searchPh}
-                className="w-full bg-white border border-[#e2e8f0] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0f172a] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                aria-label={t.searchPh}
+                className="h-11 w-full rounded-lg border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm"
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Banner suggerimento percorso (leggero e dismissibile) */}
           <AnimatePresence>
@@ -587,11 +544,11 @@ export default function NotesPage() {
                 key={s.categoryName}
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3"
+                exit={{ opacity: 0 }}
+                className="mb-4 flex items-center gap-3 rounded-xl border border-brand-rule bg-brand-wash px-4 py-3"
               >
-                <Layers className="text-emerald-600 w-5 h-5 shrink-0" />
-                <p className="text-sm text-emerald-900 flex-1">
+                <Layers size={18} strokeWidth={1.5} className="shrink-0 text-brand-ink" />
+                <p className="flex-1 text-sm text-ink">
                   {t.suggA} <strong>{s.noteIds.length} {t.noteWord}</strong> {t.suggOn}{" "}
                   <strong>«{s.categoryName}»</strong>. {t.suggB}
                 </p>
@@ -599,7 +556,7 @@ export default function NotesPage() {
                   type="button"
                   onClick={() => createPath(s)}
                   disabled={creatingPath === s.categoryName}
-                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-60"
+                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-60"
                 >
                   {creatingPath === s.categoryName ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -611,7 +568,7 @@ export default function NotesPage() {
                 <button
                   type="button"
                   onClick={() => dismissSuggestion(s.categoryName)}
-                  className="shrink-0 text-emerald-600/60 hover:text-emerald-800 transition-colors"
+                  className="shrink-0 text-brand-ink hover:text-ink transition-colors"
                   aria-label={t.dismissSugg}
                 >
                   <X size={16} />
@@ -643,18 +600,18 @@ export default function NotesPage() {
               <FilterButton
                 active={activeFilter === "pending"}
                 onClick={() => setActiveFilter("pending")}
-                icon={<Sparkles size={14} />}
+                icon={<Clock size={14} />}
                 label={t.pendingCats}
                 count={notes.filter((n) => n.status === "pending").length}
               />
 
               <div className="pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2 px-2">
+                <p className="mb-2 px-2.5 text-sm text-muted">
                   {t.categories}
                 </p>
                 <div className="space-y-1">
                   {categories.length === 0 && (
-                    <p className="text-xs text-[#94a3b8] px-2">
+                    <p className="px-2.5 text-sm text-muted">
                       {t.noCatsYet}
                     </p>
                   )}
@@ -680,21 +637,21 @@ export default function NotesPage() {
               </div>
 
               <div className="pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2 px-2">
+                <p className="mb-2 px-2.5 text-sm text-muted">
                   {t.paths}
                 </p>
                 <div className="space-y-1">
                   {paths.length === 0 && (
-                    <p className="text-xs text-[#94a3b8] px-2">
+                    <p className="px-2.5 text-sm text-muted">
                       {t.noPathsYet}
                     </p>
                   )}
                   {paths.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center gap-2 px-2 py-1.5 text-sm text-[#475569] rounded-lg"
+                      className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-ink-2 rounded-lg"
                     >
-                      <GraduationCap size={13} className="text-primary shrink-0" />
+                      <GraduationCap size={13} className="text-brand-ink shrink-0" />
                       <span className="truncate flex-1">{p.title}</span>
                     </div>
                   ))}
@@ -709,23 +666,23 @@ export default function NotesPage() {
                   {[0, 1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="h-40 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] animate-pulse"
+                      className="h-40 rounded-xl bg-raised border border-rule animate-pulse"
                     />
                   ))}
                 </div>
               ) : visibleNotes.length === 0 ? (
-                <div className="text-center py-20 bg-white border border-[#e2e8f0] rounded-3xl">
-                  <Bookmark className="w-10 h-10 text-[#cbd5e1] mx-auto mb-3" />
-                  <p className="font-semibold text-[#0f172a]">{t.noNotes}</p>
-                  <p className="text-sm text-[#64748b] mt-1 max-w-sm mx-auto">
+                <div className="border-t border-rule py-16 text-center">
+                  <Scene3D name="drawer" poster={drawer} sizes="240px" className="mx-auto mb-6 w-60 cursor-pointer" />
+                  <p className="text-lg font-semibold text-ink">{t.noNotes}</p>
+                  <p className="mx-auto mt-1 max-w-sm text-ink-2">
                     {t.emptyBodyA}{" "}
                     <strong>{t.saveToDrawer}</strong>.
                   </p>
                   <Link
                     href="/chat"
-                    className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl px-4 py-2 transition-colors"
+                    className="mt-6 inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
                   >
-                    <Code2 size={15} /> {t.analyzeCode}
+                    {t.analyzeCode}
                   </Link>
                 </div>
               ) : (
@@ -773,20 +730,7 @@ export default function NotesPage() {
         )}
       </AnimatePresence>
 
-      {/* Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0f172a] text-white text-sm font-medium rounded-xl px-4 py-2.5 shadow-xl flex items-center gap-2"
-          >
-            <Check size={15} className="text-emerald-400" />
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Toast toast={toast} />
 
       <Footer />
     </>
@@ -812,19 +756,15 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm transition-all ${
+      className={`w-full flex items-center gap-2.5 h-9 rounded-lg px-2.5 text-sm transition-colors ${
         active
-          ? "bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
-          : "text-[#475569] hover:bg-[#f8fafc] border border-transparent"
+          ? "bg-raised font-medium text-ink"
+          : "text-ink-2 hover:bg-raised"
       }`}
     >
-      <span className={active ? "text-emerald-600" : "text-[#94a3b8]"}>{icon}</span>
+      <span className={active ? "text-ink" : "text-muted"}>{icon}</span>
       <span className="truncate flex-1 text-left">{label}</span>
-      <span
-        className={`text-[11px] font-semibold rounded-full px-1.5 ${
-          active ? "bg-emerald-100 text-emerald-700" : "bg-[#f1f5f9] text-[#64748b]"
-        }`}
-      >
+      <span className="font-mono text-xs tabular-nums text-muted">
         {count}
       </span>
     </button>
@@ -846,38 +786,38 @@ function NoteCard({
   const [expanded, setExpanded] = useState(false);
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.04, 0.4) }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.15), ease: [0.22, 1, 0.36, 1] }}
       onClick={onOpen}
-      className="group bg-white border border-[#e2e8f0] rounded-2xl p-5 cursor-pointer hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/5 transition-all"
+      className="cursor-pointer rounded-xl border border-rule bg-surface p-5 hover:border-rule-strong transition-colors"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">
+            <span className="text-[11px] font-semibold text-muted">
               {langLabel(note.language)}
             </span>
             {note.source_type === "extension" && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#475569] bg-[#f1f5f9] rounded-full px-2 py-0.5">
+              <span className="inline-flex items-center gap-1 text-[11px] text-ink-2 bg-raised rounded-full px-2 py-0.5">
                 <Globe size={10} /> {t.extension}
               </span>
             )}
             {note.status === "pending" && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
-                <Sparkles size={10} /> {t.categorizing}
+              <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5">
+                {t.categorizing}
               </span>
             )}
             {note.due && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#b45309] bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
-                <Clock size={10} /> {t.review}
+              <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5">
+                {t.review}
               </span>
             )}
           </div>
-          <h3 className="font-bold text-[#0f172a] leading-snug line-clamp-2">
+          <h3 className="font-semibold text-ink leading-snug line-clamp-2">
             {note.title || t.codeNote}
           </h3>
-          <div className="mt-2 text-[10px] text-[#94a3b8] flex items-center gap-2">
+          <div className="mt-2 text-[11px] text-muted flex items-center gap-2">
             <Calendar size={11} /> {formatDate(note.created_at, locale)}
             {note.next_review_at && (
               <>
@@ -893,7 +833,7 @@ function NoteCard({
             e.stopPropagation();
             setExpanded(!expanded);
           }}
-          className="shrink-0 text-[#94a3b8] hover:text-primary transition-colors"
+          className="shrink-0 text-muted hover:text-ink transition-colors"
           aria-label={t.expandCode}
         >
           <Code2 size={16} />
@@ -901,7 +841,7 @@ function NoteCard({
       </div>
 
       {expanded && (
-        <pre className="mt-3 max-h-40 overflow-auto rounded-xl bg-[#0b0f1a] text-emerald-300 text-[11px] p-3 font-mono leading-relaxed">
+        <pre className="mt-3 max-h-40 overflow-auto rounded-lg bg-[#0f172a] text-slate-200 text-xs p-3 font-mono leading-relaxed">
           {note.snippet_code}
         </pre>
       )}
@@ -911,13 +851,13 @@ function NoteCard({
           {note.categories.slice(0, 3).map((cat) => (
             <span
               key={cat.id}
-              className="text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5"
+              className="text-[11px] font-medium text-ink-2 bg-raised rounded-md px-2 py-0.5"
             >
               {cat.name}
             </span>
           ))}
           {note.categories.length > 3 && (
-            <span className="text-[10px] text-[#64748b]">
+            <span className="text-[11px] text-muted">
               +{note.categories.length - 3}
             </span>
           )}
@@ -964,36 +904,33 @@ function NoteDetailModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 16 }}
-        transition={{ type: "spring", duration: 0.35 }}
-        className="bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-surface rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e2e8f0]">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center shrink-0">
-              <Bookmark className="text-white w-4.5 h-4.5" />
-            </span>
-            <div className="min-w-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-rule">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="min-w-0 flex-1">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => title.trim() && onRename(title)}
-                className="font-bold text-[#0f172a] text-lg w-full bg-transparent focus:outline-none focus:border-b focus:border-emerald-400 px-0.5"
+                className="font-semibold text-ink text-lg w-full bg-transparent focus:outline-none focus:border-b focus:border-brand px-0.5"
                 aria-label={t.noteTitle}
               />
-              <p className="text-[11px] text-[#94a3b8]">
+              <p className="text-[11px] text-muted">
                 {langLabel(note.language)} · {formatDate(note.created_at, locale)}
                 {note.source_url && (
-                  <span className="ml-2 inline-flex items-center gap-1 text-primary">
+                  <span className="ml-2 inline-flex items-center gap-1 text-brand-ink">
                     <Globe size={10} /> {sourceHost(note.source_url)}
                   </span>
                 )}
@@ -1005,7 +942,7 @@ function NoteDetailModal({
               type="button"
               onClick={onQuiz}
               disabled={quizLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg px-3 py-2 transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-2 transition-colors disabled:opacity-60"
             >
               {quizLoading ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -1017,7 +954,7 @@ function NoteDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-[#64748b] hover:text-[#0f172a] rounded-lg hover:bg-[#f1f5f9] transition-colors"
+              className="p-2 text-muted hover:text-ink rounded-lg hover:bg-raised transition-colors"
               aria-label={t.close}
             >
               <X size={18} />
@@ -1026,20 +963,20 @@ function NoteDetailModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {/* Categorie */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2">
+            <p className="mb-2 text-sm font-medium text-ink">
               {t.categories}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {note.categories.length === 0 && (
-                <span className="text-xs text-[#64748b] italic">
+                <span className="text-xs text-muted">
                   {t.noCats}{" "}
                   <button
                     type="button"
                     onClick={onRecategorize}
-                    className="text-emerald-600 font-semibold hover:underline"
+                    className="text-brand-ink font-semibold hover:underline"
                   >
                     {t.categorizeNow}
                   </button>
@@ -1048,7 +985,7 @@ function NoteDetailModal({
               {note.categories.map((cat) => (
                 <span
                   key={cat.id}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 bg-raised rounded-md px-2.5 py-1"
                 >
                   <Tag size={11} /> {cat.name}
                 </span>
@@ -1057,7 +994,7 @@ function NoteDetailModal({
                 <button
                   type="button"
                   onClick={onRecategorize}
-                  className="text-[11px] text-[#64748b] hover:text-emerald-600 flex items-center gap-1 px-1 transition-colors"
+                  className="text-[11px] text-muted hover:text-ink flex items-center gap-1 px-1 transition-colors"
                 >
                   <RefreshCw size={11} /> {t.reanalyze}
                 </button>
@@ -1067,19 +1004,19 @@ function NoteDetailModal({
 
           {/* Codice */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2 flex items-center gap-1.5">
-              <Code2 size={12} /> {t.origCode}
+            <p className="mb-2 text-sm font-medium text-ink ">
+              {t.origCode}
             </p>
-            <div className="rounded-xl border border-[#e2e8f0] overflow-hidden">
+            <div className="rounded-xl border border-rule overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowCode(!showCode)}
-                className="w-full px-3 py-1.5 text-[11px] text-[#64748b] bg-[#f8fafc] hover:bg-[#f1f5f9] text-left transition-colors"
+                className="w-full px-3 py-1.5 text-[11px] text-muted bg-raised text-left transition-colors"
               >
                 {showCode ? t.hideCode : t.showCode} ({note.snippet_code.length} {t.chars})
               </button>
               {showCode && (
-                <pre className="max-h-72 overflow-auto bg-[#0b0f1a] text-emerald-300 text-xs p-4 font-mono leading-relaxed custom-scrollbar">
+                <pre className="max-h-72 overflow-auto bg-[#0f172a] text-slate-200 text-xs p-4 font-mono leading-relaxed">
                   {note.snippet_code}
                 </pre>
               )}
@@ -1088,25 +1025,25 @@ function NoteDetailModal({
 
           {/* Spiegazione */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2 flex items-center gap-1.5">
-              <FileText size={12} /> {t.explanation}
+            <p className="mb-2 text-sm font-medium text-ink ">
+              {t.explanation}
             </p>
-            <div className="text-sm text-[#334155] leading-relaxed notes-markdown">
+            <div className="text-sm text-ink-2 leading-relaxed notes-markdown">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{note.explanation}</ReactMarkdown>
             </div>
           </div>
 
           {/* Ripasso */}
           {note.leitner_box > 0 && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between">
-              <p className="text-sm text-amber-900">
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 flex items-center justify-between">
+              <p className="text-sm text-amber-700 dark:text-amber-400">
                 {t.reviewLevel}{" "}
                 <strong>
                   {"●".repeat(note.leitner_box)}
                   {"○".repeat(4 - note.leitner_box)}
                 </strong>
                 {note.next_review_at && (
-                  <span className="block text-xs text-amber-700 mt-0.5">
+                  <span className="block text-xs text-amber-700 dark:text-amber-400 mt-0.5">
                     {t.nextReview} {formatNextReview(note.next_review_at, language)}
                   </span>
                 )}
@@ -1114,7 +1051,7 @@ function NoteDetailModal({
               <button
                 type="button"
                 onClick={onQuiz}
-                className="text-xs font-semibold text-amber-800 border border-amber-300 rounded-lg px-3 py-1.5 hover:bg-amber-100 transition-colors"
+                className="text-xs font-semibold text-amber-700 dark:text-amber-400 border border-amber-500/30 rounded-lg px-3 py-1.5 hover:bg-amber-500/10 transition-colors"
               >
                 {t.reviewNow}
               </button>
@@ -1124,18 +1061,18 @@ function NoteDetailModal({
           {/* Note correlate */}
           {note.related && note.related.length > 0 && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-2">
+              <p className="mb-2 text-sm font-medium text-ink">
                 {t.relatedNotes}
               </p>
               <div className="space-y-2">
                 {note.related.map((rel) => (
                   <div
                     key={rel.id}
-                    className="flex items-center gap-2 text-sm text-[#334155] bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3 py-2"
+                    className="flex items-center gap-2 text-sm text-ink-2 bg-raised border border-rule rounded-xl px-3 py-2"
                   >
-                    <Layers size={13} className="text-primary shrink-0" />
+                    <Layers size={13} className="text-brand-ink shrink-0" />
                     <span className="truncate flex-1">{rel.title}</span>
-                    <span className="text-[10px] text-[#94a3b8] shrink-0">
+                    <span className="text-[11px] text-muted shrink-0">
                       {rel.categories.map((c) => c.name).join(", ")}
                     </span>
                   </div>
@@ -1146,14 +1083,14 @@ function NoteDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-3 border-t border-[#e2e8f0]">
-          <p className="text-[11px] text-[#94a3b8]">
+        <div className="flex items-center justify-between px-6 py-3 border-t border-rule">
+          <p className="text-[11px] text-muted">
             {note.source_ref ? `${t.fromChat}: ${note.source_ref}` : t.savedManually}
           </p>
           <button
             type="button"
             onClick={onDelete}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg px-3 py-2 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg px-3 py-2 transition-colors"
           >
             <Trash2 size={13} /> {t.delete}
           </button>
@@ -1184,46 +1121,46 @@ function QuizModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 16 }}
-        transition={{ type: "spring", duration: 0.35 }}
-        className="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-surface rounded-2xl w-full max-w-lg p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-emerald-700">
+          <div className="flex items-center gap-2 text-brand-ink">
             <GraduationCap className="w-5 h-5" />
-            <h3 className="font-bold text-[#0f172a]">{t.quizTitle}</h3>
+            <h3 className="font-semibold text-ink">{t.quizTitle}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#64748b] hover:text-[#0f172a] rounded-lg hover:bg-[#f1f5f9] transition-colors"
+            className="p-1.5 text-muted hover:text-ink rounded-lg hover:bg-raised transition-colors"
             aria-label={t.closeQuiz}
           >
             <X size={18} />
           </button>
         </div>
 
-        <p className="text-sm text-[#0f172a] font-medium mb-4">{quiz.question}</p>
+        <p className="text-sm text-ink font-medium mb-4">{quiz.question}</p>
 
         <div className="space-y-2">
           {quiz.options.map((option, i) => {
             let className =
-              "w-full text-left text-sm px-4 py-3 rounded-xl border transition-all ";
+              "w-full text-left text-sm px-4 py-3 rounded-xl border transition-colors ";
             if (!answered) {
-              className += "border-[#e2e8f0] text-[#334155] hover:border-emerald-400 hover:bg-emerald-50/50";
+              className += "border-rule text-ink-2 hover:border-rule-strong hover:bg-raised";
             } else if (i === quiz.correct) {
-              className += "border-emerald-400 bg-emerald-50 text-emerald-800";
+              className += "border-brand bg-brand-wash text-brand-ink";
             } else if (i === answer) {
-              className += "border-red-300 bg-red-50 text-red-700";
+              className += "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400";
             } else {
-              className += "border-[#e2e8f0] text-[#94a3b8]";
+              className += "border-rule text-muted";
             }
             return (
               <button
@@ -1237,7 +1174,7 @@ function QuizModal({
                   <span className="font-mono text-xs opacity-70">{"ABCD"[i]}.</span>
                   {option}
                   {answered && i === quiz.correct && (
-                    <Check size={15} className="text-emerald-600" />
+                    <Check size={15} className="text-brand-ink" />
                   )}
                 </span>
               </button>
@@ -1251,8 +1188,8 @@ function QuizModal({
             animate={{ opacity: 1, y: 0 }}
             className={`mt-4 rounded-xl px-4 py-3 text-sm ${
               isCorrect
-                ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
-                : "bg-amber-50 border border-amber-200 text-amber-800"
+                ? "bg-brand-wash border border-brand-rule text-brand-ink"
+                : "bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400"
             }`}
           >
             <p className="font-semibold mb-1">
@@ -1263,7 +1200,7 @@ function QuizModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg px-3 py-1.5 transition-colors"
+                className="text-xs font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-1.5 transition-colors"
               >
                 {t.continue}
               </button>

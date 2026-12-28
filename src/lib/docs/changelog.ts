@@ -38,6 +38,10 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi',
+          en: 'Changing plan updates your existing subscription: before, it opened a second one and charged both',
+        },
+        {
           it: 'Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri',
           en: 'With several files uploaded, the analysis reads all of them: before, the AI got the contents of the first and only the names of the others',
         },
@@ -87,6 +91,10 @@ export const RELEASES: Release[] = [
         },
       ],
       added: [
+        {
+          it: 'Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe',
+          en: 'Manage your subscription from Settings: cancel, change card and get invoices on Stripe',
+        },
         {
           it: 'Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione',
           en: '3D objects on the home page: the logo braces around the title, the three steps, the notes drawer and the extension',

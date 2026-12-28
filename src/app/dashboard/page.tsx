@@ -219,7 +219,7 @@ function Heatmap({ days, lang }: { days: { date: string; count: number }[]; lang
               </span>
             ))}
           </div>
-          <div className="grid grid-rows-7 gap-[3px] text-[10px] text-muted">
+          <div className="grid grid-rows-7 gap-[3px] text-[11px] text-muted">
             {t.weekdayShort.map((d, i) => (
               <span key={i} className={`flex items-center ${i % 2 ? '' : 'invisible'}`}>{d}</span>
             ))}
@@ -495,7 +495,7 @@ function Dashboard({ data, lang, nf }: { data: DashboardData; lang: 'it' | 'en';
               />
             ))}
           </div>
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
+          <div className="mt-1 flex justify-between font-mono text-[11px] text-muted">
             <span>00</span>
             <span>06</span>
             <span>12</span>

@@ -3,21 +3,12 @@
 /* `dark:` segue il tema scelto nel sito (classe .dark su <html>), non quello del sistema. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Gradient text: robust across browsers (Safari needs -webkit-text-fill-color) */
-.text-gradient {
-  background-image: linear-gradient(90deg, #059669 0%, #10b981 55%, #2dd4bf 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
 :root {
-  --background: #ffffff;
-  --foreground: #1e293b;
-  --primary: #059669;
-  --primary-foreground: #ffffff;
-  --accent: #d1fae5;
+  --background: var(--page);
+  --foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --accent: var(--brand-wash);
 
   /*
    * Scala del sito (landing, navbar, footer): neutri leggermente freddi,
@@ -40,12 +31,6 @@
 }
 
 .dark {
-  --background: #080d14;
-  --foreground: #f1f5f9;
-  --primary: #10b981;
-  --primary-foreground: #ffffff;
-  --accent: #064e3b;
-
   /* Contrasto su --page: ink 17:1, ink-2 8.6:1, muted 5.6:1. */
   --page: #080d14;
   --surface: #0e141d;
@@ -107,7 +92,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
+  scrollbar-color: var(--rule-strong) transparent;
   transition: background 0.2s ease, color 0.2s ease;
   overflow-x: clip;
   width: 100%;
@@ -119,37 +104,24 @@ body {
    Responsive Container System
    Fluid: tight on mobile, capped on ultra-wide
    ======================================== */
-.container {
+/* @utility: così max-w-* e px-* sullo stesso elemento hanno la precedenza. */
+@utility container {
   width: 100%;
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 3rem);
-}
 
-@media (max-width: 480px) {
-  .container { padding-inline: 1rem; }
-}
-
-@media (min-width: 1280px) {
-  .container { max-width: 1200px; }
-}
-
-@media (min-width: 1536px) {
-  .container { max-width: 1440px; }
-}
-
-@media (min-width: 1920px) {
-  .container { max-width: 1680px; }
-}
-
-@media (min-width: 2560px) {
-  .container { max-width: 1920px; }
+  @media (max-width: 480px) { padding-inline: 1rem; }
+  @media (min-width: 1280px) { max-width: 1200px; }
+  @media (min-width: 1536px) { max-width: 1440px; }
+  @media (min-width: 1920px) { max-width: 1680px; }
+  @media (min-width: 2560px) { max-width: 1920px; }
 }
 
 /* ========================================
    Mobile UX Helpers
    ======================================== */
 
-/* Dynamic Viewport Height â€“ fixes iOS address bar */
+/* Dynamic Viewport Height - fixes iOS address bar */
 .h-dvh-screen {
   height: 100vh;
   height: 100dvh;
@@ -161,182 +133,32 @@ body {
 .safe-left   { padding-left: env(safe-area-inset-left); }
 .safe-right  { padding-right: env(safe-area-inset-right); }
 
-/* Minimum tap target 44Ã—44px (WCAG 2.5.5) */
+/* Minimum tap target 44x44px (WCAG 2.5.5) */
 .tap-target {
   min-height: 44px;
   min-width: 44px;
 }
 
 /* ========================================
-   Dark mode overrides for hardcoded arbitrary values
-   ======================================== */
-html.dark [class*="bg-[#ffffff]"]:not(nav):not(footer):not(section[id="demo"]) { background: #080d14 !important; }
-html.dark nav[class*="bg-[#ffffff]"] { background: rgba(8, 13, 20, 0.85) !important; }
-html.dark [class*="bg-[#f8fafc]"] { background: #080d14 !important; }
-html.dark [class*="bg-white"]:not(nav):not(footer):not(section[id="demo"]) { background: #0a0c10 !important; }
-html.dark nav[class*="bg-white"] { background: rgba(8, 13, 20, 0.85) !important; }
-html.dark [class*="bg-[#e2e8f0]"] { background: #111827 !important; }
-html.dark [class*="bg-[#cbd5e1]"] { background: #161b22 !important; }
-html.dark [class*="bg-gray-100"] { background: #111827 !important; }
-
-/* Text colors */
-html.dark [class*="text-[#0f172a]"] { color: #f1f5f9 !important; }
-html.dark [class*="text-[#1e293b]"] { color: #cbd5e1 !important; }
-html.dark [class*="text-[#475569]"] { color: #94a3b8 !important; }
-html.dark [class*="text-[#64748b]"] { color: #94a3b8 !important; }
-html.dark [class*="text-gray-900"] { color: #f1f5f9 !important; }
-html.dark [class*="text-gray-800"] { color: #e2e8f0 !important; }
-html.dark [class*="text-gray-700"] { color: #cbd5e1 !important; }
-html.dark [class*="text-gray-600"] { color: #94a3b8 !important; }
-html.dark [class*="text-gray-500"] { color: #94a3b8 !important; }
-html.dark [class*="text-gray-400"] { color: #94a3b8 !important; }
-
-/* Border colors */
-html.dark [class*="border-[#e2e8f0]"] { border-color: #1e293b !important; }
-html.dark [class*="border-[#cbd5e1]"] { border-color: #263141 !important; }
-html.dark [class*="border-gray-200"] { border-color: #1e293b !important; }
-
-/* Emerald backgrounds used for cards */
-html.dark [class*="bg-emerald-50"] { background: #064e3b !important; }
-html.dark [class*="bg-red-50"] { background: #450a0a !important; }
-html.dark [class*="border-emerald-200"] { border-color: #065f46 !important; }
-html.dark [class*="text-emerald-600"] { color: #10b981 !important; }
-html.dark [class*="text-emerald-700"] { color: #34d399 !important; }
-html.dark [class*="from-emerald-50"] { background: #064e3b !important; }
-
-/* Hover states */
-html.dark [class*="hover:bg-black/"]:hover { background: rgba(255,255,255,0.06) !important; }
-
-/* Navbar specific */
-html.dark nav { border-bottom-color: #1e293b !important; }
-
-/* Gradient buttons */
-html.dark [class*="from-emerald-500"] { background: #10b981 !important; }
-
-/* ========================================
-   Light mode overrides for dark-first editor (Chat)
-   L'editor è progettato dark-first: qui viene mappato al tema chiaro.
-   Scope .chat-shell: footer e code-window della landing restano
-   intenzionalmente scuri anche in light mode.
-   ======================================== */
-html:not(.dark) .chat-shell { background: #f8fafc !important; color: #0f172a !important; }
-html:not(.dark) .chat-shell [class*="bg-[#0a0c10]"] { background-color: #ffffff !important; }
-html:not(.dark) .chat-shell [class*="bg-[#0d1117]"] { background-color: #ffffff !important; }
-html:not(.dark) .chat-shell [class*="bg-[#010409]"] { background-color: #f8fafc !important; }
-html:not(.dark) .chat-shell [class*="bg-[#061014]"] { background-color: #f1f5f9 !important; }
-
-/* Testi: restano bianchi solo gli elementi che hanno già uno sfondo colorato */
-html:not(.dark) .chat-shell [class*="text-white"]:not([class*="bg-primary"]):not([class*="from-emerald"]):not([class*="bg-emerald"]):not([class*="bg-red"]):not([class*="bg-gradient"]) { color: #0f172a !important; }
-html:not(.dark) .chat-shell [class*="text-gray-100"] { color: #1e293b !important; }
-html:not(.dark) .chat-shell [class*="text-gray-200"] { color: #334155 !important; }
-html:not(.dark) .chat-shell [class*="text-gray-300"] { color: #334155 !important; }
-html:not(.dark) .chat-shell [class*="text-gray-400"] { color: #64748b !important; }
-html:not(.dark) .chat-shell [class*="text-gray-500"] { color: #64748b !important; }
-html:not(.dark) .chat-shell [class*="text-gray-600"] { color: #64748b !important; }
-html:not(.dark) .chat-shell [class*="text-emerald-300"]:not([class*="hover:text-emerald-300"]) { color: #059669 !important; }
-html:not(.dark) .chat-shell [class*="text-red-400"]:not([class*="hover:text-red-400"]) { color: #dc2626 !important; }
-
-/* Bordi emerald scuri -> slate chiaro (restano gli accenti emerald-500) */
-html:not(.dark) .chat-shell [class*="border-emerald-900"] { border-color: #e2e8f0 !important; }
-html:not(.dark) .chat-shell [class*="border-emerald-800"] { border-color: #e2e8f0 !important; }
-html:not(.dark) .chat-shell [class*="border-emerald-950"] { border-color: #a7f3d0 !important; }
-
-/* Fondi emerald scuri (code header, thead, chip, pill) -> tinta emerald chiara */
-html:not(.dark) .chat-shell [class*="bg-emerald-950"] { background-color: #ecfdf5 !important; }
-
-/* Verdi acqua troppo chiari su sfondo chiaro -> emerald scuro leggibile */
-html:not(.dark) .chat-shell [class*="text-emerald-400"]:not([class*="hover:text-emerald-400"]) { color: #059669 !important; }
-html:not(.dark) .chat-shell [class*="hover:text-emerald-400"]:hover { color: #059669 !important; }
-html:not(.dark) .chat-shell [class*="hover:text-emerald-300"]:hover { color: #059669 !important; }
-html:not(.dark) .chat-shell [class*="hover:text-red-400"]:hover { color: #dc2626 !important; }
-html:not(.dark) .chat-shell [class*="hover:bg-red-950"]:hover { background-color: rgba(220, 38, 38, 0.08) !important; }
-
-/* Ambra su sfondo chiaro */
-html:not(.dark) .chat-shell [class*="text-amber-400"] { color: #d97706 !important; }
-
-/* Skeleton di caricamento su sfondo chiaro */
-html:not(.dark) .chat-shell .skeleton { background: #e2e8f0 !important; }
-
-/* Hover states in light mode */
-html:not(.dark) .chat-shell [class*="hover:bg-emerald-900"]:hover { background-color: rgba(16, 185, 129, 0.08) !important; }
-html:not(.dark) .chat-shell [class*="hover:bg-emerald-950"]:hover { background-color: rgba(16, 185, 129, 0.08) !important; }
-html:not(.dark) .chat-shell [class*="hover:bg-[#0a0c10]"]:hover { background-color: #f1f5f9 !important; }
-html:not(.dark) .chat-shell [class*="hover:text-white"]:hover { color: #0f172a !important; }
-html:not(.dark) .chat-shell [class*="hover:text-gray-300"]:hover { color: #0f172a !important; }
-html:not(.dark) .chat-shell [class*="hover:text-gray-400"]:hover { color: #0f172a !important; }
-
-/* Placeholder più leggibili su sfondo chiaro */
-html:not(.dark) .chat-shell [class*="placeholder:text-gray-600"]::placeholder { color: #94a3b8 !important; }
-
-/* ========================================
    Scrollbars
    ======================================== */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 20px;
-  border: 2px solid var(--background);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--primary), white 20%);
-}
-
-.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
 /* ========================================
-   Effects
+   Chat
    ======================================== */
-.text-shadow-glow {
-  text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+.skeleton {
+  background: var(--rule);
+  border-radius: 6px;
 }
 
-/* ========================================
-   Hero: background codice animato
-   Solo transform/opacity (GPU-composite).
-   ======================================== */
-@keyframes code-float-line {
-  0%,100% { transform: translate(0, 0) rotate(0deg); }
-  50%      { transform: translate(8px, var(--range, -12px)) rotate(0.6deg); }
-}
-
-@keyframes code-line-pulse {
-  0%,100% { opacity: var(--op, 0.82); }
-  50%      { opacity: calc(var(--op, 0.82) * 0.72); }
-}
-
-.code-float-line {
-  opacity: var(--op, 0.82);
-  animation:
-    code-float-line var(--dur, 7s) ease-in-out infinite,
-    code-line-pulse var(--dur, 7s) ease-in-out infinite;
-  animation-delay: var(--delay, 0s), var(--delay, 0s);
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.06));
-  will-change: transform, opacity;
-}
-
-/* Entrata scaglionata: i blocchi appaiono in dissolvenza uno dopo l'altro al mount. */
-@keyframes code-float-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.code-float-item {
-  opacity: 0;
-  animation: code-float-enter 0.9s ease forwards;
-  animation-delay: var(--enter-delay, 0s);
-}
-
-@keyframes code-bg-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.code-float-bg {
-  animation: code-bg-fade-in 0.9s ease 0.25s both;
+/* Riga dell'editor indicata dal report */
+.line-highlight {
+  background: var(--brand-wash) !important;
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 
 /* Cursore dell'avatar della demo: lampeggia solo mentre la risposta arriva. */
@@ -350,22 +172,8 @@ html:not(.dark) .chat-shell [class*="placeholder:text-gray-600"]::placeholder { 
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .code-float-line { animation: none; }
   .demo-caret { animation: none; }
-  .code-float-item { animation: none; opacity: 1; }
   html { scroll-behavior: auto; }
-}
-
-/* Mobile: solo i blocchi a sinistra */
-@media (max-width: 640px) {
-  .code-float-bg > .code-float-item:nth-child(even) {
-    display: none !important;
-  }
-}
-
-/* Login/register variant: nascoste del tutto su mobile */
-@media (max-width: 640px) {
-  .code-float-bg--sides { display: none; }
 }
 
 /* ========================================
@@ -376,18 +184,6 @@ html:not(.dark) .chat-shell [class*="placeholder:text-gray-600"]::placeholder { 
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-}
-
-.site-brand {
-  color: var(--primary-foreground);
-  text-decoration: none;
-  font-size: 16px;
-}
-
-.site-actions .header-link {
-  color: rgba(255, 255, 255, 0.95);
-  text-decoration: none;
-  font-size: 14px;
 }
 
 /* ========================================
@@ -444,13 +240,13 @@ button:focus {
 }
 
 /* ========================================
-   Cassetto delle Note â€” markdown
+   Cassetto delle Note - markdown
    ======================================== */
 .notes-markdown > *:first-child { margin-top: 0; }
 .notes-markdown > *:last-child { margin-bottom: 0; }
 .notes-markdown p { margin: 0 0 0.75rem; }
 .notes-markdown h1, .notes-markdown h2, .notes-markdown h3, .notes-markdown h4 {
-  font-weight: 700; color: #0f172a; margin: 1rem 0 0.5rem;
+  font-weight: 600; color: var(--ink); margin: 1rem 0 0.5rem;
 }
 .notes-markdown h1 { font-size: 1.15rem; }
 .notes-markdown h2 { font-size: 1.05rem; }
@@ -458,27 +254,18 @@ button:focus {
 .notes-markdown ul, .notes-markdown ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
 .notes-markdown ul { list-style: disc; }
 .notes-markdown ol { list-style: decimal; }
-.notes-markdown li { margin: 0.2rem 0; }
+.notes-markdown li { margin: 0.25rem 0; }
 .notes-markdown code {
   font-family: var(--font-mono), monospace; font-size: 0.85em;
-  background: #ecfdf5; color: #047857; padding: 0.1em 0.35em; border-radius: 0.3rem;
+  background: var(--raised); color: var(--ink); padding: 0.1em 0.35em; border-radius: 4px;
 }
+/* Il codice resta scuro in entrambi i temi */
 .notes-markdown pre {
-  background: #0b0f1a; color: #6ee7b7; padding: 0.9rem 1rem; border-radius: 0.75rem;
-  overflow-x: auto; margin: 0 0 0.9rem; font-size: 0.8rem; line-height: 1.5;
+  background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px;
+  overflow-x: auto; margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.6;
 }
 .notes-markdown pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
-.notes-markdown strong { color: #065f46; }
-.notes-markdown blockquote { border-left: 3px solid #a7f3d0; padding-left: 0.9rem; color: #475569; margin: 0 0 0.9rem; }
-.notes-markdown a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
-.notes-markdown hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1rem 0; }
-html.dark .notes-markdown p,
-html.dark .notes-markdown li { color: #cbd5e1; }
-html.dark .notes-markdown h1,
-html.dark .notes-markdown h2,
-html.dark .notes-markdown h3,
-html.dark .notes-markdown h4 { color: #f1f5f9; }
-html.dark .notes-markdown code { background: #064e3b; color: #6ee7b7; }
-html.dark .notes-markdown strong { color: #6ee7b7; }
-html.dark .notes-markdown blockquote { color: #94a3b8; }
-
+.notes-markdown strong { font-weight: 600; color: var(--ink); }
+.notes-markdown blockquote { border-left: 3px solid var(--rule-strong); padding-left: 1rem; color: var(--ink-2); margin: 0 0 1rem; }
+.notes-markdown a { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 2px; }
+.notes-markdown hr { border: 0; border-top: 1px solid var(--rule); margin: 1rem 0; }

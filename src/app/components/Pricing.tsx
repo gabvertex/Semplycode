@@ -54,7 +54,7 @@ interface SectionTranslation {
   plans: Plan[];
 }
 
-// Prezzi allineati a /api/checkout (PLANS) e limiti a src/lib/planLimits.ts.
+// Prezzi allineati a src/lib/stripe.ts (PLANS) e limiti a src/lib/planLimits.ts.
 const PRICES: Record<"starter" | "pro", PlanPrice> = {
   starter: { monthly: 4.99, annual: 3.99, annualBilled: 47.88 },
   pro: { monthly: 7.99, annual: 6.39, annualBilled: 76.68 },

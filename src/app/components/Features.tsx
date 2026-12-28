@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { AlertTriangle, Bookmark, Copy, FileCode, Share2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import Scene3D from './scene3d/Scene3D';
 import drawer from '@/assets/3d/drawer.webp';
 
 // Limiti reali: src/lib/planLimits.ts. Se cambiano là, aggiorna qui.
@@ -215,7 +215,12 @@ const Features = () => {
             <h3 className={h3}>{t.b4Title}</h3>
             <p className={body}>{t.b4Text}</p>
           </div>
-          <Image src={drawer} alt="" sizes="(min-width: 640px) 440px, 80vw" className="mx-auto w-full max-w-[440px] lg:order-1" />
+          <Scene3D
+            name="drawer"
+            poster={drawer}
+            sizes="(min-width: 640px) 440px, 80vw"
+            className="mx-auto w-full max-w-[440px] cursor-pointer lg:order-1"
+          />
         </div>
       </div>
     </section>

@@ -37,7 +37,7 @@ const STEPS_IT: TourStep[] = [
   {
     target: '[data-tour="upload"]',
     title: 'File, cartelle, ZIP, GitHub',
-    desc: 'Carica fino a 50 file: si aprono come tab e l\u2019AI li analizza insieme, relazioni comprese.',
+    desc: 'Con pi\u00f9 file aperti il report li analizza insieme, relazioni comprese. Quanti ne carichi dipende dal piano: 1 con Free, 3 con Starter, 5 con Pro.',
   },
   {
     target: '[data-tour="report"]',
@@ -70,7 +70,7 @@ const STEPS_EN: TourStep[] = [
   {
     target: '[data-tour="upload"]',
     title: 'Files, folders, ZIP, GitHub',
-    desc: 'Upload up to 50 files: they open as tabs and the AI analyzes them together, relations included.',
+    desc: 'With several files open, the report analyzes them together, relations included. How many depends on your plan: 1 on Free, 3 on Starter, 5 on Pro.',
   },
   {
     target: '[data-tour="report"]',
@@ -113,17 +113,15 @@ export default function Onboarding({ onClose }: OnboardingProps) {
     it: {
       dialogLabel: "Tour guidato",
       closeTour: "Chiudi tour",
-      goToStep: "Vai a step",
       skip: "Salta",
       back: "Indietro",
       next: "Avanti",
       start: "Inizia",
-      step: "Step",
+      step: "Passo",
     },
     en: {
       dialogLabel: "Guided tour",
       closeTour: "Close tour",
-      goToStep: "Go to step",
       skip: "Skip",
       back: "Back",
       next: "Next",
@@ -240,7 +238,7 @@ export default function Onboarding({ onClose }: OnboardingProps) {
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={t.dialogLabel}>
       {box && place !== 'center' ? (
         <div
-          className="absolute rounded-xl border-2 border-emerald-400 transition-all duration-300 shadow-[0_0_0_9999px_rgba(0,0,0,0.65)]"
+          className="absolute rounded-xl border-2 border-brand transition-colors duration-300 shadow-[0_0_0_9999px_rgba(0,0,0,0.65)]"
           style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
         />
       ) : (
@@ -250,7 +248,7 @@ export default function Onboarding({ onClose }: OnboardingProps) {
       <button
         onClick={finish}
         aria-label={t.closeTour}
-        className="absolute right-4 top-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+        className="absolute right-4 top-4 w-9 h-9 rounded-full bg-raised text-ink-2 hover:text-ink flex items-center justify-center transition-colors"
       >
         <X size={16} />
       </button>
@@ -265,35 +263,24 @@ export default function Onboarding({ onClose }: OnboardingProps) {
               : { left: tipLeft, top: Math.max(12, box.top - 12), transform: 'translateY(-100%)', width: `min(${tipWidth}px, calc(100vw - 24px))` }
         }
       >
-        <div className="bg-[#0d1117] rounded-2xl border border-emerald-900/40 shadow-2xl overflow-hidden">
-          <div className="h-1 bg-white/5">
+        <div className="bg-surface rounded-2xl border border-rule shadow-[0_8px_24px_rgba(0,0,0,0.12)] overflow-hidden">
+          <div className="h-1 bg-raised">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300"
-              style={{ width: `${((step + 1) / total) * 100}%` }}
+              className="h-full origin-left bg-brand transition-transform duration-300"
+              style={{ transform: `scaleX(${(step + 1) / total})` }}
             />
           </div>
           <div className="p-5">
-            <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-400">
+            <span className="font-mono text-xs tabular-nums text-muted">
               {t.step} {step + 1} / {total}
             </span>
-            <h3 className="text-base font-bold text-white mt-1 mb-1.5">{cur.title}</h3>
-            <p className="text-sm text-gray-300 leading-relaxed mb-4">{cur.desc}</p>
-
-            <div className="flex items-center justify-center gap-1.5 mb-4">
-              {STEPS.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setBox(null); setStep(i); }}
-                  className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-emerald-500' : 'w-1.5 bg-white/15 hover:bg-white/25'}`}
-                  aria-label={`${t.goToStep} ${i + 1}`}
-                />
-              ))}
-            </div>
+            <h3 className="text-base font-semibold text-ink mt-1 mb-1.5">{cur.title}</h3>
+            <p className="text-sm text-ink-2 leading-relaxed mb-4">{cur.desc}</p>
 
             <div className="flex items-center justify-between gap-3">
               <button
                 onClick={finish}
-                className="text-xs font-semibold text-gray-400 hover:text-white px-3 py-2 rounded-full hover:bg-white/5 transition-colors"
+                className="h-9 rounded-lg px-3 text-sm text-ink-2 hover:bg-raised hover:text-ink transition-colors"
               >
                 {t.skip}
               </button>
@@ -301,14 +288,14 @@ export default function Onboarding({ onClose }: OnboardingProps) {
                 {step > 0 && (
                   <button
                     onClick={goPrev}
-                    className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-emerald-900/30 text-gray-300 hover:text-white hover:bg-white/5 text-sm font-semibold transition-colors"
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-rule-strong px-3 text-sm font-medium text-ink hover:bg-raised transition-colors"
                   >
                     <ArrowLeft size={14} /> {t.back}
                   </button>
                 )}
                 <button
                   onClick={goNext}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-bold shadow-md hover:brightness-110 transition-all"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
                 >
                   {step < total - 1 ? <>{t.next} <ArrowRight size={14} /></> : t.start}
                 </button>

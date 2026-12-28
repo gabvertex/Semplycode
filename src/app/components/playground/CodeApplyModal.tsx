@@ -89,29 +89,29 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#0d1117] border border-emerald-900/40 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-emerald-900/30">
+      <div className="w-full max-w-3xl max-h-[85vh] flex flex-col bg-surface border border-rule rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-rule">
           <div>
-            <h3 className="text-sm font-bold text-white">{t.title}</h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <h3 className="text-sm font-semibold text-ink">{t.title}</h3>
+            <p className="text-xs text-muted mt-0.5">
               {changedCount} · {merge.note}
-              {filePath ? <span className="text-emerald-400/90"> · {filePath}</span> : null}
+              {filePath ? <span className="text-brand-ink"> · {filePath}</span> : null}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="p-2 text-gray-500 hover:text-white rounded-lg" aria-label={t.close}>
+          <button type="button" onClick={onClose} className="p-2 text-muted hover:text-ink rounded-lg" aria-label={t.close}>
             <X size={18} />
           </button>
         </div>
 
         {isFragment && (
-          <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5">
-            <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs leading-relaxed text-amber-200/90">{t.fragmentWarn}</p>
+          <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5">
+            <AlertTriangle size={15} className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-400">{t.fragmentWarn}</p>
           </div>
         )}
         {!isFragment && !isAlready && (
-          <div className="mx-4 mt-3 rounded-xl border border-emerald-900/30 bg-emerald-950/30 px-3 py-2">
-            <p className="text-xs text-emerald-300/80">
+          <div className="mx-4 mt-3 rounded-xl border border-rule bg-brand-wash px-3 py-2">
+            <p className="text-xs text-brand-ink">
               {merge.mode === "full" ? t.fullNote : t.patchNote}
               {merge.patchedBlocks.length > 0 ? ` (${merge.patchedBlocks.join(", ")})` : ""}
             </p>
@@ -122,50 +122,50 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
           <button
             type="button"
             onClick={() => setView("result")}
-            className={`px-3 py-1.5 text-xs rounded-lg border ${view === "result" ? "bg-emerald-600/20 text-emerald-300 border-emerald-500/40" : "text-gray-500 border-emerald-900/30"}`}
+            className={`px-3 py-1.5 text-xs rounded-lg border ${view === "result" ? "bg-brand-wash text-brand-ink border-brand-rule" : "text-muted border-rule"}`}
           >
             {t.showResult}
           </button>
           <button
             type="button"
             onClick={() => setView("raw")}
-            className={`px-3 py-1.5 text-xs rounded-lg border ${view === "raw" ? "bg-emerald-600/20 text-emerald-300 border-emerald-500/40" : "text-gray-500 border-emerald-900/30"}`}
+            className={`px-3 py-1.5 text-xs rounded-lg border ${view === "raw" ? "bg-brand-wash text-brand-ink border-brand-rule" : "text-muted border-rule"}`}
           >
             {t.showSuggested}
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto p-4 font-mono text-xs custom-scrollbar space-y-0.5">
+        <div className="flex-1 overflow-auto p-4 font-mono text-xs space-y-0.5">
           {diffRows.map((row, i) => (
             <div
               key={i}
               className={`grid grid-cols-[2rem_1fr] gap-2 px-2 py-0.5 rounded ${
-                row.type === "add" ? "bg-emerald-500/10"
+                row.type === "add" ? "bg-brand-wash"
                 : row.type === "remove" ? "bg-red-500/10"
                 : row.type === "change" ? "bg-amber-500/10" : ""
               }`}
             >
-              <span className="text-gray-600 select-none">{row.line}</span>
+              <span className="text-muted select-none">{row.line}</span>
               <div className="min-w-0 break-words whitespace-pre-wrap">
-                {row.type === "remove" && <span className="text-red-300 line-through">{row.old}</span>}
-                {row.type === "add" && <span className="text-emerald-300">+ {row.nw}</span>}
+                {row.type === "remove" && <span className="text-red-600 dark:text-red-400 line-through">{row.old}</span>}
+                {row.type === "add" && <span className="text-brand-ink">+ {row.nw}</span>}
                 {row.type === "change" && (
                   <>
-                    <div className="text-red-300/90 line-through">- {row.old}</div>
-                    <div className="text-emerald-300">+ {row.nw}</div>
+                    <div className="text-red-600 dark:text-red-400 line-through">- {row.old}</div>
+                    <div className="text-brand-ink">+ {row.nw}</div>
                   </>
                 )}
-                {row.type === "same" && <span className="text-gray-500">{row.old || " "}</span>}
+                {row.type === "same" && <span className="text-muted">{row.old || " "}</span>}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 px-5 py-4 border-t border-emerald-900/30">
+        <div className="flex flex-wrap justify-end gap-2 px-5 py-4 border-t border-rule">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm text-gray-300 hover:text-white rounded-xl border border-emerald-900/30"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm text-ink-2 hover:text-ink rounded-xl border border-rule"
           >
             {copied ? <Check size={15} /> : <Copy size={15} />}
             {copied ? t.copied : t.copy}
@@ -173,7 +173,7 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm text-gray-400 hover:text-white rounded-xl border border-emerald-900/30"
+            className="px-4 py-2 text-sm text-ink-2 hover:text-ink rounded-xl border border-rule"
           >
             {t.cancel}
           </button>
@@ -181,7 +181,7 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
             <button
               type="button"
               onClick={() => onApply(merge.merged)}
-              className="px-4 py-2 text-sm font-semibold bg-primary text-white rounded-xl hover:bg-primary/90"
+              className="px-4 py-2 text-sm font-semibold bg-brand text-on-brand rounded-xl hover:opacity-90"
             >
               {t.applyPatch}
             </button>
@@ -191,7 +191,7 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
               type="button"
               onClick={() => onApply(newCode)}
               title={t.fragmentWarn}
-              className="px-4 py-2 text-sm font-semibold bg-red-600/80 text-white rounded-xl hover:bg-red-600"
+              className="px-4 py-2 text-sm font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
             >
               {t.applyFull}
             </button>

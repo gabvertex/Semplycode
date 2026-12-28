@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
-import { ArrowRight, Copy, Check, RefreshCw, Loader2, MonitorSmartphone } from "lucide-react";
+import { Copy, Check, RefreshCw, Loader2 } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import { useLanguage } from "../../context/LanguageContext";
@@ -13,12 +12,12 @@ export default function ExtensionLinkPage() {
     it: {
       title: "Collega l'estensione",
       subtitle: "Usa questo codice per accedere dall'estensione Chrome con lo stesso account.",
-      generating: "Generazione codice...",
+      generating: "Genero il codice",
       validNote: "Valido 2 minuti · uso singolo",
-      copied: "Copiato!",
+      copied: "Copiato",
       copy: "Copia codice",
       newCodeTitle: "Genera un nuovo codice",
-      genError: "Errore generazione codice",
+      genError: "Non sono riuscito a generare il codice",
       copyError: "Impossibile copiare automaticamente: seleziona e copia il codice.",
       howTo: "Come collegare",
       step1: "Copia il codice qui sopra",
@@ -32,12 +31,12 @@ export default function ExtensionLinkPage() {
     en: {
       title: "Link the extension",
       subtitle: "Use this code to sign in from the Chrome extension with the same account.",
-      generating: "Generating code...",
+      generating: "Generating the code",
       validNote: "Valid 2 minutes · single use",
-      copied: "Copied!",
+      copied: "Copied",
       copy: "Copy code",
       newCodeTitle: "Generate a new code",
-      genError: "Code generation failed",
+      genError: "Couldn't generate the code",
       copyError: "Could not copy automatically: select and copy the code.",
       howTo: "How to link",
       step1: "Copy the code above",
@@ -89,41 +88,24 @@ export default function ExtensionLinkPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-white dark:bg-[#080d14] flex items-center justify-center p-6 py-16">
-        <div className="max-w-md w-full space-y-5">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-[#64748b] hover:text-emerald-500 transition-colors"
-          >
-            <ArrowRight className="w-4 h-4 rotate-180" /> Home
-          </Link>
+      <main className="min-h-screen bg-page flex items-center justify-center px-4 pb-24 pt-28">
+        <div className="max-w-md w-full">
+          <h1 className="mb-3 text-3xl font-semibold tracking-[-0.02em] text-ink">{t.title}</h1>
+          <p className="mb-8 text-ink-2">{t.subtitle}</p>
 
-          <div className="bg-white dark:bg-[#0a0c10] border border-[#e2e8f0] dark:border-[#1e293b] rounded-3xl p-6 shadow-xl shadow-black/5">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="w-11 h-11 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                <MonitorSmartphone className="text-white w-5 h-5" />
-              </span>
-              <div>
-                <h1 className="text-xl font-extrabold text-[#0f172a] dark:text-[#f1f5f9]">
-                  {t.title}
-                </h1>
-                <p className="text-xs text-[#64748b]">
-                  {t.subtitle}
-                </p>
-              </div>
-            </div>
+          <div className="rounded-xl border border-rule bg-surface p-6">
 
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-[#64748b]">
+              <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
                 <Loader2 size={16} className="animate-spin" /> {t.generating}
               </div>
             ) : code ? (
               <>
-                <div className="text-center my-6">
-                  <div className="max-h-28 overflow-y-auto break-all px-4 font-mono text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl py-4 select-all">
+                <div className="mb-4 text-center">
+                  <div className="max-h-28 overflow-y-auto break-all px-4 font-mono text-lg text-ink bg-raised border border-rule rounded-lg py-4 select-all">
                     {code}
                   </div>
-                  <p className="text-[11px] text-[#94a3b8] mt-2">
+                  <p className="mt-2 text-sm text-muted">
                     {t.validNote}
                   </p>
                 </div>
@@ -132,7 +114,7 @@ export default function ExtensionLinkPage() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
                   >
                     {copied ? <Check size={15} /> : <Copy size={15} />}
                     {copied ? t.copied : t.copy}
@@ -144,30 +126,31 @@ export default function ExtensionLinkPage() {
                       setError("");
                       void generateCode();
                     }}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold border border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] hover:text-[#0f172a] transition-colors"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-rule-strong text-ink-2 hover:bg-raised hover:text-ink transition-colors"
                     title={t.newCodeTitle}
+                    aria-label={t.newCodeTitle}
                   >
                     <RefreshCw size={15} />
                   </button>
                 </div>
               </>
             ) : (
-              <p className="text-center text-sm text-red-500 py-6">{error}</p>
+              <p className="text-center text-sm text-red-600 dark:text-red-400 py-6">{error}</p>
             )}
 
-            <div className="mt-6 pt-5 border-t border-[#e2e8f0] dark:border-[#1e293b]">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-2">
+            <div className="mt-6 pt-5 border-t border-rule">
+              <p className="mb-2 text-sm font-medium text-ink">
                 {t.howTo}
               </p>
-              <ol className="text-sm text-[#475569] dark:text-[#94a3b8] space-y-1.5 list-decimal pl-5">
+              <ol className="text-sm text-ink-2 space-y-1.5 list-decimal pl-5">
                 <li>{t.step1}</li>
                 <li>
                   {t.step2a}{" "}
-                  <strong>{t.step2b}</strong>
+                  <strong className="font-medium text-ink">{t.step2b}</strong>
                 </li>
                 <li>
-                  {t.step3a} <strong>{t.step3b}</strong> {t.step3c}{" "}
-                  <strong>{t.step3d}</strong>
+                  {t.step3a} <strong className="font-medium text-ink">{t.step3b}</strong> {t.step3c}{" "}
+                  <strong className="font-medium text-ink">{t.step3d}</strong>
                 </li>
               </ol>
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bot, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 
 type Status = { connected: boolean; email: string | null };
@@ -100,25 +100,19 @@ export default function AgentCloudSettings() {
   const message = notice ?? (result && { ok: result === "connected", text: t.results[result] ?? t.results.error });
 
   return (
-    <section id="agentcloud" className="scroll-mt-24 bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm">
-      <h2 className="text-sm font-semibold text-[#0f172a] mb-2 flex items-center gap-2">
-        <Bot className="w-4 h-4 text-emerald-500" /> {t.title}
-      </h2>
-      <p className="text-xs text-[#64748b] leading-relaxed">{t.body}</p>
+    <section id="agentcloud" className="scroll-mt-24 border-t border-rule py-8">
+      <h2 className="mb-1 text-lg font-semibold text-ink">{t.title}</h2>
+      <p className="text-sm leading-relaxed text-ink-2">{t.body}</p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-4">
-        <p className="min-w-0 break-words text-sm text-[#0f172a]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <p className="min-w-0 break-words text-sm text-ink">
           {status ? (status.connected ? t.linkedAs(status.email) : t.notLinked) : "…"}
         </p>
         <button
           type="button"
           onClick={status?.connected ? disconnect : connect}
           disabled={busy || !status}
-          className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 ${
-            status?.connected
-              ? "border border-[#e2e8f0] text-[#475569] hover:text-[#0f172a]"
-              : "bg-emerald-700 text-white hover:bg-emerald-600"
-          }`}
+          className="shrink-0 inline-flex h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors disabled:opacity-50 border border-rule-strong bg-surface text-ink hover:bg-raised"
         >
           {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {status?.connected ? t.unlink : t.link}
@@ -126,7 +120,7 @@ export default function AgentCloudSettings() {
       </div>
 
       {message && (
-        <p role="status" className={`mt-3 text-sm ${message.ok ? "text-emerald-700" : "text-red-600"}`}>
+        <p role="status" className={`mt-3 text-sm ${message.ok ? "text-brand-ink" : "text-red-600 dark:text-red-400"}`}>
           {message.text}
         </p>
       )}

@@ -181,7 +181,7 @@ interface ChatThread {
 const EMPTY_THREAD: ChatThread = { messages: [], startedAt: null, chatId: null };
 
 const RunningIcon = ({ label }: { label: string }) => (
-  <Loader2 size={13} role="img" aria-label={label} className="animate-spin text-primary shrink-0" />
+  <Loader2 size={13} role="img" aria-label={label} className="animate-spin text-brand-ink shrink-0" />
 );
 
 interface RenameState {
@@ -414,43 +414,43 @@ const FormattedAIResponse = ({
       pre: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
       h1: ({ ...props }) => (
         <h1
-          className="text-base font-bold text-white mb-3 mt-1 first:mt-0"
+          className="text-base font-semibold text-ink mb-3 mt-1 first:mt-0"
           {...props}
         />
       ),
       h2: ({ ...props }) => (
         <h2
-          className="text-[15px] font-bold text-white mt-6 mb-3 first:mt-0 pt-4 border-t border-emerald-900/30 first:border-t-0 first:pt-0"
+          className="text-[15px] font-semibold text-ink mt-6 mb-3 first:mt-0 pt-4 border-t border-rule first:border-t-0 first:pt-0"
           {...props}
         />
       ),
       h3: ({ ...props }) => (
         <h3
-          className="text-sm font-semibold text-primary mt-4 mb-2 first:mt-0"
+          className="text-sm font-semibold text-brand-ink mt-4 mb-2 first:mt-0"
           {...props}
         />
       ),
       h4: ({ ...props }) => (
         <h4
-          className="text-sm font-medium text-gray-200 mt-3 mb-1.5"
+          className="text-sm font-medium text-ink mt-3 mb-1.5"
           {...props}
         />
       ),
       p: ({ ...props }) => (
         <p
-          className="mb-3 last:mb-0 text-sm leading-relaxed text-gray-300"
+          className="mb-3 last:mb-0 text-sm leading-relaxed text-ink-2"
           {...props}
         />
       ),
       ul: ({ ...props }) => (
         <ul
-          className="my-3 space-y-2 pl-5 list-disc marker:text-primary/70 text-gray-300"
+          className="my-3 space-y-2 pl-5 list-disc marker:text-brand-ink text-ink-2"
           {...props}
         />
       ),
       ol: ({ ...props }) => (
         <ol
-          className="my-3 space-y-2 pl-5 list-decimal text-sm text-gray-300 marker:text-primary/80"
+          className="my-3 space-y-2 pl-5 list-decimal text-sm text-ink-2 marker:text-brand-ink"
           {...props}
         />
       ),
@@ -464,38 +464,38 @@ const FormattedAIResponse = ({
       ),
       blockquote: ({ ...props }) => (
         <blockquote
-          className="my-3 pl-3 border-l-2 border-primary/50 text-gray-400 text-sm italic"
+          className="my-3 pl-3 border-l-2 border-brand-rule text-ink-2 text-sm"
           {...props}
         />
       ),
-      hr: () => <hr className="my-5 border-emerald-900/30" />,
+      hr: () => <hr className="my-5 border-rule" />,
       strong: ({ ...props }) => (
-        <strong className="font-semibold text-emerald-300" {...props} />
+        <strong className="font-semibold text-brand-ink" {...props} />
       ),
       em: ({ ...props }) => (
-        <em className="text-gray-400 not-italic" {...props} />
+        <em className="text-ink-2 not-italic" {...props} />
       ),
       a: ({ ...props }) => (
         <a
-          className="text-primary underline underline-offset-2 hover:text-primary/80"
+          className="text-brand-ink underline underline-offset-2 hover:text-ink"
           target="_blank"
           rel="noopener noreferrer"
           {...props}
         />
       ),
       table: ({ ...props }) => (
-        <div className="my-4 overflow-x-auto rounded-lg border border-emerald-900/30">
+        <div className="my-4 overflow-x-auto rounded-lg border border-rule">
           <table className="w-full text-xs text-left" {...props} />
         </div>
       ),
       thead: ({ ...props }) => (
-        <thead className="bg-emerald-950/50 text-gray-400 uppercase text-[10px]" {...props} />
+        <thead className="bg-brand-wash text-ink-2 text-[11px]" {...props} />
       ),
       th: ({ ...props }) => (
-        <th className="px-3 py-2 font-semibold border-b border-emerald-900/30" {...props} />
+        <th className="px-3 py-2 font-semibold border-b border-rule" {...props} />
       ),
       td: ({ ...props }) => (
-        <td className="px-3 py-2 border-b border-emerald-900/20 text-gray-300" {...props} />
+        <td className="px-3 py-2 border-b border-rule text-ink-2" {...props} />
       ),
       code: ({ className, children, ...props }: { inline?: boolean; className?: string; children?: React.ReactNode }) => {
         const match = /language-(\w+)/.exec(className || "");
@@ -503,7 +503,7 @@ const FormattedAIResponse = ({
         if (!match) {
           return (
             <code
-              className="bg-emerald-950/80 px-1.5 py-0.5 rounded text-emerald-300 text-[13px] font-mono whitespace-nowrap"
+              className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap"
               {...props}
             >
               {children}
@@ -517,22 +517,22 @@ const FormattedAIResponse = ({
         // Fenced di una sola riga corta: pill compatta invece della card.
         if (!raw.includes("\n") && raw.trim().length > 0 && raw.trim().length < 80) {
           return (
-            <code className="bg-emerald-950/80 px-1.5 py-0.5 rounded text-emerald-300 text-[13px] font-mono whitespace-nowrap">
+            <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap">
               {raw.trim()}
             </code>
           );
         }
 
         return (
-          <div className="my-4 w-full max-w-full rounded-xl overflow-hidden border border-emerald-800/40 bg-[#010409]">
-            <div className="flex items-center justify-between gap-2 px-3 py-2 bg-emerald-950/60 border-b border-emerald-900/30">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 truncate">
+          <div className="my-4 w-full max-w-full rounded-xl overflow-hidden border border-rule bg-page">
+            <div className="flex items-center justify-between gap-2 px-3 py-2 bg-brand-wash border-b border-rule">
+              <span className="text-[11px] font-mono text-muted truncate">
                 {lang}
               </span>
               <span className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  className="text-[11px] px-2.5 py-1 rounded-md bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600/40 transition-colors"
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-brand-wash text-brand-ink hover:bg-brand/20 transition-colors"
                   onClick={() => {
                     try {
                       navigator.clipboard.writeText(raw);
@@ -545,7 +545,7 @@ const FormattedAIResponse = ({
                 </button>
                 <button
                   type="button"
-                  className="text-[11px] px-2.5 py-1 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors"
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-brand text-on-brand hover:opacity-90 transition-colors"
                   onClick={() => {
                     window.dispatchEvent(
                       new CustomEvent("semplycode:previewApply", {
@@ -558,8 +558,8 @@ const FormattedAIResponse = ({
                 </button>
               </span>
             </div>
-            <pre className="p-4 overflow-x-auto m-0 max-h-80 custom-scrollbar">
-              <code className="text-[13px] font-mono leading-relaxed text-gray-200 whitespace-pre">
+            <pre className="p-4 overflow-x-auto m-0 max-h-80">
+              <code className="text-[13px] font-mono leading-relaxed text-ink whitespace-pre">
                 {children}
               </code>
             </pre>
@@ -581,13 +581,13 @@ const FormattedAIResponse = ({
             key={`btn-${i}`}
             type="button"
             data-line={lineNum}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 text-[10px] font-semibold rounded-md border transition-all cursor-pointer ${highlightedLine === lineNum
-                ? "bg-emerald-500/30 text-emerald-200 border-emerald-400/60 shadow-sm shadow-emerald-500/20"
-                : "bg-emerald-600/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-600/40 hover:text-emerald-300"
+            className={`inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${highlightedLine === lineNum
+                ? "bg-brand-wash text-brand-ink border-brand-rule "
+                : "bg-brand-wash text-brand-ink border-brand-rule hover:bg-brand/20 hover:text-ink"
               }`}
             onClick={() => onLineClick?.(lineNum)}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
             {tResp.line} {lineNum}
           </button>
         ))}
@@ -602,7 +602,7 @@ const FormattedAIResponse = ({
     >
       <RenderContent />
       {isTyping && (
-        <span className="inline-block w-1.5 h-3.5 bg-primary/70 ml-0.5 animate-pulse align-middle"></span>
+        <span className="inline-block w-1.5 h-3.5 bg-brand ml-0.5 animate-pulse align-middle"></span>
       )}
     </div>
   );
@@ -669,7 +669,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
       className={`flex w-full gap-2.5 ${isUser ? "justify-end" : "justify-start"}`}
     >
       {!isUser && (
-        <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center mt-1">
+        <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden bg-brand-wash border border-brand-rule flex items-center justify-center mt-1">
           <img
             src="/semplycode.png"
             alt="Semplycode AI"
@@ -679,13 +679,13 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
       )}
       <div
         className={`${isUser ? "max-w-[min(100%,42rem)]" : "flex-1 min-w-0"} rounded-2xl ${isUser
-            ? "bg-primary/20 border border-primary/30 text-gray-100 px-4 py-3"
-            : "bg-[#061014]/90 border border-emerald-900/25 text-gray-300 px-5 py-4"
+            ? "bg-brand-wash border border-brand-rule text-ink px-4 py-3"
+            : "bg-raised border border-rule text-ink-2 px-5 py-4"
           }`}
       >
         {!isUser && (
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-primary/80">
+            <p className="text-[11px] font-semibold text-brand-ink">
               Semplycode AI
             </p>
           </div>
@@ -703,11 +703,11 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
               highlightedLine={highlightedLine}
             />
             {displayContent && (
-              <div className="flex flex-wrap items-center gap-1 mt-3 pt-2 border-t border-emerald-900/15">
+              <div className="flex flex-wrap items-center gap-1 mt-3 pt-2 border-t border-rule">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-primary rounded-md hover:bg-emerald-900/15 transition-all"
+                  className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors"
                   title={tMsg.copyReply}
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
@@ -716,7 +716,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                 <button
                   type="button"
                   onClick={() => setFeedback(feedback === "liked" ? null : "liked")}
-                  className={`flex items-center gap-1 px-2 py-1 text-[10px] rounded-md transition-all ${feedback === "liked" ? "text-emerald-400 bg-emerald-500/15" : "text-gray-500 hover:text-primary hover:bg-emerald-900/15"
+                  className={`flex items-center gap-1 px-2 py-1 text-[11px] rounded-md transition-colors ${feedback === "liked" ? "text-brand-ink bg-brand-wash" : "text-muted hover:text-ink hover:bg-raised"
                     }`}
                   title={tMsg.useful}
                 >
@@ -725,7 +725,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                 <button
                   type="button"
                   onClick={() => setFeedback(feedback === "disliked" ? null : "disliked")}
-                  className={`flex items-center gap-1 px-2 py-1 text-[10px] rounded-md transition-all ${feedback === "disliked" ? "text-red-400 bg-red-500/15" : "text-gray-500 hover:text-primary hover:bg-emerald-900/15"
+                  className={`flex items-center gap-1 px-2 py-1 text-[11px] rounded-md transition-colors ${feedback === "disliked" ? "text-red-600 dark:text-red-400 bg-red-500/10" : "text-muted hover:text-ink hover:bg-raised"
                     }`}
                   title={tMsg.notUseful}
                 >
@@ -735,7 +735,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                   <button
                     type="button"
                     onClick={onSave}
-                    className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-emerald-400 rounded-md hover:bg-emerald-900/15 transition-all"
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors"
                     title={tMsg.saveToNotes}
                   >
                     <Bookmark size={12} />
@@ -746,7 +746,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                   <button
                     type="button"
                     onClick={onHandoff}
-                    className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-emerald-400 rounded-md hover:bg-emerald-900/15 transition-all"
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors"
                   >
                     <Bot size={12} />
                     {tMsg.handoff}
@@ -756,7 +756,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
                   <button
                     type="button"
                     onClick={onRegenerate}
-                    className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-emerald-400 rounded-md hover:bg-emerald-900/15 transition-all ml-auto"
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors ml-auto"
                     title={tMsg.regenerate}
                   >
                     <RefreshCw size={12} />
@@ -770,7 +770,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
       </div>
       {isUser && (
         <div
-          className="shrink-0 w-8 h-8 rounded-full overflow-hidden bg-primary/20 border border-primary/30 flex items-center justify-center mt-1"
+          className="shrink-0 w-8 h-8 rounded-full overflow-hidden bg-brand-wash border border-brand-rule flex items-center justify-center mt-1"
           title={userName || tMsg.you}
         >
           {userAvatar ? (
@@ -781,7 +781,7 @@ const ChatMessage = ({ message, onLineClick, enableTyping, onRegenerate, onSave,
               className="w-full h-full object-cover"
             />
           ) : (
-            <span className="text-xs font-bold text-primary">{userInitial}</span>
+            <span className="text-xs font-semibold text-brand-ink">{userInitial}</span>
           )}
         </div>
       )}
@@ -1023,7 +1023,7 @@ export default function Chat() {
       saveToNotes: "Salva nel cassetto",
       emptyStateMain: "Incolla il codice nell'editor e l'analisi partirà automaticamente",
       emptyStateSub: "oppure chiedi qui sotto — l'input parte dal centro",
-      welcomeTitle: "Benvenuto su Semplycode",
+      welcomeTitle: "Cosa controlliamo?",
       welcomeSub: "Scegli una modalità e fai la tua prima domanda sul codice.",
       composerPlaceholder: "Chiedi all'AI qualsiasi cosa sul codice...",
       sendMessage: "Invia messaggio",
@@ -1140,7 +1140,7 @@ export default function Chat() {
       saveToNotes: "Save to drawer",
       emptyStateMain: "Paste code in the editor and analysis will start automatically",
       emptyStateSub: "or ask below — the input starts from the center",
-      welcomeTitle: "Welcome to Semplycode",
+      welcomeTitle: "What should we check?",
       welcomeSub: "Pick a mode and ask your first question about the code.",
       composerPlaceholder: "Ask the AI anything about the code...",
       sendMessage: "Send message",
@@ -1528,13 +1528,13 @@ export default function Chat() {
   );
   const openThreadsList = unsavedThreads.length > 0 && (
     <div className="space-y-1.5 pb-1.5">
-      <span className="block px-1 text-xs font-bold text-gray-400 uppercase tracking-wider">{t.openChats}</span>
+      <span className="block px-1 text-xs font-semibold text-ink-2">{t.openChats}</span>
       {unsavedThreads.map(([key, th]) => (
         <button
           key={key}
           type="button"
           onClick={() => openThread(key)}
-          className="w-full flex items-center gap-2 p-2.5 rounded-xl text-left text-[13px] font-medium text-gray-400 hover:bg-emerald-950/30 hover:text-gray-200 transition-colors"
+          className="w-full flex items-center gap-2 p-2.5 rounded-xl text-left text-[13px] font-medium text-ink-2 hover:bg-raised hover:text-ink transition-colors"
         >
           {th.startedAt !== null && <RunningIcon label={t.answering} />}
           <span className="truncate">
@@ -2352,7 +2352,7 @@ export default function Chat() {
   const activeFile = uploadedFiles[activeFileIndex] ?? null;
 
   return (
-    <div className="chat-shell flex h-screen supports-[height:100dvh]:h-[100dvh] bg-[#0a0c10] text-gray-300 overflow-hidden font-sans">
+    <div className="chat-shell flex h-screen supports-[height:100dvh]:h-[100dvh] bg-page text-ink-2 overflow-hidden font-sans">
       <AnimatePresence>
         {isDesktop && isSidebarExpanded && !isSidebarPinned && (
           <motion.div
@@ -2403,8 +2403,8 @@ export default function Chat() {
               setIsProfileOpen(false);
             }
           }}
-          className={`h-full bg-[#0d1117] border-r border-emerald-900/30 ${isDesktop && !isSidebarPinned
-              ? "absolute left-0 top-0 shadow-2xl overflow-hidden"
+          className={`h-full bg-surface border-r border-rule ${isDesktop && !isSidebarPinned
+              ? "absolute left-0 top-0 shadow-[0_8px_24px_rgba(0,0,0,0.12)] overflow-hidden"
               : "relative overflow-hidden shadow-none"
             }`}
         >
@@ -2412,7 +2412,7 @@ export default function Chat() {
             className="h-full flex flex-col"
             style={{ width: SIDEBAR_WIDTH }}
           >
-            <div className="flex items-center border-b border-emerald-900/20 h-14 shrink-0 w-full min-w-0 px-2">
+            <div className="flex items-center border-b border-rule h-14 shrink-0 w-full min-w-0 px-2">
               <div className="w-[52px] shrink-0 flex justify-center items-center py-2">
                 <Link href="/" className="shrink-0 block">
                   <img
@@ -2424,7 +2424,7 @@ export default function Chat() {
               </div>
               {showSidebarLabels && (
                 <span
-                  className={`font-bold text-[17px] text-white whitespace-nowrap overflow-hidden transition-all duration-150 ease-out ${labelReveal}`}
+                  className={`font-semibold text-[17px] text-ink whitespace-nowrap overflow-hidden transition-[opacity,max-width,width] duration-150 ease-out ${labelReveal}`}
                 >
                   Semplycode
                 </span>
@@ -2436,7 +2436,7 @@ export default function Chat() {
                   title={isSidebarPinned ? t.unpinSidebarHover : t.pinSidebarOpen}
                   aria-label={isSidebarPinned ? t.unpinSidebar : t.pinSidebar}
                   aria-pressed={isSidebarPinned}
-                  className={`ml-auto mr-1 shrink-0 w-9 h-9 rounded-xl flex items-center justify-center border transition-all ${isSidebarPinned ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300" : "bg-[#061014] border-emerald-900/20 text-gray-500 hover:text-white hover:border-emerald-500/40"}`}
+                  className={`ml-auto mr-1 shrink-0 w-9 h-9 rounded-xl flex items-center justify-center border transition-colors ${isSidebarPinned ? "bg-brand-wash border-brand-rule text-brand-ink" : "bg-raised border-rule text-muted hover:text-ink hover:border-rule-strong"}`}
                 >
                   {isSidebarPinned ? <PinOff size={16} /> : <Pin size={16} />}
                 </button>
@@ -2446,16 +2446,16 @@ export default function Chat() {
             <nav className="flex-1 py-5 px-4 min-h-0 overflow-y-auto overflow-x-hidden">
               {!showSidebarLabels ? (
                 <div className="flex flex-col items-center gap-3 py-2">
-                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} data-tour="history" className="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-sm transition-colors">
+                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} data-tour="history" className="w-10 h-10 rounded-xl bg-brand hover:opacity-90 text-on-brand flex items-center justify-center transition-colors">
                     <Plus size={18} />
                   </button>
-                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.searchChats} aria-label={t.searchChats} className="w-10 h-10 rounded-xl bg-[#061014] border border-emerald-900/20 text-gray-400 hover:text-white hover:border-emerald-500/30 flex items-center justify-center transition-colors">
+                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.searchChats} aria-label={t.searchChats} className="w-10 h-10 rounded-xl bg-raised border border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex items-center justify-center transition-colors">
                     <Search size={16} />
                   </button>
-                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.projects} aria-label={t.projects} className="w-10 h-10 rounded-xl bg-[#061014] border border-emerald-900/20 text-gray-400 hover:text-white hover:border-emerald-500/30 flex items-center justify-center transition-colors">
+                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.projects} aria-label={t.projects} className="w-10 h-10 rounded-xl bg-raised border border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex items-center justify-center transition-colors">
                     <FolderKanban size={16} />
                   </button>
-                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.recentChats} aria-label={t.recentChats} className="w-10 h-10 rounded-xl bg-[#061014] border border-emerald-900/20 text-gray-400 hover:text-white hover:border-emerald-500/30 flex items-center justify-center transition-colors">
+                  <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.recentChats} aria-label={t.recentChats} className="w-10 h-10 rounded-xl bg-raised border border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex items-center justify-center transition-colors">
                     <FileCode size={16} />
                   </button>
                 </div>
@@ -2466,7 +2466,7 @@ export default function Chat() {
                       <button
                         type="button"
                         onClick={startNewChat}
-                        className="w-full flex items-center gap-3.5 p-3.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white transition-all shadow-sm"
+                        className="w-full flex items-center gap-3.5 p-3.5 rounded-xl bg-brand hover:opacity-90 text-on-brand transition-colors"
                       >
                         <Plus size={20} className="shrink-0" />
                         <span className="text-[15px] font-semibold whitespace-nowrap">
@@ -2479,25 +2479,25 @@ export default function Chat() {
                       {/* Search filter */}
                       {chatHistory.length > 0 && (
                         <div className="relative mb-2">
-                          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600" />
+                          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                           <input
                             type="text"
                             value={historySearch}
                             onChange={(e) => setHistorySearch(e.target.value)}
                             placeholder={t.searchChatsPlaceholder}
-                            className="w-full bg-[#061014] border border-emerald-900/20 rounded-xl pl-9 pr-3 py-2 text-[13px] text-gray-300 placeholder-gray-600 focus:outline-none focus:border-emerald-500/40"
+                            className="w-full bg-raised border border-rule rounded-xl pl-9 pr-3 py-2 text-[13px] text-ink-2 placeholder:text-muted focus:outline-none focus:border-brand"
                           />
                         </div>
                       )}
 
                       {/* --- SEZIONE PROGETTI --- */}
-                      <div className="pt-1.5 pb-2.5 border-b border-emerald-900/20 space-y-2.5">
+                      <div className="pt-1.5 pb-2.5 border-b border-rule space-y-2.5">
                         <div className="flex items-center justify-between px-1">
-                          <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                            <FolderKanban size={15} className="text-emerald-400" />
+                          <div className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                            <FolderKanban size={15} className="text-brand-ink" />
                             <span>{t.projects}</span>
                             {projects.length > 0 && (
-                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/20">
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-brand-wash text-brand-ink border border-brand-rule">
                                 {projects.length}
                               </span>
                             )}
@@ -2505,7 +2505,7 @@ export default function Chat() {
                           <button
                             type="button"
                             onClick={() => setIsCreatingProject(!isCreatingProject)}
-                            className="p-1.5 text-gray-400 hover:text-emerald-400 rounded-lg hover:bg-emerald-950/40 transition-colors"
+                            className="p-1.5 text-ink-2 hover:text-ink rounded-lg hover:bg-raised transition-colors"
                             title={t.newProject}
                             aria-label={t.createNewProject}
                           >
@@ -2517,7 +2517,7 @@ export default function Chat() {
                         {isCreatingProject && (
                           <form
                             onSubmit={handleCreateProject}
-                            className="p-2.5 rounded-xl bg-[#061014] border border-emerald-500/30 space-y-2 animate-in fade-in"
+                            className="p-2.5 rounded-xl bg-raised border border-brand-rule space-y-2 animate-in fade-in"
                           >
                             <input
                               autoFocus
@@ -2525,18 +2525,18 @@ export default function Chat() {
                               value={newProjectName}
                               onChange={(e) => setNewProjectName(e.target.value)}
                               placeholder={t.projectNamePlaceholder}
-                              className="w-full bg-[#010409] border border-emerald-900/40 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500/60"
+                              className="w-full bg-page border border-rule rounded-lg px-2.5 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                             />
 
                             {/* Color dots */}
                             <div className="flex items-center gap-1.5 pt-0.5">
-                              <span className="text-[10px] text-gray-500 mr-1">{t.color}</span>
+                              <span className="text-[11px] text-muted mr-1">{t.color}</span>
                               {PROJECT_COLORS.map((col) => (
                                 <button
                                   key={col.id}
                                   type="button"
                                   onClick={() => setNewProjectColor(col.id)}
-                                  className={`w-4 h-4 rounded-full ${col.bg} transition-transform ${newProjectColor === col.id ? "ring-2 ring-white scale-110" : "opacity-70 hover:opacity-100"
+                                  className={`w-4 h-4 rounded-full ${col.bg} transition-transform ${newProjectColor === col.id ? "ring-2 ring-ink scale-110" : "opacity-70 hover:opacity-100"
                                     }`}
                                   title={col.label}
                                 />
@@ -2546,7 +2546,7 @@ export default function Chat() {
                             <div className="flex gap-1.5 pt-1">
                               <button
                                 type="submit"
-                                className="flex-1 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-md transition-colors"
+                                className="flex-1 py-1 bg-brand hover:opacity-90 text-on-brand text-[11px] font-semibold rounded-md transition-colors"
                               >
                                 {t.create}
                               </button>
@@ -2556,7 +2556,7 @@ export default function Chat() {
                                   setIsCreatingProject(false);
                                   setNewProjectName("");
                                 }}
-                                className="px-2.5 py-1 text-[11px] text-gray-400 hover:text-white rounded-md border border-emerald-900/30"
+                                className="px-2.5 py-1 text-[11px] text-ink-2 hover:text-ink rounded-md border border-rule"
                               >
                                 {t.cancel}
                               </button>
@@ -2576,9 +2576,9 @@ export default function Chat() {
                               );
 
                               return (
-                                <div key={proj.id} className="rounded-lg bg-[#061014]/40 border border-emerald-900/15 overflow-hidden">
+                                <div key={proj.id} className="rounded-lg bg-raised border border-rule overflow-hidden">
                                   {/* Progetto Header */}
-                                  <div className="group/proj flex items-center justify-between p-1.5 hover:bg-emerald-950/20 transition-colors">
+                                  <div className="group/proj flex items-center justify-between p-1.5 hover:bg-raised transition-colors">
                                     <button
                                       type="button"
                                       onClick={() => setExpandedFolders((prev) => ({ ...prev, [proj.id]: !isExpanded }))}
@@ -2586,7 +2586,7 @@ export default function Chat() {
                                     >
                                       <ChevronRight
                                         size={12}
-                                        className={`text-gray-500 transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                                        className={`text-muted transition-transform ${isExpanded ? "rotate-90" : ""}`}
                                       />
                                       <Folder size={13} className={colorConfig.text} />
                                       {renameProjectId === proj.id ? (
@@ -2603,21 +2603,21 @@ export default function Chat() {
                                             onKeyDown={(e) => {
                                               if (e.key === "Escape") setRenameProjectId(null);
                                             }}
-                                            className="bg-[#010409] border border-emerald-500/50 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none w-full"
+                                            className="bg-page border border-brand-rule rounded px-1.5 py-0.5 text-xs text-ink focus:outline-none w-full"
                                           />
-                                          <button type="submit" className="p-0.5 text-emerald-400">
+                                          <button type="submit" className="p-0.5 text-brand-ink">
                                             <Check size={11} />
                                           </button>
                                         </form>
                                       ) : (
-                                        <span className="text-xs font-semibold text-gray-300 truncate">
+                                        <span className="text-xs font-semibold text-ink-2 truncate">
                                           {proj.name}
                                         </span>
                                       )}
                                     </button>
 
                                     <div className="flex items-center gap-1 shrink-0">
-                                      <span className="text-[10px] text-gray-500 px-1.5 py-0.2 rounded-full bg-emerald-950/40">
+                                      <span className="text-[11px] text-muted px-1.5 py-0.2 rounded-full bg-brand-wash">
                                         {projChats.length}
                                       </span>
                                       <div className="opacity-0 group-hover/proj:opacity-100 flex items-center gap-0.5 transition-opacity">
@@ -2628,7 +2628,7 @@ export default function Chat() {
                                             setRenameProjectId(proj.id);
                                             setRenameProjectTitle(proj.name);
                                           }}
-                                          className="p-1 text-gray-500 hover:text-emerald-400 rounded"
+                                          className="p-1 text-muted hover:text-ink rounded"
                                           title={t.renameProject}
                                         >
                                           <PenLine size={11} />
@@ -2636,7 +2636,7 @@ export default function Chat() {
                                         <button
                                           type="button"
                                           onClick={(e) => handleDeleteProject(e, proj.id)}
-                                          className="p-1 text-gray-500 hover:text-red-400 rounded"
+                                          className="p-1 text-muted hover:text-red-600 dark:hover:text-red-400 rounded"
                                           title={t.deleteProject}
                                         >
                                           <Trash2 size={11} />
@@ -2647,9 +2647,9 @@ export default function Chat() {
 
                                   {/* Chat del progetto */}
                                   {isExpanded && (
-                                    <div className="pl-3 pr-1 pb-1 pt-0.5 space-y-0.5 border-l-2 border-emerald-500/20 ml-2.5 my-1">
+                                    <div className="pl-3 pr-1 pb-1 pt-0.5 space-y-0.5 border-l-2 border-brand-rule ml-2.5 my-1">
                                       {filteredProjChats.length === 0 ? (
-                                        <p className="py-1 px-2 text-[11px] text-gray-600 italic">
+                                        <p className="py-1 px-2 text-[11px] text-muted">
                                           {t.noChatsInProject}
                                         </p>
                                       ) : (
@@ -2670,8 +2670,8 @@ export default function Chat() {
                                               }
                                             }}
                                             className={`group flex items-center justify-between gap-1 p-1.5 rounded-md cursor-pointer text-xs outline-none transition-colors ${currentChatId === chat._id
-                                                ? "bg-emerald-500/15 text-primary border border-emerald-500/20"
-                                                : "text-gray-400 hover:bg-emerald-950/30 hover:text-gray-200"
+                                                ? "bg-brand-wash text-brand-ink border border-brand-rule"
+                                                : "text-ink-2 hover:bg-raised hover:text-ink"
                                               }`}
                                           >
                                             {renameChat?.chatId === chat._id ? (
@@ -2691,11 +2691,11 @@ export default function Chat() {
                                                   onKeyDown={(e) => {
                                                     if (e.key === "Escape") setRenameChat(null);
                                                   }}
-                                                  className="flex-1 min-w-0 bg-[#010409] border border-emerald-500/40 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none"
+                                                  className="flex-1 min-w-0 bg-page border border-brand-rule rounded px-1.5 py-0.5 text-xs text-ink focus:outline-none"
                                                 />
                                                 <button
                                                   type="submit"
-                                                  className="p-0.5 text-emerald-400 hover:text-emerald-300 shrink-0"
+                                                  className="p-0.5 text-brand-ink hover:text-ink shrink-0"
                                                   aria-label={t.saveName}
                                                 >
                                                   <Check size={11} />
@@ -2714,7 +2714,7 @@ export default function Chat() {
                                                       e.stopPropagation();
                                                       setMoveChatTarget({ chatId: chat._id, currentProjId: proj.id });
                                                     }}
-                                                    className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                                    className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                                     title={t.moveChatToAnotherProject}
                                                     aria-label={t.moveToProject}
                                                   >
@@ -2726,7 +2726,7 @@ export default function Chat() {
                                                       e.stopPropagation();
                                                       setExportMenuChatId(chat._id);
                                                     }}
-                                                    className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                                    className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                                     title={t.exportChatOrCode}
                                                     aria-label={t.exportChat}
                                                   >
@@ -2738,7 +2738,7 @@ export default function Chat() {
                                                       e.stopPropagation();
                                                       setRenameChat({ chatId: chat._id, title: chat.title || "" });
                                                     }}
-                                                    className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                                    className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                                     title={t.renameChat}
                                                     aria-label={t.renameChat}
                                                   >
@@ -2747,7 +2747,7 @@ export default function Chat() {
                                                   <button
                                                     type="button"
                                                     onClick={(e: ReactMouseEvent) => deleteChat(e, chat._id)}
-                                                    className="p-1 text-gray-500 hover:text-red-400 rounded hover:bg-red-950/40"
+                                                    className="p-1 text-muted hover:text-red-600 dark:hover:text-red-400 rounded hover:bg-red-500/10"
                                                     title={t.deleteChat}
                                                     aria-label={t.deleteChat}
                                                   >
@@ -2771,10 +2771,10 @@ export default function Chat() {
                       {/* --- SEZIONE CHAT RECENTI / SENZA PROGETTO --- */}
                       <div className="space-y-1.5 pt-1.5">
                         <div className="flex items-center justify-between px-1 mb-1.5">
-                          <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                          <span className="text-xs font-semibold text-ink-2">
                             {projects.length > 0 ? t.withoutProject : t.recentChats}
                           </span>
-                          <span className="text-[11px] text-gray-600">
+                          <span className="text-[11px] text-muted">
                             {chatHistory.filter((c) => !chatProjectMap[c._id]).length}
                           </span>
                         </div>
@@ -2783,14 +2783,14 @@ export default function Chat() {
                           Array.from({ length: 3 }).map((_, i) => (
                             <div
                               key={i}
-                              className="p-2 rounded-lg bg-[#061014] border border-emerald-900/10 animate-pulse"
+                              className="p-2 rounded-lg bg-raised border border-rule animate-pulse"
                             >
                               <div className="skeleton h-3 w-4/6 mb-2"></div>
                               <div className="skeleton h-2 w-5/6"></div>
                             </div>
                           ))
                         ) : chatHistory.filter((c) => !chatProjectMap[c._id]).length === 0 ? (
-                          <p className="px-2 py-2 text-xs text-gray-600">
+                          <p className="px-2 py-2 text-xs text-muted">
                             {projects.length > 0 ? t.allChatsInProjects : t.noSavedChats}
                           </p>
                         ) : (
@@ -2816,8 +2816,8 @@ export default function Chat() {
                                   }
                                 }}
                                 className={`group flex items-center justify-between gap-1.5 p-2.5 rounded-xl cursor-pointer text-[13px] outline-none transition-colors ${currentChatId === chat._id
-                                    ? "bg-emerald-500/15 text-primary border border-emerald-500/20"
-                                    : "text-gray-400 hover:bg-emerald-950/30 hover:text-gray-200"
+                                    ? "bg-brand-wash text-brand-ink border border-brand-rule"
+                                    : "text-ink-2 hover:bg-raised hover:text-ink"
                                   }`}
                               >
                                 {renameChat?.chatId === chat._id ? (
@@ -2837,11 +2837,11 @@ export default function Chat() {
                                       onKeyDown={(e) => {
                                         if (e.key === "Escape") setRenameChat(null);
                                       }}
-                                      className="flex-1 min-w-0 bg-[#010409] border border-emerald-500/40 rounded px-2 py-1 text-xs text-white focus:outline-none"
+                                      className="flex-1 min-w-0 bg-page border border-brand-rule rounded px-2 py-1 text-xs text-ink focus:outline-none"
                                     />
                                     <button
                                       type="submit"
-                                      className="p-1 text-emerald-400 hover:text-emerald-300 shrink-0"
+                                      className="p-1 text-brand-ink hover:text-ink shrink-0"
                                       aria-label={t.saveName}
                                     >
                                       <Check size={12} />
@@ -2860,7 +2860,7 @@ export default function Chat() {
                                           e.stopPropagation();
                                           setMoveChatTarget({ chatId: chat._id });
                                         }}
-                                        className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                        className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                         title={t.moveToAProject}
                                         aria-label={t.moveToProject}
                                       >
@@ -2872,7 +2872,7 @@ export default function Chat() {
                                           e.stopPropagation();
                                           setExportMenuChatId(chat._id);
                                         }}
-                                        className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                        className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                         title={t.exportChatOrCode}
                                         aria-label={t.exportChat}
                                       >
@@ -2884,7 +2884,7 @@ export default function Chat() {
                                           e.stopPropagation();
                                           setRenameChat({ chatId: chat._id, title: chat.title || "" });
                                         }}
-                                        className="p-1 text-gray-500 hover:text-emerald-400 rounded hover:bg-emerald-950/40"
+                                        className="p-1 text-muted hover:text-ink rounded hover:bg-raised"
                                         title={t.renameChat}
                                         aria-label={t.renameChat}
                                       >
@@ -2893,7 +2893,7 @@ export default function Chat() {
                                       <button
                                         type="button"
                                         onClick={(e: ReactMouseEvent) => deleteChat(e, chat._id)}
-                                        className="p-1 text-gray-500 hover:text-red-400 rounded hover:bg-red-950/40"
+                                        className="p-1 text-muted hover:text-red-600 dark:hover:text-red-400 rounded hover:bg-red-500/10"
                                         title={t.deleteChat}
                                         aria-label={t.deleteChat}
                                       >
@@ -2908,19 +2908,19 @@ export default function Chat() {
                       </div>
                     </>
                   ) : (
-                    <div className="p-3 rounded-xl border border-emerald-900/25 bg-[#061014]/60 space-y-2">
-                      <p className="text-xs text-gray-500 leading-relaxed">
+                    <div className="p-3 rounded-xl border border-rule bg-raised space-y-2">
+                      <p className="text-xs text-muted leading-relaxed">
                         {t.loginToSaveHistory}
                       </p>
                       <Link
                         href="/login"
-                        className="block text-center text-xs font-semibold py-2 rounded-lg border border-emerald-900/40 text-gray-300 hover:text-primary"
+                        className="block text-center text-xs font-semibold py-2 rounded-lg border border-rule text-ink-2 hover:text-ink"
                       >
                         {t.login}
                       </Link>
                       <Link
                         href="/register"
-                        className="block text-center text-xs font-semibold py-2 rounded-lg bg-primary text-white"
+                        className="block text-center text-xs font-semibold py-2 rounded-lg bg-brand text-on-brand"
                       >
                         {t.registerFree}
                       </Link>
@@ -2930,7 +2930,7 @@ export default function Chat() {
               )}
             </nav>
 
-            <div className={`${showSidebarLabels ? "p-3" : "p-2"} border-t border-emerald-900/20 shrink-0 overflow-visible relative z-60`}>
+            <div className={`${showSidebarLabels ? "p-3" : "p-2"} border-t border-rule shrink-0 overflow-visible relative z-60`}>
               {user ? (
                 <div className="relative">
                   <button
@@ -2940,9 +2940,9 @@ export default function Chat() {
                       setIsProfileOpen(next);
                       if (next && isDesktop) setIsSidebarExpanded(true);
                     }}
-                    className={`w-full flex items-center rounded-xl hover:bg-emerald-900/20 transition-colors min-w-0 ${showSidebarLabels ? "gap-2.5 p-2" : "justify-start py-1.5 pl-4 pr-0"}`}
+                    className={`w-full flex items-center rounded-xl hover:bg-raised transition-colors min-w-0 ${showSidebarLabels ? "gap-2.5 p-2" : "justify-start py-1.5 pl-4 pr-0"}`}
                   >
-                    <div className="w-9 h-9 rounded-full shrink-0 overflow-hidden bg-primary flex items-center justify-center ring-2 ring-emerald-900/40">
+                    <div className="w-9 h-9 rounded-full shrink-0 overflow-hidden bg-brand flex items-center justify-center ring-2 ring-rule">
                       {user.image ? (
                         <img
                           src={user.image}
@@ -2951,22 +2951,22 @@ export default function Chat() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <User size={16} className="text-white" />
+                        <User size={16} className="text-ink" />
                       )}
                     </div>
                     <div
-                      className={`flex-1 text-left min-w-0 overflow-hidden transition-all duration-150 ease-out ${labelReveal}`}
+                      className={`flex-1 text-left min-w-0 overflow-hidden transition-[opacity,max-width,width] duration-150 ease-out ${labelReveal}`}
                     >
-                      <p className="text-[13px] font-medium text-white truncate whitespace-nowrap">
+                      <p className="text-[13px] font-medium text-ink truncate whitespace-nowrap">
                         {user.firstName || user.email?.split("@")[0]}
                       </p>
-                      <p className="text-[11px] text-gray-500 truncate whitespace-nowrap">
+                      <p className="text-[11px] text-muted truncate whitespace-nowrap">
                         {user.email}
                       </p>
                     </div>
                     <ChevronDown
                       size={14}
-                      className={`shrink-0 text-gray-500 overflow-hidden transition-all duration-150 ease-out ${showSidebarLabels ? "opacity-100 w-4 delay-100" : "opacity-0 w-0"} ${isProfileOpen ? "rotate-180" : ""}`}
+                      className={`shrink-0 text-muted overflow-hidden transition-[opacity,max-width,width] duration-150 ease-out ${showSidebarLabels ? "opacity-100 w-4 delay-100" : "opacity-0 w-0"} ${isProfileOpen ? "rotate-180" : ""}`}
                     />
                   </button>
 
@@ -2988,14 +2988,14 @@ export default function Chat() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 8 }}
                           transition={{ duration: 0.15 }}
-                          className="absolute bottom-full left-0 mb-2 w-52 z-100 bg-[#0d1117] border border-emerald-900/30 rounded-xl shadow-2xl overflow-hidden"
+                          className="absolute bottom-full left-0 mb-2 w-52 z-100 bg-surface border border-rule rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] overflow-hidden"
                         >
                           <button
                             onClick={() => {
                               setIsProfileOpen(false);
                               router.push("/dashboard");
                             }}
-                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-400 hover:bg-emerald-900/20 hover:text-primary transition-colors"
+                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-ink-2 hover:bg-raised hover:text-ink transition-colors"
                           >
                             <BarChart3 size={14} />
                             {t.dashboard}
@@ -3005,7 +3005,7 @@ export default function Chat() {
                               setIsProfileOpen(false);
                               router.push("/settings");
                             }}
-                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-400 hover:bg-emerald-900/20 hover:text-primary transition-colors"
+                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-ink-2 hover:bg-raised hover:text-ink transition-colors"
                           >
                             <Settings size={14} />
                             {t.settings}
@@ -3018,11 +3018,11 @@ export default function Chat() {
               ) : (
                 <Link
                   href="/login"
-                  className={`w-full flex items-center rounded-xl hover:bg-emerald-900/20 text-gray-500 transition-colors ${showSidebarLabels ? "gap-2.5 p-2" : "justify-start py-1.5 pl-4 pr-0"}`}
+                  className={`w-full flex items-center rounded-xl hover:bg-raised text-muted transition-colors ${showSidebarLabels ? "gap-2.5 p-2" : "justify-start py-1.5 pl-4 pr-0"}`}
                 >
                   <User size={18} className="shrink-0" />
                   <span
-                    className={`text-[13px] font-medium whitespace-nowrap overflow-hidden transition-all duration-150 ease-out ${labelReveal}`}
+                    className={`text-[13px] font-medium whitespace-nowrap overflow-hidden transition-[opacity,max-width,width] duration-150 ease-out ${labelReveal}`}
                   >
                     {t.login}
                   </span>
@@ -3034,11 +3034,11 @@ export default function Chat() {
       </motion.aside>
 
       <main className="flex-1 flex min-w-0 overflow-hidden relative z-0">
-        <div className="md:hidden fixed top-0 left-0 right-0 z-10 bg-[#0d1117] border-b border-emerald-900/30">
+        <div className="md:hidden fixed top-0 left-0 right-0 z-10 bg-surface border-b border-rule">
           <div className="flex items-center justify-between px-4 h-12">
             <button
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="p-2 hover:bg-emerald-900/20 rounded-lg text-gray-400"
+              className="p-2 hover:bg-raised rounded-lg text-ink-2"
             >
               <Menu size={20} />
             </button>
@@ -3046,8 +3046,8 @@ export default function Chat() {
               <button
                 onClick={() => setActiveMobilePanel("editor")}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${activeMobilePanel === "editor"
-                    ? "bg-primary text-white"
-                    : "text-gray-400 hover:bg-emerald-900/20"
+                    ? "bg-brand text-on-brand"
+                    : "text-ink-2 hover:bg-raised"
                   }`}
               >
                 Editor
@@ -3055,8 +3055,8 @@ export default function Chat() {
               <button
                 onClick={() => setActiveMobilePanel("insights")}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${activeMobilePanel === "insights"
-                    ? "bg-primary text-white"
-                    : "text-gray-400 hover:bg-emerald-900/20"
+                    ? "bg-brand text-on-brand"
+                    : "text-ink-2 hover:bg-raised"
                   }`}
               >
                 Chat AI
@@ -3066,13 +3066,13 @@ export default function Chat() {
         </div>
 
         <section
-          className={`flex-1 flex flex-col border-r border-emerald-900/30 bg-[#0a0c10] md:flex ${activeMobilePanel === "editor" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
+          className={`flex-1 flex flex-col border-r border-rule bg-page md:flex ${activeMobilePanel === "editor" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
         >
-          <div className="h-12 border-b border-emerald-900/20 flex items-center justify-between px-3 sm:px-6 bg-[#0d1117]/50 gap-2 sm:gap-4">
+          <div className="h-12 border-b border-rule flex items-center justify-between px-3 sm:px-6 bg-surface/50 gap-2 sm:gap-4">
             {code.trim() || activeFile ? (
               <div className="flex items-center gap-2 min-w-0">
-                <Cpu size={14} className="text-primary shrink-0" />
-                <span className="text-xs font-semibold text-primary tracking-wide truncate">
+                <Cpu size={14} className="text-brand-ink shrink-0" />
+                <span className="text-xs font-semibold text-brand-ink truncate">
                   {activeFile ? getLanguageLabel(activeFile.language) : getLanguageLabel(detectedLang)}
                 </span>
               </div>
@@ -3105,14 +3105,14 @@ export default function Chat() {
                 }}
               />
               {uploadedFiles.length > 0 && (
-                <span className="text-[10px] text-primary font-mono">
+                <span className="text-[11px] text-brand-ink font-mono">
                   {uploadedFiles.length} {uploadedFiles.length === 1 ? t.fileWordOne : t.fileWordMany}
                 </span>
               )}
             </div>
           </div>
           {uploadedFiles.length > 0 && (
-            <div className="flex items-center border-b border-emerald-900/20 bg-[#0d1117]/60 overflow-x-auto custom-scrollbar shrink-0" role="tablist" aria-label={t.openFiles}>
+            <div className="flex items-center border-b border-rule bg-surface/60 overflow-x-auto shrink-0" role="tablist" aria-label={t.openFiles}>
               {uploadedFiles.map((file, i) => (
                 <div
                   key={`${file.path ?? file.name}-${i}`}
@@ -3120,12 +3120,12 @@ export default function Chat() {
                   aria-selected={activeFileIndex === i}
                   title={file.path ?? file.name}
                   onClick={() => selectFileTab(i)}
-                  className={`group flex items-center gap-2 px-3 py-2 text-[11px] font-mono whitespace-nowrap border-r border-emerald-900/20 transition-colors cursor-pointer ${activeFileIndex === i
-                      ? "bg-[#010409] text-primary border-t-2 border-t-emerald-400"
-                      : "text-gray-500 hover:text-gray-300 hover:bg-[#0a0c10]"
+                  className={`group flex items-center gap-2 px-3 py-2 text-[11px] font-mono whitespace-nowrap border-r border-rule transition-colors cursor-pointer ${activeFileIndex === i
+                      ? "bg-page text-brand-ink border-t-2 border-t-brand"
+                      : "text-muted hover:text-ink hover:bg-raised"
                     }`}
                 >
-                  <FileText size={12} className="shrink-0 text-primary/70" />
+                  <FileText size={12} className="shrink-0 text-brand-ink" />
                   <span className="max-w-[200px] truncate">{file.path ?? file.name}</span>
                   <button
                     type="button"
@@ -3134,7 +3134,7 @@ export default function Chat() {
                       e.stopPropagation();
                       removeUploadedFile(i);
                     }}
-                    className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-gray-600 hover:text-red-400 transition-opacity"
+                    className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted hover:text-red-600 dark:hover:text-red-400 transition-opacity"
                   >
                     <X size={12} />
                   </button>
@@ -3143,13 +3143,13 @@ export default function Chat() {
             </div>
           )}
           {!sessionUser && (
-            <div className="px-4 py-2 bg-primary/10 border-b border-primary/20 flex items-center justify-between gap-2 text-xs shrink-0">
-              <span className="text-gray-400">
+            <div className="px-4 py-2 bg-brand-wash border-b border-brand-rule flex items-center justify-between gap-2 text-xs shrink-0">
+              <span className="text-ink-2">
                 {t.guestBanner}
               </span>
               <Link
                 href="/register"
-                className="shrink-0 font-semibold text-primary hover:underline"
+                className="shrink-0 font-semibold text-brand-ink hover:underline"
               >
                 {t.registerPerDay}
               </Link>
@@ -3157,14 +3157,14 @@ export default function Chat() {
           )}
           <div
             data-tour="editor"
-            className="flex-1 overflow-auto custom-scrollbar font-mono text-sm bg-[#0a0c10] min-h-0 max-h-[720px] relative"
+            className="flex-1 overflow-auto font-mono text-sm bg-page min-h-0 max-h-[720px] relative"
 
           >
             {typeof window !== "undefined" && window.innerWidth < 640 ? (
               <textarea
                 value={activeFile?.content ?? code}
                 onChange={(e: ChangeEvent<HTMLTextAreaElement>) => handleCodeChange(e.target.value)}
-                className="w-full h-full p-4 bg-[#010409] text-sm font-mono text-gray-100 outline-none"
+                className="w-full h-full p-4 bg-page text-sm font-mono text-ink outline-none"
                 placeholder={t.editorPlaceholder}
               />
             ) : (
@@ -3179,15 +3179,15 @@ export default function Chat() {
         </section>
 
         <section
-          className={`flex-1 flex flex-col border-r border-emerald-900/30 bg-[#0d1117]/30 md:flex relative ${activeMobilePanel === "insights" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
+          className={`flex-1 flex flex-col border-r border-rule bg-surface/30 md:flex relative ${activeMobilePanel === "insights" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
         >
-          <div className="h-12 border-b border-emerald-900/20 flex items-center justify-between px-3 sm:px-6 bg-[#0d1117]/50 md:flex shrink-0">
+          <div className="h-12 border-b border-rule flex items-center justify-between px-3 sm:px-6 bg-surface/50 md:flex shrink-0">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setInsightsTab("full")}
-                className={`flex items-center gap-1.5 py-3 border-b-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${insightsTab === "full"
-                    ? "border-primary text-primary"
-                    : "border-transparent text-gray-500 hover:text-gray-400"
+                className={`flex items-center gap-1.5 py-3 border-b-2 text-[11px] font-semibold transition-colors ${insightsTab === "full"
+                    ? "border-brand text-brand-ink"
+                    : "border-transparent text-muted hover:text-ink"
                   }`}
               >
                 <Brain size={14} />
@@ -3195,15 +3195,15 @@ export default function Chat() {
               </button>
               <button
                 onClick={() => setInsightsTab("files")}
-                className={`flex items-center gap-1.5 py-3 border-b-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${insightsTab === "files"
-                    ? "border-primary text-primary"
-                    : "border-transparent text-gray-500 hover:text-gray-400"
+                className={`flex items-center gap-1.5 py-3 border-b-2 text-[11px] font-semibold transition-colors ${insightsTab === "files"
+                    ? "border-brand text-brand-ink"
+                    : "border-transparent text-muted hover:text-ink"
                   }`}
               >
                 <Upload size={14} />
                 {t.uploadFilesTab}
                 {uploadedFiles.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-[9px]">
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-brand-wash text-brand-ink text-[11px]">
                     {uploadedFiles.length}
                   </span>
                 )}
@@ -3214,7 +3214,7 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={() => setExportMenuChatId(currentChatId || "current")}
-                  className="p-2 text-gray-500 hover:text-primary rounded-lg"
+                  className="p-2 text-muted hover:text-ink rounded-lg"
                   title={t.exportChatOrCodeOnly}
                 >
                   <Download size={16} />
@@ -3222,7 +3222,7 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={shareAnalysis}
-                  className="p-2 text-gray-500 hover:text-primary rounded-lg"
+                  className="p-2 text-muted hover:text-ink rounded-lg"
                   title={t.shareAnalysis}
                 >
                   <Share2 size={16} />
@@ -3230,7 +3230,7 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={() => saveToNotes()}
-                  className="p-2 text-gray-500 hover:text-emerald-400 rounded-lg"
+                  className="p-2 text-muted hover:text-ink rounded-lg"
                   title={t.saveToNotes}
                 >
                   <Bookmark size={16} />
@@ -3239,7 +3239,7 @@ export default function Chat() {
             )}
           </div>
 
-          <div ref={messagesContainerRef} data-tour="report" className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6 custom-scrollbar max-h-[720px]">
+          <div ref={messagesContainerRef} data-tour="report" className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6 max-h-[720px]">
             {insightsTab === "full" ? (
               <AnimatePresence mode="wait">
                 {messages.length === 0 && isLoading ? (
@@ -3249,19 +3249,19 @@ export default function Chat() {
                     animate={{ opacity: 1 }}
                     className="space-y-4"
                   >
-                    <div className="p-4 bg-[#061014] border border-emerald-900/10 rounded-xl">
+                    <div className="p-4 bg-raised border border-rule rounded-xl">
                       <div className="skeleton h-3 w-3/5 mb-3"></div>
                       <div className="skeleton h-2 w-full mb-2"></div>
                       <div className="skeleton h-2 w-5/6"></div>
                     </div>
 
-                    <div className="p-4 bg-[#061014] border border-emerald-900/10 rounded-xl">
+                    <div className="p-4 bg-raised border border-rule rounded-xl">
                       <div className="skeleton h-3 w-2/5 mb-3"></div>
                       <div className="skeleton h-2 w-full mb-2"></div>
                       <div className="skeleton h-2 w-4/6"></div>
                     </div>
 
-                    <div className="p-4 bg-[#061014] border border-emerald-900/10 rounded-xl">
+                    <div className="p-4 bg-raised border border-rule rounded-xl">
                       <div className="skeleton h-3 w-1/3 mb-3"></div>
                       <div className="skeleton h-2 w-full mb-2"></div>
                       <div className="skeleton h-2 w-3/6"></div>
@@ -3276,19 +3276,19 @@ export default function Chat() {
                     transition={{ duration: 0.35, ease: "easeOut" }}
                     className="h-full flex flex-col items-center justify-center text-center px-4"
                   >
-                    <p className="text-lg font-bold text-white">
+                    <p className="text-lg font-semibold text-ink">
                       {t.welcomeTitle}
                     </p>
-                    <p className="text-[13px] text-gray-500 mt-1 mb-5">
+                    <p className="text-[13px] text-muted mt-1 mb-5">
                       {t.welcomeSub}
                     </p>
                     <motion.div
                       layoutId="chat-composer"
-                      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                       className="w-full max-w-xl"
                       data-tour="composer-center"
                     >
-                      <div className="rounded-2xl border border-emerald-900/30 bg-[#0d1117]/60 backdrop-blur-xl ring-1 ring-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8),0_2px_6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                      <div className="rounded-2xl border border-rule bg-surface/60 ring-1 ring-rule shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
                         <textarea
                           value={chatInput}
                           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setChatInput(e.target.value)}
@@ -3305,7 +3305,7 @@ export default function Chat() {
                             el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
                           }}
                           placeholder={t.composerPlaceholder}
-                          className="chat-composer-input w-full bg-transparent px-4 pt-2 pb-1 text-sm text-white placeholder:text-gray-500 focus:outline-none resize-none max-h-[140px] custom-scrollbar"
+                          className="chat-composer-input w-full bg-transparent px-4 pt-2 pb-1 text-sm text-ink placeholder:text-muted focus:outline-none resize-none max-h-[140px]"
                           disabled={isLoading}
                         />
                         <div className="flex items-center gap-1 px-2.5 pb-2.5">
@@ -3325,7 +3325,7 @@ export default function Chat() {
                             onClick={() => fileInputRef.current?.click()}
                             title={t.attachFile}
                             aria-label={t.attachFile}
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                           >
                             <FileText size={15} />
                           </button>
@@ -3334,7 +3334,7 @@ export default function Chat() {
                             onClick={() => folderInputRef.current?.click()}
                             title={t.folderUploadTitle}
                             aria-label={t.folder}
-                            className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                            className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                           >
                             <FolderPlus size={15} />
                           </button>
@@ -3344,7 +3344,7 @@ export default function Chat() {
                             onClick={() => zipInputRef.current?.click()}
                             title={t.uploadZip}
                             aria-label={t.uploadZip}
-                            className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0 disabled:opacity-50"
+                            className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0 disabled:opacity-50"
                           >
                             <Archive size={15} />
                           </button>
@@ -3354,12 +3354,12 @@ export default function Chat() {
                             aria-expanded={showGithubComposer}
                             title={t.importFromGitHub}
                             aria-label={t.importFromGitHub}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-primary bg-primary/10" : "text-gray-500 hover:text-primary hover:bg-emerald-900/20"}`}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-brand-ink bg-brand-wash" : "text-muted hover:text-ink hover:bg-raised"}`}
                           >
                             <Github size={15} />
                           </button>
                           {uploadedFiles.length > 0 && (
-                            <span className="text-[10px] text-primary font-mono ml-0.5">
+                            <span className="text-[11px] text-brand-ink font-mono ml-0.5">
                               {uploadedFiles.length}/{MAX_UPLOAD_FILES}
                             </span>
                           )}
@@ -3369,7 +3369,7 @@ export default function Chat() {
                             onClick={() => sendChatMessage(chatInput)}
                             disabled={!chatInput.trim() || isLoading}
                             aria-label={t.sendMessage}
-                            className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90 disabled:opacity-50 transition-all"
+                            className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
                           >
                             {isLoading ? (
                               <Loader2 size={16} className="animate-spin" />
@@ -3392,13 +3392,13 @@ export default function Chat() {
                               }
                             }}
                             placeholder="https://github.com/.../blob/main/file.js"
-                            className="flex-1 bg-[#010409] border border-emerald-900/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-primary"
+                            className="flex-1 bg-page border border-rule rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                           />
                           <button
                             type="button"
                             disabled={isGithubLoading || !githubUrl.trim()}
                             onClick={importFromGitHub}
-                            className="px-3 py-2 text-xs font-semibold bg-primary/20 text-primary rounded-xl hover:bg-primary/30 disabled:opacity-50"
+                            className="px-3 py-2 text-xs font-semibold bg-brand-wash text-brand-ink rounded-xl hover:bg-brand/20 disabled:opacity-50"
                           >
                             {isGithubLoading ? "…" : t.import}
                           </button>
@@ -3410,15 +3410,15 @@ export default function Chat() {
                             <span
                               key={`${file.path ?? file.name}-${index}`}
                               title={file.path ?? file.name}
-                              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#061014] border border-emerald-900/30 text-[11px] text-gray-300"
+                              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-raised border border-rule text-[11px] text-ink-2"
                             >
-                              <FileText size={11} className="text-primary/70" />
+                              <FileText size={11} className="text-brand-ink" />
                               <span className="max-w-[200px] truncate">{file.path ?? file.name}</span>
                               <button
                                 type="button"
                                 aria-label={`${t.remove} ${file.path ?? file.name}`}
                                 onClick={() => removeUploadedFile(index)}
-                                className="w-5 h-5 rounded-full flex items-center justify-center text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                                className="w-5 h-5 rounded-full flex items-center justify-center text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors"
                               >
                                 <X size={11} />
                               </button>
@@ -3435,7 +3435,7 @@ export default function Chat() {
                           onClick={() => {
                             setChatInput(suggestion.toLowerCase());
                           }}
-                          className="px-3 py-1.5 text-xs rounded-xl border border-emerald-900/30 text-gray-400 hover:text-primary hover:border-primary/40 transition-all bg-[#061014]/50"
+                          className="px-3 py-1.5 text-xs rounded-xl border border-rule text-ink-2 hover:text-ink hover:border-rule-strong transition-colors bg-raised"
                         >
                           {suggestion}
                         </button>
@@ -3493,12 +3493,12 @@ export default function Chat() {
                       if (!isLoading || isStreamingContent) return null;
                       return (
                         <div className="flex justify-start">
-                          <div className="flex items-center gap-2.5 rounded-2xl px-4 py-3 bg-[#061014]/90 border border-emerald-900/25">
-                            <Loader2 size={15} className="animate-spin text-primary shrink-0" />
-                            <span className="text-xs text-gray-300">
+                          <div className="flex items-center gap-2.5 rounded-2xl px-4 py-3 bg-raised border border-rule">
+                            <Loader2 size={15} className="animate-spin text-brand-ink shrink-0" />
+                            <span className="text-xs text-ink-2">
                               {getProcessingLabel(elapsedSec, uiLang)}
                             </span>
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20 tabular-nums">
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand-wash text-brand-ink border border-brand-rule tabular-nums">
                               {elapsedSec}s
                             </span>
                           </div>
@@ -3522,26 +3522,26 @@ export default function Chat() {
                     setIsDraggingFiles(true);
                   }}
                   onDragLeave={() => setIsDraggingFiles(false)}
-                  className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${isDraggingFiles
-                      ? "border-primary bg-primary/5"
-                      : "border-emerald-900/30 hover:border-emerald-800/50"
+                  className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${isDraggingFiles
+                      ? "border-brand bg-brand-wash"
+                      : "border-rule hover:border-rule-strong"
                     }`}
                 >
                   <Upload
                     size={28}
-                    className="mx-auto mb-3 text-primary opacity-80"
+                    className="mx-auto mb-3 text-brand-ink opacity-80"
                   />
-                  <p className="text-sm font-semibold text-white mb-1">
+                  <p className="text-sm font-semibold text-ink mb-1">
                     {t.dropzoneTitle}
                   </p>
-                  <p className="text-xs text-gray-500 mb-4">
+                  <p className="text-xs text-muted mb-4">
                     {t.dropzoneSub}
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#061014] border border-emerald-900/30 rounded-xl text-xs font-medium text-gray-300 hover:text-primary hover:border-primary/40 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-raised border border-rule rounded-xl text-xs font-medium text-ink-2 hover:text-ink hover:border-rule-strong transition-colors"
                     >
                       <FileText size={14} />
                       {t.chooseFiles}
@@ -3550,13 +3550,13 @@ export default function Chat() {
                       type="button"
                       onClick={() => folderInputRef.current?.click()}
                       title={t.chooseFolderTitle}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#061014] border border-emerald-900/30 rounded-xl text-xs font-medium text-gray-300 hover:text-primary hover:border-primary/40 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-raised border border-rule rounded-xl text-xs font-medium text-ink-2 hover:text-ink hover:border-rule-strong transition-colors"
                     >
                       <FolderPlus size={14} />
                       {t.chooseFolder}
                     </button>
                   </div>
-                  <p className="text-[10px] text-gray-600 mt-3">
+                  <p className="text-[11px] text-muted mt-3">
                     Max {MAX_UPLOAD_FILES} {t.uploadLimits}
                   </p>
                   <input
@@ -3574,16 +3574,16 @@ export default function Chat() {
                     type="button"
                     disabled={isZipLoading}
                     onClick={() => zipInputRef.current?.click()}
-                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 border border-emerald-900/30 rounded-xl text-xs text-gray-400 hover:text-primary disabled:opacity-50"
+                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 border border-rule rounded-xl text-xs text-ink-2 hover:text-ink disabled:opacity-50"
                   >
                     <Archive size={14} />
                     {isZipLoading ? t.extractingZip : t.uploadZip}
                   </button>
                 </div>
 
-                <div className="p-4 bg-[#0a0c10]/80 border border-emerald-900/20 rounded-xl space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
-                    <Github size={14} className="text-primary" />
+                <div className="p-4 bg-page/80 border border-rule rounded-xl space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                    <Github size={14} className="text-brand-ink" />
                     {t.importFromGitHub}
                   </div>
                   <div className="flex gap-2">
@@ -3592,22 +3592,22 @@ export default function Chat() {
                       value={githubUrl}
                       onChange={(e: ChangeEvent<HTMLInputElement>) => setGithubUrl(e.target.value)}
                       placeholder="https://github.com/.../blob/main/file.js"
-                      className="flex-1 bg-[#010409] border border-emerald-900/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-primary"
+                      className="flex-1 bg-page border border-rule rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                     />
                     <button
                       type="button"
                       disabled={isGithubLoading || !githubUrl.trim()}
                       onClick={importFromGitHub}
-                      className="px-3 py-2 text-xs font-semibold bg-primary/20 text-primary rounded-xl hover:bg-primary/30 disabled:opacity-50"
+                      className="px-3 py-2 text-xs font-semibold bg-brand-wash text-brand-ink rounded-xl hover:bg-brand/20 disabled:opacity-50"
                     >
                       {isGithubLoading ? "&hellip;" : t.import}
                     </button>
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#0a0c10]/80 border border-emerald-900/20 rounded-xl space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
-                    <AlertCircle size={14} className="text-amber-400" />
+                <div className="p-4 bg-page/80 border border-rule rounded-xl space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                    <AlertCircle size={14} className="text-amber-700 dark:text-amber-400" />
                     {t.errorContextLabel}
                   </div>
                   <textarea
@@ -3615,9 +3615,9 @@ export default function Chat() {
                     onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setErrorContext(e.target.value)}
                     rows={4}
                     placeholder={t.errorContextPlaceholder}
-                    className="w-full bg-[#010409] border border-emerald-900/30 rounded-xl px-3 py-2 text-xs text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-primary font-mono"
+                    className="w-full bg-page border border-rule rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand font-mono"
                   />
-                  <p className="text-[10px] text-gray-600">
+                  <p className="text-[11px] text-muted">
                     {t.debugHint}
                   </p>
                 </div>
@@ -3625,13 +3625,13 @@ export default function Chat() {
                 {uploadedFiles.length > 0 && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-gray-400">
+                      <span className="text-xs font-semibold text-ink-2">
                         {t.uploadedFiles} ({uploadedFiles.length}/{MAX_UPLOAD_FILES})
                       </span>
                       <button
                         type="button"
                         onClick={clearUploadedFiles}
-                        className="text-[10px] text-red-400 hover:text-red-300"
+                        className="text-[11px] text-red-600 dark:text-red-400 hover:text-red-600 dark:hover:text-red-400"
                       >
                         {t.removeAll}
                       </button>
@@ -3641,18 +3641,18 @@ export default function Chat() {
                         <div
                           key={`${file.path ?? file.name}-${index}`}
                           title={file.path ?? file.name}
-                          className="flex items-center justify-between gap-3 p-3 bg-[#0a0c10]/80 border border-emerald-900/20 rounded-xl"
+                          className="flex items-center justify-between gap-3 p-3 bg-page/80 border border-rule rounded-xl"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <FileText
                               size={16}
-                              className="text-primary shrink-0"
+                              className="text-brand-ink shrink-0"
                             />
                             <div className="min-w-0">
-                              <p className="text-sm text-white truncate">
+                              <p className="text-sm text-ink truncate">
                                 {file.path ?? file.name}
                               </p>
-                              <p className="text-[10px] text-gray-500">
+                              <p className="text-[11px] text-muted">
                                 {file.language}
                               </p>
                             </div>
@@ -3660,7 +3660,7 @@ export default function Chat() {
                           <button
                             type="button"
                             onClick={() => removeUploadedFile(index)}
-                            className="text-[10px] text-gray-500 hover:text-red-400 shrink-0"
+                            className="text-[11px] text-muted hover:text-red-600 dark:hover:text-red-400 shrink-0"
                           >
                             {t.remove}
                           </button>
@@ -3668,7 +3668,7 @@ export default function Chat() {
                       ))}
                     </div>
                     {isLoading && (
-                      <p className="text-xs text-primary animate-pulse text-center">
+                      <p className="text-xs text-brand-ink text-center">
                         {t.analyzingFiles}
                       </p>
                     )}
@@ -3686,7 +3686,7 @@ export default function Chat() {
                 setIsNearBottom(true);
                 scrollToBottom(true);
               }}
-              className="absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-lg hover:bg-emerald-500 transition-colors"
+              className="absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand text-on-brand text-xs font-semibold hover:opacity-90 transition-colors"
               aria-label="Vai in fondo"
             >
               <ChevronDown size={14} />
@@ -3695,8 +3695,8 @@ export default function Chat() {
           )}
 
           {messages.length === 0 && !isLoading ? null : (
-          <motion.div layoutId="chat-composer" data-tour="composer-bottom" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 320, damping: 30 }} className="p-2.5 sm:p-4 border-t border-emerald-900/20 bg-[#0a0c10]/80">
-            <div className="rounded-2xl border border-emerald-900/30 bg-[#0d1117]/60 backdrop-blur-xl ring-1 ring-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8),0_2px_6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <motion.div layoutId="chat-composer" data-tour="composer-bottom" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="p-2.5 sm:p-4 border-t border-rule bg-page/80">
+            <div className="rounded-2xl border border-rule bg-surface/60 ring-1 ring-rule shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
               <textarea
                 value={chatInput}
                 onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setChatInput(e.target.value)}
@@ -3713,7 +3713,7 @@ export default function Chat() {
                   el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
                 }}
                 placeholder={t.composerPlaceholder}
-                className="chat-composer-input w-full bg-transparent px-4 pt-2 pb-1 text-sm text-white placeholder:text-gray-500 focus:outline-none resize-none max-h-[140px] custom-scrollbar"
+                className="chat-composer-input w-full bg-transparent px-4 pt-2 pb-1 text-sm text-ink placeholder:text-muted focus:outline-none resize-none max-h-[140px]"
                 disabled={isLoading}
               />
               <div className="flex items-center gap-1 px-2.5 pb-2.5" data-tour="upload">
@@ -3733,7 +3733,7 @@ export default function Chat() {
                   onClick={() => fileInputRef.current?.click()}
                   title={t.attachFile}
                   aria-label={t.attachFile}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                 >
                   <FileText size={15} />
                 </button>
@@ -3742,7 +3742,7 @@ export default function Chat() {
                   onClick={() => folderInputRef.current?.click()}
                   title={t.folderUploadTitle}
                   aria-label={t.folder}
-                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                 >
                   <FolderPlus size={15} />
                 </button>
@@ -3752,7 +3752,7 @@ export default function Chat() {
                   onClick={() => zipInputRef.current?.click()}
                   title={t.uploadZip}
                   aria-label={t.uploadZip}
-                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0 disabled:opacity-50"
+                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0 disabled:opacity-50"
                 >
                   <Archive size={15} />
                 </button>
@@ -3762,12 +3762,12 @@ export default function Chat() {
                   aria-expanded={showGithubComposer}
                   title={t.importFromGitHub}
                   aria-label={t.importFromGitHub}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-primary bg-primary/10" : "text-gray-500 hover:text-primary hover:bg-emerald-900/20"}`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-brand-ink bg-brand-wash" : "text-muted hover:text-ink hover:bg-raised"}`}
                 >
                   <Github size={15} />
                 </button>
                 {uploadedFiles.length > 0 && (
-                  <span className="text-[10px] text-primary font-mono ml-0.5">
+                  <span className="text-[11px] text-brand-ink font-mono ml-0.5">
                     {uploadedFiles.length}/{MAX_UPLOAD_FILES}
                   </span>
                 )}
@@ -3777,7 +3777,7 @@ export default function Chat() {
                   onClick={() => sendChatMessage(chatInput)}
                   disabled={!chatInput.trim() || isLoading}
                   aria-label={t.sendMessage}
-                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90 disabled:opacity-50 transition-all"
+                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
                 >
                   {isLoading ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -3800,13 +3800,13 @@ export default function Chat() {
                     }
                   }}
                   placeholder="https://github.com/.../blob/main/file.js"
-                  className="flex-1 bg-[#010409] border border-emerald-900/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-primary"
+                  className="flex-1 bg-page border border-rule rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-brand"
                 />
                 <button
                   type="button"
                   disabled={isGithubLoading || !githubUrl.trim()}
                   onClick={importFromGitHub}
-                  className="px-3 py-2 text-xs font-semibold bg-primary/20 text-primary rounded-xl hover:bg-primary/30 disabled:opacity-50"
+                  className="px-3 py-2 text-xs font-semibold bg-brand-wash text-brand-ink rounded-xl hover:bg-brand/20 disabled:opacity-50"
                 >
                   {isGithubLoading ? "…" : t.import}
                 </button>
@@ -3818,15 +3818,15 @@ export default function Chat() {
                   <span
                     key={`${file.path ?? file.name}-${index}`}
                     title={file.path ?? file.name}
-                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#061014] border border-emerald-900/30 text-[11px] text-gray-300"
+                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-raised border border-rule text-[11px] text-ink-2"
                   >
-                    <FileText size={11} className="text-primary/70" />
+                    <FileText size={11} className="text-brand-ink" />
                     <span className="max-w-[200px] truncate">{file.path ?? file.name}</span>
                     <button
                       type="button"
                       aria-label={`${t.remove} ${file.path ?? file.name}`}
                       onClick={() => removeUploadedFile(index)}
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors"
                     >
                       <X size={11} />
                     </button>
@@ -3834,7 +3834,7 @@ export default function Chat() {
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-gray-600 mt-1.5 text-center">
+            <p className="text-[11px] text-muted mt-1.5 text-center">
               {t.composerHint}
             </p>
           </motion.div>
@@ -3890,14 +3890,14 @@ export default function Chat() {
 
       {limitModal && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4">
-          <div className="max-w-md w-full bg-[#0d1117] border border-emerald-900/40 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-2">{t.limitReached}</h3>
-            <p className="text-sm text-gray-400 mb-6">{getLimitText(limitModal.code, limitModal.message)}</p>
+          <div className="max-w-md w-full bg-surface border border-rule rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+            <h3 className="text-lg font-semibold text-ink mb-2">{t.limitReached}</h3>
+            <p className="text-sm text-ink-2 mb-6">{getLimitText(limitModal.code, limitModal.message)}</p>
             <div className="flex flex-col sm:flex-row gap-2">
               {limitModal.code === "GUEST_LIMIT" ? (
                 <Link
                   href="/register"
-                  className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm"
+                  className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm"
                   onClick={() => setLimitModal(null)}
                 >
                   {t.createFreeAccount}
@@ -3905,7 +3905,7 @@ export default function Chat() {
               ) : (
                 <Link
                   href="/pricing"
-                  className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm"
+                  className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm"
                   onClick={() => setLimitModal(null)}
                 >
                   {t.upgrade}
@@ -3914,7 +3914,7 @@ export default function Chat() {
               <button
                 type="button"
                 onClick={() => setLimitModal(null)}
-                className="flex-1 py-2.5 rounded-xl border border-emerald-900/30 text-gray-400 text-sm"
+                className="flex-1 py-2.5 rounded-xl border border-rule text-ink-2 text-sm"
               >
                 {t.close}
               </button>
@@ -3924,11 +3924,11 @@ export default function Chat() {
       )}
 
       {shareUrl && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-[#0d1117] border border-primary/40 rounded-xl text-xs text-gray-300 shadow-xl max-w-md truncate">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-surface border border-brand-rule rounded-xl text-xs text-ink-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] max-w-md truncate">
           {t.linkCopied} {shareUrl}
           <button
             type="button"
-            className="ml-2 text-primary"
+            className="ml-2 text-brand-ink"
             onClick={() => setShareUrl(null)}
           >
             OK
@@ -3937,37 +3937,37 @@ export default function Chat() {
       )}
 
       {moveChatTarget && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="max-w-md w-full bg-[#0d1117] border border-emerald-900/40 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/75 p-4">
+          <div className="max-w-md w-full bg-surface border border-rule rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)] space-y-4">
             <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <FolderInput size={18} className="text-emerald-400" /> {t.moveToProjectTitle}
+                <h3 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <FolderInput size={18} className="text-brand-ink" /> {t.moveToProjectTitle}
                 </h3>
               <button
                 type="button"
                 onClick={() => setMoveChatTarget(null)}
-                className="p-1 text-gray-400 hover:text-white"
+                className="p-1 text-ink-2 hover:text-ink"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-ink-2">
               {t.moveChooseProject}
             </p>
 
-            <div className="space-y-1.5 max-h-60 overflow-y-auto custom-scrollbar">
+            <div className="space-y-1.5 max-h-60 overflow-y-auto">
               <button
                 type="button"
                 onClick={() => handleAssignChatToProject(moveChatTarget.chatId, null)}
-                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs text-left transition-all ${!moveChatTarget.currentProjId
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-semibold"
-                    : "bg-[#061014] border-emerald-900/20 text-gray-300 hover:border-emerald-500/30"
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs text-left transition-colors ${!moveChatTarget.currentProjId
+                    ? "bg-brand-wash border-brand-rule text-brand-ink font-semibold"
+                    : "bg-raised border-rule text-ink-2 hover:border-rule-strong"
                   }`}
               >
                 <span className="flex items-center gap-2">
-                  <FolderX size={16} className="text-gray-500" /> {t.noProjectOption}
+                  <FolderX size={16} className="text-muted" /> {t.noProjectOption}
                 </span>
-                {!moveChatTarget.currentProjId && <Check size={14} className="text-emerald-400" />}
+                {!moveChatTarget.currentProjId && <Check size={14} className="text-brand-ink" />}
               </button>
 
               {projects.map((proj) => {
@@ -3978,22 +3978,22 @@ export default function Chat() {
                     key={proj.id}
                     type="button"
                     onClick={() => handleAssignChatToProject(moveChatTarget.chatId, proj.id)}
-                    className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs text-left transition-all ${isCurrent
-                        ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-semibold"
-                        : "bg-[#061014] border-emerald-900/20 text-gray-300 hover:border-emerald-500/30"
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs text-left transition-colors ${isCurrent
+                        ? "bg-brand-wash border-brand-rule text-brand-ink font-semibold"
+                        : "bg-raised border-rule text-ink-2 hover:border-rule-strong"
                       }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <span className={`w-3 h-3 rounded-full ${colorConfig.bg}`} />
-                      <span className="font-medium text-white">{proj.name}</span>
+                      <span className="font-medium text-ink">{proj.name}</span>
                     </span>
-                    {isCurrent && <Check size={14} className="text-emerald-400" />}
+                    {isCurrent && <Check size={14} className="text-brand-ink" />}
                   </button>
                 );
               })}
             </div>
 
-            <div className="pt-2 border-t border-emerald-900/20 flex gap-2">
+            <div className="pt-2 border-t border-rule flex gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -4001,14 +4001,14 @@ export default function Chat() {
                   setIsCreatingProject(true);
                   if (isDesktop) setIsSidebarExpanded(true);
                 }}
-                className="flex-1 py-2 text-xs font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 rounded-xl hover:bg-emerald-900/40 transition-colors flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 text-xs font-semibold text-brand-ink bg-brand-wash border border-brand-rule rounded-xl hover:bg-raised transition-colors flex items-center justify-center gap-1.5"
               >
                 <Plus size={14} /> {t.createNewProjectBtn}
               </button>
               <button
                 type="button"
                 onClick={() => setMoveChatTarget(null)}
-                className="px-4 py-2 text-xs text-gray-400 border border-emerald-900/30 rounded-xl hover:text-white"
+                className="px-4 py-2 text-xs text-ink-2 border border-rule rounded-xl hover:text-ink"
               >
                 {t.cancel}
               </button>
@@ -4034,37 +4034,37 @@ export default function Chat() {
             };
 
         return (
-          <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-            <div className="max-w-md w-full bg-[#0d1117] border border-emerald-900/40 rounded-2xl p-6 shadow-2xl space-y-4">
+          <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/75 p-4">
+            <div className="max-w-md w-full bg-surface border border-rule rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)] space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Download size={18} className="text-emerald-400" /> {t.exportTitle}
+                <h3 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <Download size={18} className="text-brand-ink" /> {t.exportTitle}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setExportMenuChatId(null)}
-                  className="p-1 text-gray-400 hover:text-white"
+                  className="p-1 text-ink-2 hover:text-ink"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <p className="text-xs text-gray-400">
-                {t.exportFormatFor} <span className="text-white font-medium">&quot;{targetChat.title}&quot;</span>:
+              <p className="text-xs text-ink-2">
+                {t.exportFormatFor} <span className="text-ink font-medium">&quot;{targetChat.title}&quot;</span>:
               </p>
 
               <div className="space-y-3">
                 <button
                   type="button"
                   onClick={() => handleExportChat(targetChat, "full")}
-                  className="w-full flex items-start gap-3 p-3.5 rounded-xl border border-emerald-900/30 bg-[#061014] hover:bg-emerald-950/40 hover:border-emerald-500/40 text-left transition-all group"
+                  className="w-full flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-raised hover:border-rule-strong text-left transition-colors group"
                 >
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
+                  <div className="p-2 rounded-lg bg-brand-wash text-brand-ink border border-brand-rule">
                     <FileText size={20} />
                   </div>
                   <div>
-                    <span className="text-sm font-semibold text-white block">{t.exportFull}</span>
-                    <span className="text-xs text-gray-400 leading-relaxed block mt-0.5">
+                    <span className="text-sm font-semibold text-ink block">{t.exportFull}</span>
+                    <span className="text-xs text-ink-2 leading-relaxed block mt-0.5">
                       {t.exportFullDesc}
                     </span>
                   </div>
@@ -4073,24 +4073,24 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={() => handleExportChat(targetChat, "code")}
-                  className="w-full flex items-start gap-3 p-3.5 rounded-xl border border-emerald-900/30 bg-[#061014] hover:bg-emerald-950/40 hover:border-emerald-500/40 text-left transition-all group"
+                  className="w-full flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-raised hover:border-rule-strong text-left transition-colors group"
                 >
-                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 group-hover:scale-105 transition-transform">
+                  <div className="p-2 rounded-lg bg-brand-wash text-brand-ink border border-rule">
                     <FileCode size={20} />
                   </div>
                   <div>
-                    <span className="text-sm font-semibold text-white block">{t.exportCodeOnly}</span>
-                    <span className="text-xs text-gray-400 leading-relaxed block mt-0.5">
-                      {t.exportCodeDescA}<code className="text-emerald-400">.py</code>, <code className="text-emerald-400">.ts</code>, <code className="text-emerald-400">.html</code>{t.exportCodeDescB}
+                    <span className="text-sm font-semibold text-ink block">{t.exportCodeOnly}</span>
+                    <span className="text-xs text-ink-2 leading-relaxed block mt-0.5">
+                      {t.exportCodeDescA}<code className="text-brand-ink">.py</code>, <code className="text-brand-ink">.ts</code>, <code className="text-brand-ink">.html</code>{t.exportCodeDescB}
                     </span>
                   </div>
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-emerald-900/20 flex items-center justify-between text-[11px] text-gray-500">
+              <div className="pt-2 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                 <Link
                   href="/settings"
-                  className="hover:text-emerald-400 underline underline-offset-2 flex items-center gap-1"
+                  className="hover:text-ink underline underline-offset-2 flex items-center gap-1"
                   onClick={() => setExportMenuChatId(null)}
                 >
                   <Settings size={12} /> {t.configureExport}
@@ -4098,7 +4098,7 @@ export default function Chat() {
                 <button
                   type="button"
                   onClick={() => setExportMenuChatId(null)}
-                  className="px-3 py-1 text-gray-400 hover:text-white rounded-lg"
+                  className="px-3 py-1 text-ink-2 hover:text-ink rounded-lg"
                 >
                   {t.close}
                 </button>
@@ -4109,31 +4109,31 @@ export default function Chat() {
       })()}
 
       {exportNotice && (
-        <div className="fixed bottom-6 right-6 z-100 flex items-center gap-2.5 px-4 py-3 bg-[#061014] border border-emerald-500/50 text-white rounded-xl shadow-2xl text-xs font-semibold animate-in fade-in slide-in-from-bottom-2">
-          <Check size={16} className="text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-100 flex items-center gap-2.5 px-4 py-3 bg-raised border border-brand-rule text-ink rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] text-xs font-semibold animate-in fade-in slide-in-from-bottom-2">
+          <Check size={16} className="text-brand-ink shrink-0" />
           <span>{exportNotice}</span>
         </div>
       )}
 
       {confirmDeleteChatId && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4">
-          <div className="max-w-sm w-full bg-[#0d1117] border border-emerald-900/40 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-2">{t.deleteChatTitle}</h3>
-            <p className="text-sm text-gray-400 mb-6">
+          <div className="max-w-sm w-full bg-surface border border-rule rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+            <h3 className="text-lg font-semibold text-ink mb-2">{t.deleteChatTitle}</h3>
+            <p className="text-sm text-ink-2 mb-6">
               {t.deleteChatConfirm}
             </p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={confirmDeleteChat}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-500 transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-red-600 text-ink font-semibold text-sm hover:bg-red-500 transition-colors"
               >
                 {t.delete}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteChatId(null)}
-                className="flex-1 py-2.5 rounded-xl border border-emerald-900/30 text-gray-400 text-sm hover:text-white transition-colors"
+                className="flex-1 py-2.5 rounded-xl border border-rule text-ink-2 text-sm hover:text-ink transition-colors"
               >
                 {t.cancel}
               </button>
@@ -4141,83 +4141,6 @@ export default function Chat() {
           </div>
         </div>
       )}
-
-      <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #064e3b;
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #065f46;
-        }
-
-        .line-highlight {
-          background: rgba(16, 185, 129, 0.12) !important;
-          border-left: 3px solid #10b981 !important;
-          animation: line-pulse 1.5s ease-in-out infinite !important;
-        }
-
-        @keyframes line-pulse {
-          0%, 100% {
-            background: rgba(16, 185, 129, 0.12);
-          }
-          50% {
-            background: rgba(16, 185, 129, 0.22);
-          }
-        }
-
-        .skeleton {
-          background: #021012;
-          position: relative;
-          overflow: hidden;
-          border-radius: 6px;
-        }
-        .skeleton::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -120%;
-          height: 100%;
-          width: 120%;
-          background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.04) 50%,
-            rgba(255, 255, 255, 0) 100%
-          );
-          animation: shimmer 1.2s infinite;
-        }
-
-        @keyframes shimmer {
-          0% {
-            left: -120%;
-          }
-          100% {
-            left: 120%;
-          }
-        }
-
-        .card {
-          background: linear-gradient(
-            180deg,
-            rgba(6, 16, 20, 0.6),
-            rgba(4, 12, 14, 0.6)
-          );
-          border: 1px solid rgba(6, 30, 24, 0.08);
-          padding: 12px;
-          border-radius: 12px;
-          box-shadow: 0 6px 16px rgba(2, 6, 8, 0.6);
-        }
-        .card-ghost {
-          background: transparent;
-          border: 1px dashed rgba(6, 30, 24, 0.06);
-          padding: 10px;
-          border-radius: 10px;
-        }
-      `}</style>
     </div>
   );
 }
