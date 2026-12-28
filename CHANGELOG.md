@@ -26,6 +26,7 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Estensione Chrome indicata come “Prossimamente” finché non è sul Chrome Web Store
 - Home riordinata: prima il prodotto in azione, poi la prova, le funzioni, i prezzi e le domande
 - Home senza linee e fasce di colore tra una sezione e l’altra
 - Il modulo di supporto invia le email con FormSubmit al posto di Resend
@@ -40,6 +41,7 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Estensione: niente più testi sovrapposti o tagliati nel pannello stretto, in chat, note, account, accesso e guida
 - L’AI risponde nella lingua dell’interfaccia: prima chi usava il sito in inglese poteva ricevere risposte in italiano
 - I numeri di riga restano nel testo delle risposte: prima sparivano
 - Demo: dopo “Nuova” o “Cancella” il primo codice incollato viene analizzato

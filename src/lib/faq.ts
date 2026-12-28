@@ -38,7 +38,7 @@ export const faqsIt: FAQItem[] = [
   {
     question: "L'estensione Chrome è disponibile?",
     answer:
-      "Non ancora sul Chrome Web Store. Puoi già provarla caricandola a mano: i passaggi sono nella guida d'uso. Permette di analizzare il codice di qualsiasi pagina dal pannello laterale di Chrome.",
+      "Non ancora: arriverà prossimamente sul Chrome Web Store. Permetterà di analizzare il codice di qualsiasi pagina dal pannello laterale di Chrome.",
   },
   {
     question: "Serve una connessione a internet?",
@@ -81,7 +81,7 @@ export const faqsEn: FAQItem[] = [
   {
     question: "Is the Chrome extension available?",
     answer:
-      "Not on the Chrome Web Store yet. You can already try it by loading it manually: the steps are in the user guide. It lets you analyze code on any page from Chrome's side panel.",
+      "Not yet: it's coming soon to the Chrome Web Store. It will let you analyze code on any page from Chrome's side panel.",
   },
   {
     question: "Do I need an internet connection?",

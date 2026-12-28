@@ -120,8 +120,6 @@ input {
   inset: 0;
   z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 24px;
   background:
     radial-gradient(600px 300px at 50% -10%, rgba(16, 185, 129, 0.14), transparent),
@@ -155,6 +153,8 @@ body:not(.auth-mode) #app-screen {
 .auth-card {
   width: 100%;
   max-width: 340px;
+  /* margin auto e non align-items: se la finestra è bassa si può scorrere fino in cima */
+  margin: auto;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -213,6 +213,7 @@ body:not(.auth-mode) #app-screen {
 }
 
 .auth-step p.hint strong {
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
@@ -346,7 +347,7 @@ body:not(.auth-mode) #app-screen {
 .timer-line {
   font-size: 12px;
   color: var(--text-faint);
-  margin-top: 10px;
+  margin: 10px 0;
   text-align: center;
 }
 
@@ -460,7 +461,7 @@ body:not(.auth-mode) #app-screen {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 0;
+  flex-shrink: 0;
 }
 
 .header-logo {
@@ -498,6 +499,7 @@ body:not(.auth-mode) #app-screen {
 }
 
 .header-actions {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -515,9 +517,13 @@ body:not(.auth-mode) #app-screen {
   border-radius: var(--radius-full);
   padding: 5px 10px;
   max-width: 190px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#user-email {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .user-chip .dot {
@@ -530,6 +536,7 @@ body:not(.auth-mode) #app-screen {
 }
 
 .icon-btn {
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   display: inline-flex;
@@ -570,7 +577,6 @@ body:not(.auth-mode) #app-screen {
   flex-direction: column;
   padding: 12px;
   gap: 10px;
-  overflow: hidden;
 }
 
 #section-playground.active {
@@ -612,7 +618,7 @@ body:not(.auth-mode) #app-screen {
 
 .editor-zone {
   flex: 1 1 48%;
-  min-height: 0;
+  min-height: 110px;
   display: flex;
   flex-direction: column;
 }
@@ -666,7 +672,7 @@ body:not(.auth-mode) #app-screen {
 
 .chat-zone {
   flex: 1 1 52%;
-  min-height: 0;
+  min-height: 190px;
   display: flex;
   flex-direction: column;
 }
@@ -682,6 +688,16 @@ body:not(.auth-mode) #app-screen {
   text-transform: uppercase;
   margin-bottom: 6px;
   flex-shrink: 0;
+}
+
+.chat-label .toolbar-actions {
+  margin-left: auto;
+}
+
+.chat-label .btn {
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: normal;
 }
 
 #chat-messages {
@@ -702,6 +718,7 @@ body:not(.auth-mode) #app-screen {
   display: flex;
   flex-direction: column;
   max-width: 92%;
+  overflow-wrap: anywhere;
   padding: 9px 12px;
   font-size: 12.5px;
   line-height: 1.55;
@@ -772,6 +789,7 @@ body:not(.auth-mode) #app-screen {
 
 .chat-input-row .input {
   flex: 1;
+  min-width: 0;
   border-radius: var(--radius-full);
   padding: 9px 14px;
 }
@@ -803,7 +821,7 @@ body:not(.auth-mode) #app-screen {
 .markdown ul,
 .markdown ol {
   padding-left: 18px;
-  margin-bottom: 8px;
+  margin: 6px 0 8px;
 }
 
 .markdown li {
@@ -941,7 +959,7 @@ body:not(.auth-mode) #app-screen {
 /* ── Webapp hub ── */
 .dash-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -1141,6 +1159,7 @@ body:not(.auth-mode) #app-screen {
 }
 
 .notes-explain {
+  overflow-wrap: anywhere;
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--text-soft);
@@ -1158,12 +1177,13 @@ body:not(.auth-mode) #app-screen {
 
 .note-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
 }
 
 .note-actions .btn {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 /* ============================================================
@@ -1172,16 +1192,20 @@ body:not(.auth-mode) #app-screen {
 
 #toast {
   position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translate(-50%, 16px);
+  /* sopra la riga di scrittura della chat */
+  bottom: 66px;
+  left: 64px;
+  right: 12px;
+  width: fit-content;
+  margin: 0 auto;
+  transform: translateY(16px);
   z-index: 50;
   background: var(--text);
   color: var(--bg);
   font-size: 12.5px;
   font-weight: 600;
   padding: 10px 16px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   opacity: 0;
   pointer-events: none;
@@ -1190,7 +1214,7 @@ body:not(.auth-mode) #app-screen {
 
 #toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 
 /* ============================================================
@@ -1218,6 +1242,7 @@ body:not(.auth-mode) #app-screen {
 #tour-spotlight {
   position: fixed;
   inset: 0;
+  border-radius: 14px;
   background: rgba(2, 6, 23, 0.65);
   box-shadow: 0 0 0 2px var(--primary), 0 0 0 6px rgba(16, 185, 129, 0.35);
   transition: all 0.3s ease;
@@ -1227,7 +1252,8 @@ body:not(.auth-mode) #app-screen {
 #tour-tooltip {
   position: fixed;
   z-index: 41;
-  width: min(320px, calc(100vw - 48px));
+  /* sta accanto alla barra di sinistra, senza coprirla */
+  width: min(320px, calc(100vw - 80px));
   background: var(--card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -1356,9 +1382,10 @@ body:not(.auth-mode) #app-screen {
 
 .plan-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
   margin-bottom: 6px;
 }
 
@@ -1372,7 +1399,6 @@ body:not(.auth-mode) #app-screen {
   font-size: 12px;
   font-weight: 700;
   color: var(--primary-strong);
-  white-space: nowrap;
 }
 
 .plan-card-price {
@@ -1382,6 +1408,8 @@ body:not(.auth-mode) #app-screen {
 }
 
 .plan-card-popular {
+  display: inline-block;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1424,6 +1452,34 @@ body:not(.auth-mode) #app-screen {
   margin-top: 10px;
   padding: 8px;
   font-size: 12px;
+}
+
+/* Pannello alla larghezza minima di Chrome (360px) o in una finestra bassa */
+@media (max-width: 440px) {
+  .playground-toolbar .toolbar-title {
+    display: none;
+  }
+
+  .playground-toolbar .toolbar-actions {
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 359px) {
+  .user-chip {
+    display: none !important;
+  }
+
+  .chat-label > span {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) {
+  #mode-hint {
+    display: none !important;
+  }
 }
 
 /* Reduced motion */
