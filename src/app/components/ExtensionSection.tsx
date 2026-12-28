@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { MousePointerClick, PanelRight, Bookmark, Clock } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import DemoVideo from "./DemoVideo";
 import Scene3D from "./scene3d/Scene3D";
 import extension from "@/assets/3d/extension.webp";
 
@@ -13,10 +14,11 @@ const COPY = {
     subtitle:
       "Con l'estensione per Chrome selezioni il codice su GitHub, nella documentazione o su Stack Overflow e lo analizzi nel pannello laterale, senza copiarlo altrove.",
     perks: [
-      { icon: MousePointerClick, title: "Seleziona e analizza", desc: "Tasto destro sul codice selezionato: il pannello si apre con il codice già dentro." },
+      { icon: MousePointerClick, title: "Seleziona e analizza", desc: "Selezioni il codice e premi il pulsante che compare: il pannello si apre con il codice già dentro." },
       { icon: PanelRight, title: "Nel pannello laterale", desc: "Stesse modalità della webapp, accanto alla pagina che stai leggendo." },
       { icon: Bookmark, title: "Stesso cassetto", desc: "Le note salvate dall'estensione compaiono anche nella webapp." },
     ],
+    video: "Il codice di una pagina di appunti, analizzato senza uscire dalla pagina.",
     status: "In arrivo sul Chrome Web Store",
     manual: "Puoi già provarla caricandola a mano:",
     manualLink: "ecco come",
@@ -26,10 +28,11 @@ const COPY = {
     subtitle:
       "With the Chrome extension you select code on GitHub, in docs or on Stack Overflow and analyze it in the side panel, without copying it anywhere.",
     perks: [
-      { icon: MousePointerClick, title: "Select and analyze", desc: "Right-click the selected code: the panel opens with the code already in it." },
+      { icon: MousePointerClick, title: "Select and analyze", desc: "Select the code and press the button that appears: the panel opens with the code already in it." },
       { icon: PanelRight, title: "In the side panel", desc: "Same modes as the web app, next to the page you're reading." },
       { icon: Bookmark, title: "Same drawer", desc: "Notes saved from the extension also show up in the web app." },
     ],
+    video: "Code from a page of notes, analyzed without leaving the page.",
     status: "Coming to the Chrome Web Store",
     manual: "You can already try it by loading it manually:",
     manualLink: "here's how",
@@ -42,8 +45,14 @@ export default function ExtensionSection() {
 
   return (
     <section id="estensione" className="scroll-mt-16 bg-page py-20 md:py-28">
-      <div className="container mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="container mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <div>
+          <Scene3D
+            name="extension"
+            poster={extension}
+            sizes="176px"
+            className="-ml-3 mb-4 w-44 cursor-pointer"
+          />
           <p className="mb-4 inline-flex items-center gap-2 text-sm text-muted">
             <Clock size={15} strokeWidth={1.5} /> {t.status}
           </p>
@@ -72,12 +81,7 @@ export default function ExtensionSection() {
           </p>
         </div>
 
-        <Scene3D
-          name="extension"
-          poster={extension}
-          sizes="(min-width: 1024px) 544px, 92vw"
-          className="mx-auto w-full max-w-[560px] cursor-pointer"
-        />
+        <DemoVideo name="extension" caption={t.video} />
       </div>
     </section>
   );

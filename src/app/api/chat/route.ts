@@ -15,7 +15,7 @@ import {
 } from '@/lib/tokenBudget';
 import { getPlanLimits, isAnalysisAllowed } from '@/lib/planLimits';
 import { clientIp } from '@/lib/clientIp';
-import { tr } from '@/lib/serverLang';
+import { reqLang, tr } from '@/lib/serverLang';
 
 const GUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const messages = [buildSystemMessage(body, clientMessages), ...clientMessages];
+    const messages = [buildSystemMessage(body, clientMessages, reqLang(req)), ...clientMessages];
 
     // Il modello lo decide il server: un valore scelto dal client permetterebbe
     // di usare modelli costosi a spese del progetto.

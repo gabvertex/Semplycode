@@ -127,7 +127,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
   const copyLabel = lang === "en" ? "Copy" : "Copia";
   const applyLabel = lang === "en" ? "Apply" : "Applica";
   const renderInlineCode = (children: React.ReactNode) => (
-    <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap">
+    <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono wrap-anywhere box-decoration-clone">
       {children}
     </code>
   );
@@ -464,6 +464,152 @@ function roleLabel(role: User['role']) {
 2. **Validation** — normalize email with \`email.trim().toLowerCase()\` before \`regex.test\`
 3. **Seed** — add sample users before the line 54 loop for a visual test`;
 
+type DemoExample = { label: string; language: string; code: string; report: string };
+
+/** Esempi già analizzati: si aprono subito e non consumano crediti. */
+const DEMO_EXAMPLES: Record<"it" | "en", DemoExample[]> = {
+  it: [
+    {
+      label: "Indice fuori dall'array",
+      language: "javascript",
+      code: `function calcolaTotale(carrello) {
+  let totale = 0;
+  for (let i = 0; i <= carrello.length; i++) {
+    totale += carrello[i].prezzo;
+  }
+  return totale;
+}`,
+      report: `### Errori Trovati
+- **[Critico]** riga 3: \`i <= carrello.length\` legge \`carrello[carrello.length]\`, che è \`undefined\`
+
+### Spiegazione
+L'ultimo giro del ciclo esce dall'array: \`undefined.prezzo\` genera un TypeError e il totale non viene calcolato.
+
+### Codice Corretto
+\`\`\`javascript
+function calcolaTotale(carrello) {
+  let totale = 0;
+  for (let i = 0; i < carrello.length; i++) {
+    totale += carrello[i].prezzo;
+  }
+  return totale;
+}
+\`\`\``,
+    },
+    {
+      label: "SQL injection",
+      language: "python",
+      code: `def login(username, password):
+    query = f"SELECT * FROM users WHERE name='{username}' AND pwd='{password}'"
+    cursor.execute(query)
+    return cursor.fetchone()`,
+      report: `### Errori Trovati
+- **[Critico]** riga 2: i valori sono inseriti nella query con una f-string: è una SQL injection
+
+### Spiegazione
+Un nome che contiene un apice chiude la stringa SQL e permette di aggiungere comandi. Passa i valori come parametri.
+
+### Codice Corretto
+\`\`\`python
+def login(username, password):
+    query = "SELECT * FROM users WHERE name=? AND pwd=?"
+    cursor.execute(query, (username, password))
+    return cursor.fetchone()
+\`\`\``,
+    },
+    {
+      label: "Lista inutile",
+      language: "python",
+      code: `def somma_quadrati(n):
+    risultato = []
+    for i in range(n):
+        risultato.append(i * i)
+    return sum(risultato)`,
+      report: `### Errori Trovati
+- **[Minore]** riga 3: il ciclo riempie una lista solo per sommarla subito dopo
+
+### Spiegazione
+La lista temporanea occupa memoria senza motivo. Un'espressione generatrice fa la stessa somma senza crearla.
+
+### Codice Corretto
+\`\`\`python
+def somma_quadrati(n):
+    return sum(i * i for i in range(n))
+\`\`\``,
+    },
+  ],
+  en: [
+    {
+      label: "Index out of the array",
+      language: "javascript",
+      code: `function calculateTotal(cart) {
+  let total = 0;
+  for (let i = 0; i <= cart.length; i++) {
+    total += cart[i].price;
+  }
+  return total;
+}`,
+      report: `### Errors Found
+- **[Critical]** line 3: \`i <= cart.length\` reads \`cart[cart.length]\`, which is \`undefined\`
+
+### Explanation
+The last pass of the loop goes past the array: \`undefined.price\` throws a TypeError and the total is never computed.
+
+### Corrected Code
+\`\`\`javascript
+function calculateTotal(cart) {
+  let total = 0;
+  for (let i = 0; i < cart.length; i++) {
+    total += cart[i].price;
+  }
+  return total;
+}
+\`\`\``,
+    },
+    {
+      label: "SQL injection",
+      language: "python",
+      code: `def login(username, password):
+    query = f"SELECT * FROM users WHERE name='{username}' AND pwd='{password}'"
+    cursor.execute(query)
+    return cursor.fetchone()`,
+      report: `### Errors Found
+- **[Critical]** line 2: values are put into the query with an f-string: that's SQL injection
+
+### Explanation
+A name containing a quote closes the SQL string and lets someone add commands. Pass the values as parameters.
+
+### Corrected Code
+\`\`\`python
+def login(username, password):
+    query = "SELECT * FROM users WHERE name=? AND pwd=?"
+    cursor.execute(query, (username, password))
+    return cursor.fetchone()
+\`\`\``,
+    },
+    {
+      label: "Needless list",
+      language: "python",
+      code: `def sum_squares(n):
+    result = []
+    for i in range(n):
+        result.append(i * i)
+    return sum(result)`,
+      report: `### Errors Found
+- **[Minor]** line 3: the loop fills a list only to sum it right after
+
+### Explanation
+The temporary list uses memory for nothing. A generator expression computes the same sum without creating it.
+
+### Corrected Code
+\`\`\`python
+def sum_squares(n):
+    return sum(i * i for i in range(n))
+\`\`\``,
+    },
+  ],
+};
+
 const DemoSection = () => {
   const { user: session } = useSupabaseSession();
   const { language: uiLang } = useLanguage();
@@ -471,7 +617,8 @@ const DemoSection = () => {
   const t = {
     it: {
       title: "Prova senza registrarti",
-      subtitle: "Incolla del codice a sinistra: il report compare a destra",
+      subtitle: "Incolla il tuo codice, carica un file o apri un esempio già analizzato",
+      examples: "Esempi",
       analyzing: "Analizzando...",
       newTitle: "Nuova Analisi",
       newLabel: "Nuova",
@@ -505,7 +652,8 @@ const DemoSection = () => {
     },
     en: {
       title: "Try it without signing up",
-      subtitle: "Paste code on the left: the report shows up on the right",
+      subtitle: "Paste your code, upload a file or open an example that is already analyzed",
+      examples: "Examples",
       analyzing: "Analyzing...",
       newTitle: "New Analysis",
       newLabel: "New",
@@ -580,8 +728,6 @@ const DemoSection = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const zipInputRef = useRef<HTMLInputElement>(null);
-  /** Evita che il setCode programmatico (allegati) riattivi clear/debounce dell'onChange. */
-  const programmaticCodeRef = useRef(false);
 
   // Timer dello stato di elaborazione (come in chat) + autoscroll in fondo.
   useEffect(() => {
@@ -924,7 +1070,7 @@ const DemoSection = () => {
         [
           {
             role: "user",
-            content: `Il codice corrente è:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\``,
+            content: `${uiLang === "en" ? "The current code is" : "Il codice corrente è"}:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\``,
           },
           ...updatedMessages,
         ],
@@ -1003,7 +1149,6 @@ const DemoSection = () => {
 
   const confirmApplySuggestion = (suggested: string) => {
     if (!suggested.trim()) return;
-    programmaticCodeRef.current = true;
     setUploadedFiles([]);
     setCode(suggested);
     setDetectedLang(detectLanguage(suggested) || "javascript");
@@ -1019,7 +1164,6 @@ const DemoSection = () => {
       .map((f) => `// ========== ${f.path ?? f.name} (${f.language}) ==========\n${f.content.trim()}`)
       .join("\n\n");
     const lang = fileData.length === 1 ? fileData[0].language : detectLanguage(combined) || "javascript";
-    programmaticCodeRef.current = true;
     setUploadedFiles(fileData);
     setCode(combined);
     setDetectedLang(lang);
@@ -1076,7 +1220,6 @@ const DemoSection = () => {
     const next = uploadedFiles.filter((_, i) => i !== index);
     setUploadedFiles(next);
     if (next.length === 0) {
-      programmaticCodeRef.current = true;
       setCode("");
       setDetectedLang("");
       setMessages([]);
@@ -1187,8 +1330,17 @@ const DemoSection = () => {
     }
   }, [code, session]);
 
+  const openExample = (example: DemoExample) => {
+    debouncedAnalysis.cancel();
+    setCode(example.code);
+    setDetectedLang(example.language);
+    setMessages([{ role: "assistant", content: example.report }]);
+    setUploadedFiles([]);
+    setLimitCTA(null);
+    setHasInteracted(true);
+  };
+
   const handleNewAnalysis = async () => {
-    programmaticCodeRef.current = true;
     setCode("");
     setMessages([]);
     setDetectedLang("");
@@ -1221,7 +1373,7 @@ const DemoSection = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3 sm:gap-4 px-1 sm:px-2">
         <div className="flex items-center gap-3">
           <div>
-            <h2 className="text-base sm:text-lg md:text-xl font-semibold text-ink">
+            <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
               {t.title}
             </h2>
             <p className="text-sm text-muted">
@@ -1252,7 +1404,6 @@ const DemoSection = () => {
               </button>
               <button
                 onClick={() => {
-                  programmaticCodeRef.current = true;
                   setCode("");
                   setMessages([]);
                   setUploadedFiles([]);
@@ -1266,6 +1417,22 @@ const DemoSection = () => {
             </>
           )}
         </div>
+      </div>
+
+      <div role="group" aria-label={t.examples} className="mb-4 flex flex-wrap items-center gap-2 px-1 sm:px-2">
+        <span className="mr-1 text-sm text-muted">{t.examples}</span>
+        {DEMO_EXAMPLES[uiLang === "en" ? "en" : "it"].map((example) => (
+          <button
+            key={example.label}
+            type="button"
+            onClick={() => openExample(example)}
+            disabled={isLoading}
+            aria-pressed={code === example.code}
+            className="h-9 rounded-lg border border-rule px-3 text-sm text-ink-2 transition-colors hover:bg-raised hover:text-ink disabled:opacity-50 aria-pressed:border-brand aria-pressed:text-brand-ink"
+          >
+            {example.label}
+          </button>
+        ))}
       </div>
 
       <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-h-[380px] xs:min-h-[440px] lg:min-h-[580px] 2xl:min-h-[660px] 3xl:min-h-[720px]">
@@ -1283,12 +1450,7 @@ const DemoSection = () => {
             <CodeMirror
               value={code}
               onChange={(val: string) => {
-                // setCode programmatico dagli allegati: salta clear/debounce (già gestiti).
-                if (programmaticCodeRef.current) {
-                  programmaticCodeRef.current = false;
-                  setCode(val);
-                  return;
-                }
+                // Scatta solo quando scrive l'utente: l'editor non segnala i setCode del codice.
                 if (uploadedFiles.length > 0) setUploadedFiles([]);
                 if (val.trim()) {
                   const lang = detectLanguage(val);

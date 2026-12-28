@@ -371,16 +371,6 @@ const FormattedAIResponse = ({
     return () => clearInterval(timer);
   }, [content, enableTyping]);
 
-  const processContent = (text: string): string => {
-    return text.replace(/(?:riga|line|linea)\s+(\d+)/gi, (match, lineNum) => {
-      const line = parseInt(lineNum, 10);
-      if (line > 0) {
-        return `%%LINE:${line}%%`;
-      }
-      return match;
-    });
-  };
-
   const handleClick = (e: ReactMouseEvent) => {
     const target = e.target as HTMLElement;
     if (target.tagName === "BUTTON" && target.dataset.line) {
@@ -391,24 +381,13 @@ const FormattedAIResponse = ({
     }
   };
 
-  const processedContent = processContent(displayedContent);
-
   const RenderContent = () => {
-    const parts = processedContent.split(/(%%LINE:\d+%%)/g);
-
-    const markdownParts: string[] = [];
-    const lineButtons: number[] = [];
-
-    parts.forEach((part) => {
-      const match = part.match(/%%LINE:(\d+)%%/);
-      if (match) {
-        lineButtons.push(parseInt(match[1], 10));
-      } else if (part) {
-        markdownParts.push(part);
-      }
-    });
-
-    const markdownText = markdownParts.join("");
+    // Le righe citate restano nel testo; i pulsanti sotto ci portano nell'editor.
+    const lineButtons = [
+      ...new Set(
+        [...displayedContent.matchAll(/(?:riga|line|linea)\s+(\d+)/gi)].map((m) => parseInt(m[1], 10)),
+      ),
+    ].filter((line) => line > 0);
 
     const mdComponents: Record<string, React.ComponentType<Record<string, unknown>>> = {
       pre: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
@@ -503,7 +482,7 @@ const FormattedAIResponse = ({
         if (!match) {
           return (
             <code
-              className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap"
+              className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono wrap-anywhere box-decoration-clone"
               {...props}
             >
               {children}
@@ -517,7 +496,7 @@ const FormattedAIResponse = ({
         // Fenced di una sola riga corta: pill compatta invece della card.
         if (!raw.includes("\n") && raw.trim().length > 0 && raw.trim().length < 80) {
           return (
-            <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap">
+            <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono wrap-anywhere box-decoration-clone">
               {raw.trim()}
             </code>
           );
@@ -576,7 +555,7 @@ const FormattedAIResponse = ({
           disallowedElements={["img"]}
           components={mdComponents}
         >
-          {markdownText}
+          {displayedContent}
         </ReactMarkdown>
         {lineButtons.map((lineNum, i) => (
           <button
@@ -2118,7 +2097,7 @@ export default function Chat() {
 
     let accumulatedContent = "";
     const currentCode = activeFile?.content ?? code;
-    const codeContext = `Il codice corrente è:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\nContesto errore:\n${errorContext.trim()}` : ""}`;
+    const codeContext = `${uiLang === "en" ? "The current code is" : "Il codice corrente è"}:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\n${uiLang === "en" ? "Error context" : "Contesto errore"}:\n${errorContext.trim()}` : ""}`;
 
     postChatStream(
       [{ role: "user", content: codeContext }, ...updatedMessages],
@@ -3170,7 +3149,7 @@ export default function Chat() {
         </section>
 
         <section
-          className={`flex-1 flex flex-col border-r border-rule bg-surface/30 md:flex relative ${activeMobilePanel === "insights" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
+          className={`flex-1 min-w-0 flex flex-col border-r border-rule bg-surface/30 md:flex relative ${activeMobilePanel === "insights" ? "flex" : "hidden md:flex"} md:mt-0 mt-12`}
         >
           <div className="h-12 border-b border-rule flex items-center justify-between px-3 sm:px-6 bg-surface/50 md:flex shrink-0">
             <div className="flex items-center gap-4">

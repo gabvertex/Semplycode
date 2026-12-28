@@ -20,46 +20,46 @@ type Step = { title: string; desc: string; slug: string };
 const COPY: Record<'it' | 'en', { title: string; subtitle: string; guide: string; cta: string; steps: Step[] }> = {
   it: {
     title: 'Incolla il codice, ricevi la correzione spiegata',
-    subtitle: "Dall'editor, da un file o da GitHub: il report ti dice la riga, la causa e il codice corretto.",
+    subtitle: 'Tre passi, sempre gli stessi.',
     guide: 'Leggi la guida',
     cta: 'Prova la demo',
     steps: [
       {
         title: 'Incolla o carica',
-        desc: "Incolla uno snippet nell'editor o trascina i tuoi file. Da Starter importi un file da GitHub, con Pro carichi ZIP e fino a 5 file. Se hai uno stack trace aggiungilo: il linguaggio viene riconosciuto da solo.",
+        desc: "Un frammento, i tuoi file o un file da GitHub. Il linguaggio viene riconosciuto da solo.",
         slug: 'paste-or-upload',
       },
       {
         title: "Leggi l'analisi",
-        desc: 'Il report elenca gli errori con la riga, spiega perché succedono e propone il codice corretto. Correzione sistema solo gli errori; Revisione guarda anche nomi, duplicazioni e sicurezza.',
+        desc: 'Ogni errore ha la sua riga e il suo perché. Con Correzione guardi solo gli errori, con Revisione anche nomi, duplicazioni e sicurezza.',
         slug: 'analysis',
       },
       {
         title: 'Applica e continua',
-        desc: 'Applica la correzione al file, salvala nel cassetto per ripassarla, esportala o condividila. Poi chiedi il perché o una variante nella stessa chat.',
+        desc: 'Vedi cosa cambia prima di confermare. Poi copi il codice, lo condividi o lo salvi per ripassarlo.',
         slug: 'apply-and-continue',
       },
     ],
   },
   en: {
     title: 'Paste your code, get the fix explained',
-    subtitle: 'From the editor, a file or GitHub: the report gives you the line, the cause and the corrected code.',
+    subtitle: 'Three steps, always the same.',
     guide: 'Read the guide',
     cta: 'Try the demo',
     steps: [
       {
         title: 'Paste or upload',
-        desc: 'Paste a snippet into the editor or drop your files. From Starter you can import a file from GitHub; Pro adds ZIP files and up to 5 files. Got a stack trace? Add it: the language is detected for you.',
+        desc: 'A snippet, your files or a file from GitHub. The language is detected for you.',
         slug: 'paste-or-upload',
       },
       {
         title: 'Read the analysis',
-        desc: 'The report lists each error with its line, explains why it happens and suggests the corrected code. Correction fixes errors only; Revision also checks naming, duplication and security.',
+        desc: 'Each error comes with its line and its reason. Correction looks at errors only, Revision also at naming, duplication and security.',
         slug: 'analysis',
       },
       {
         title: 'Apply and keep going',
-        desc: 'Apply the fix to the file, save it to your drawer for review, export it or share it. Then ask why, or for a variant, in the same chat.',
+        desc: 'See what changes before you confirm. Then copy the code, share it or save it to review later.',
         slug: 'apply-and-continue',
       },
     ],

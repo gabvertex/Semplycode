@@ -4,8 +4,8 @@ import React from "react";
 import { motion } from "framer-motion";
 import { useSupabaseSession } from "@/lib/auth";
 import { useLanguage } from "@/context/LanguageContext";
-import { AlertTriangle } from "lucide-react";
 import HeroCodeBackground from "./HeroCodeBackground";
+import DemoVideo from "./DemoVideo";
 import Scene3D from "./scene3d/Scene3D";
 import braceLeft from "@/assets/3d/brace-left.webp";
 import braceRight from "@/assets/3d/brace-right.webp";
@@ -19,23 +19,7 @@ const COPY = {
     ctaPrimary: "Prova gratis",
     ctaSecondary: "Vedi come funziona",
     proof: "Piano gratuito con 30 crediti al mese, circa 6 analisi",
-    file: "calcolaTotale.js",
-    arr: "carrello",
-    total: "totale",
-    price: "prezzo",
-    fn: "calcolaTotale",
-    bugTitle: "Perché è un bug",
-    bugTextA: "La condizione",
-    bugTextB: "fa leggere",
-    bugTextC: "che è",
-    bugTextD: ". Alla riga 4",
-    bugTextE: "genera un",
-    bugTextF: "e il totale non viene calcolato",
-    fixTitle: "Correzione",
-    fixNoteA: "Sostituisci",
-    fixNoteB: "con",
-    fixNoteC: ": l'indice resta tra 0 e length - 1.",
-    caption: "Esempio di analisi: errore con la riga, causa e correzione",
+    video: "Incolli il codice, leggi l'errore con la sua riga, applichi la correzione.",
   },
   en: {
     titleA: "Find the bug in your code",
@@ -45,28 +29,9 @@ const COPY = {
     ctaPrimary: "Try it free",
     ctaSecondary: "See how it works",
     proof: "Free plan with 30 credits a month, about 6 analyses",
-    file: "calculateTotal.js",
-    arr: "cart",
-    total: "total",
-    price: "price",
-    fn: "calculateTotal",
-    bugTitle: "Why it's a bug",
-    bugTextA: "The",
-    bugTextB: "condition reads",
-    bugTextC: "which is",
-    bugTextD: ". At line 4,",
-    bugTextE: "throws a",
-    bugTextF: "and the total is never computed",
-    fixTitle: "Fix",
-    fixNoteA: "Replace",
-    fixNoteB: "with",
-    fixNoteC: ": the index stays between 0 and length - 1.",
-    caption: "Analysis example: error with its line, cause and fix",
+    video: "Paste the code, read the error with its line, apply the fix.",
   },
 };
-
-const chip = "px-1.5 py-0.5 rounded border border-rule bg-surface font-mono text-[12px] text-ink";
-const lineNo = "mr-3 inline-block w-6 select-none text-right text-slate-500";
 
 const Hero = () => {
   const { status } = useSupabaseSession();
@@ -155,86 +120,9 @@ const Hero = () => {
           </motion.p>
         </div>
 
-        {/* Esempio reale: codice con bug, riga evidenziata, spiegazione, correzione */}
-        <motion.figure {...enter(0.24)} className="mx-auto mt-14 max-w-[720px] px-4 sm:mt-16 sm:px-0">
-          <div className="overflow-hidden rounded-2xl border border-rule bg-surface text-left shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
-            <div className="flex items-center justify-between border-b border-rule bg-raised px-4 py-3 sm:px-5">
-              <span className="font-mono text-xs text-ink-2">{t.file}</span>
-              <span className="text-xs text-muted">JavaScript</span>
-            </div>
-
-            {/* Il codice resta scuro in entrambi i temi, come nella chat */}
-            <div className="overflow-x-auto bg-[#0f172a]">
-              <pre className="m-0 p-4 font-mono text-[12px] leading-[1.7] sm:p-5 sm:text-[13px]">
-                <code>
-                  <span className={lineNo}>1</span>
-                  <span className="text-slate-300">function </span>
-                  <span className="text-emerald-300">{t.fn}</span>
-                  <span className="text-slate-300">({t.arr}) {"{"}</span>
-                  {"\n"}
-                  <span className={lineNo}>2</span>
-                  <span className="text-slate-300">  let {t.total} = 0;</span>
-                  {"\n"}
-                  <span className="-mx-4 flex items-center border-l-[3px] border-red-500 bg-red-500/15 px-4 sm:-mx-5 sm:px-5">
-                    <span className="mr-3 inline-block w-6 select-none text-right text-slate-400">3</span>
-                    <span className="text-slate-100">  for (let i = 0; i </span>
-                    <span className="rounded bg-red-500/30 px-1 text-red-200">&lt;= {t.arr}.length</span>
-                    <span className="text-slate-100">; i++) {"{"}</span>
-                    <span className="ml-auto flex items-center gap-1 pl-3 font-sans text-[11px] text-red-300">
-                      <AlertTriangle size={12} strokeWidth={1.75} /> bug
-                    </span>
-                  </span>
-                  {"\n"}
-                  <span className={lineNo}>4</span>
-                  <span className="text-slate-300">    {t.total} += {t.arr}[i].{t.price};</span>
-                  {"\n"}
-                  <span className={lineNo}>5</span>
-                  <span className="text-slate-300">  {"}"}</span>
-                  {"\n"}
-                  <span className={lineNo}>6</span>
-                  <span className="text-slate-300">  return {t.total};</span>
-                  {"\n"}
-                  <span className={lineNo}>7</span>
-                  <span className="text-slate-300">{"}"}</span>
-                </code>
-              </pre>
-            </div>
-
-            <div className="border-b border-rule px-4 py-4 sm:px-5">
-              <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink">
-                <AlertTriangle size={15} strokeWidth={1.75} className="text-amber-500" /> {t.bugTitle}
-              </p>
-              <p className="text-sm leading-relaxed text-ink-2">
-                {t.bugTextA} <code className={chip}>&lt;=</code> {t.bugTextB}{" "}
-                <code className={chip}>
-                  {t.arr}[{t.arr}.length]
-                </code>{" "}
-                {t.bugTextC} <code className={chip}>undefined</code>
-                {t.bugTextD} <code className={chip}>undefined.{t.price}</code> {t.bugTextE}{" "}
-                <code className={chip}>TypeError</code> {t.bugTextF}.
-              </p>
-            </div>
-
-            <div className="bg-raised px-4 py-4 sm:px-5">
-              <p className="mb-2 text-sm font-medium text-ink">{t.fixTitle}</p>
-              <pre className="overflow-hidden rounded-lg bg-[#0f172a] font-mono text-[12px] leading-[1.7] sm:text-[13px]">
-                <code>
-                  <span className="block border-l-[3px] border-red-400 bg-red-500/10 px-3 py-1 text-red-200 sm:px-4">
-                    <span className="mr-2 select-none text-red-400">−</span>for (let i = 0; i &lt;= {t.arr}.length; i++) {"{"}
-                  </span>
-                  <span className="block border-l-[3px] border-emerald-400 bg-emerald-500/10 px-3 py-1 text-emerald-200 sm:px-4">
-                    <span className="mr-2 select-none text-emerald-400">+</span>for (let i = 0; i &lt; {t.arr}.length; i++) {"{"}
-                  </span>
-                </code>
-              </pre>
-              <p className="mt-2.5 text-sm text-ink-2">
-                {t.fixNoteA} <span className="font-mono">&lt;=</span> {t.fixNoteB} <span className="font-mono">&lt;</span>
-                {t.fixNoteC}
-              </p>
-            </div>
-          </div>
-          <figcaption className="mt-3 text-center text-sm text-muted">{t.caption}</figcaption>
-        </motion.figure>
+        <motion.div {...enter(0.24)} className="mx-auto mt-14 max-w-[960px] px-4 text-center sm:mt-16 sm:px-0">
+          <DemoVideo name="main" caption={t.video} />
+        </motion.div>
       </div>
     </section>
   );

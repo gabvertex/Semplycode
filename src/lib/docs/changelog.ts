@@ -38,6 +38,22 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'L’AI risponde nella lingua dell’interfaccia: prima chi usava il sito in inglese poteva ricevere risposte in italiano',
+          en: 'The AI answers in the interface language: before, people using the site in English could get answers in Italian',
+        },
+        {
+          it: 'I numeri di riga restano nel testo delle risposte: prima sparivano',
+          en: 'Line numbers stay in the text of the answers: before, they went missing',
+        },
+        {
+          it: 'Demo: dopo “Nuova” o “Cancella” il primo codice incollato viene analizzato',
+          en: 'Demo: after “New” or “Clear”, the first code you paste is analyzed',
+        },
+        {
+          it: 'Chat: un frammento di codice lungo va a capo invece di allargare la colonna oltre lo schermo',
+          en: 'Chat: a long piece of code wraps instead of stretching the column past the screen',
+        },
+        {
           it: 'Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi',
           en: 'Changing plan updates your existing subscription: before, it opened a second one and charged both',
         },
@@ -92,6 +108,14 @@ export const RELEASES: Release[] = [
       ],
       added: [
         {
+          it: 'Video dell’app in funzione nella home, in italiano e in inglese',
+          en: 'Videos of the app at work on the home page, in Italian and English',
+        },
+        {
+          it: 'Demo: tre esempi già analizzati, da aprire senza usare crediti',
+          en: 'Demo: three examples already analyzed, to open without using credits',
+        },
+        {
           it: 'Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe',
           en: 'Manage your subscription from Settings: cancel, change card and get invoices on Stripe',
         },
@@ -137,6 +161,10 @@ export const RELEASES: Release[] = [
         },
       ],
       changed: [
+        {
+          it: 'Home riordinata: prima il prodotto in azione, poi la prova, le funzioni, i prezzi e le domande',
+          en: 'Home page reordered: first the product at work, then the demo, features, pricing and questions',
+        },
         {
           it: 'Home senza linee e fasce di colore tra una sezione e l’altra',
           en: 'Home page without lines or color bands between sections',

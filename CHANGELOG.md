@@ -10,6 +10,8 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Video dell’app in funzione nella home, in italiano e in inglese
+- Demo: tre esempi già analizzati, da aprire senza usare crediti
 - Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe
 - Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione
 - Collegamento con AgentCloud: passa una risposta della chat a un tuo agente e leggi il risultato nella stessa chat
@@ -24,6 +26,7 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Home riordinata: prima il prodotto in azione, poi la prova, le funzioni, i prezzi e le domande
 - Home senza linee e fasce di colore tra una sezione e l’altra
 - Il modulo di supporto invia le email con FormSubmit al posto di Resend
 - Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace
@@ -37,6 +40,10 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- L’AI risponde nella lingua dell’interfaccia: prima chi usava il sito in inglese poteva ricevere risposte in italiano
+- I numeri di riga restano nel testo delle risposte: prima sparivano
+- Demo: dopo “Nuova” o “Cancella” il primo codice incollato viene analizzato
+- Chat: un frammento di codice lungo va a capo invece di allargare la colonna oltre lo schermo
 - Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi
 - Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri
 - Se il codice supera la lunghezza del piano, il messaggio dice qual è il limite

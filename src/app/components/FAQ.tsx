@@ -7,8 +7,8 @@ import { faqsIt, faqsEn } from "@/lib/faq";
 import { useLanguage } from "@/context/LanguageContext";
 
 const COPY = {
-  it: { title: "Domande frequenti", more: "Non trovi la risposta?", guide: "Leggi la guida d'uso" },
-  en: { title: "Frequently asked questions", more: "Can't find the answer?", guide: "Read the user guide" },
+  it: { title: "Domande frequenti", more: "Non trovi la risposta?", guide: "Leggi la guida d'uso", endTitle: "Prova con il codice che hai aperto adesso", end: "Il piano gratuito ha 30 crediti al mese, circa 6 analisi.", start: "Inizia gratis" },
+  en: { title: "Frequently asked questions", more: "Can't find the answer?", guide: "Read the user guide", endTitle: "Try it on the code you have open right now", end: "The free plan has 30 credits a month, about 6 analyses.", start: "Start for free" },
 };
 
 export default function FAQ() {
@@ -61,6 +61,19 @@ export default function FAQ() {
             );
           })}
         </div>
+      </div>
+
+      <div className="container mx-auto max-w-6xl pt-24 text-center md:pt-32">
+        <h2 className="mx-auto mb-4 max-w-2xl text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink text-balance">
+          {t.endTitle}
+        </h2>
+        <p className="mb-8 text-base text-ink-2 sm:text-lg">{t.end}</p>
+        <Link
+          href="/register"
+          className="inline-flex h-12 items-center rounded-lg bg-brand px-6 text-base font-medium text-on-brand transition-opacity hover:opacity-90"
+        >
+          {t.start}
+        </Link>
       </div>
     </section>
   );

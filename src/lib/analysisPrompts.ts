@@ -28,7 +28,7 @@ const BASE_CORRECTION = `
 ## Spiegazione degli Errori
 [Per ciascun errore: causa-effetto, perché è problematico, in quali casi si manifesta]
 
-## Codice Corretto (FILE COMPLETO, mai frammenti)
+## Codice Corretto
 \`\`\`{{LANG}}
 [Restituisci SEMPRE l'INTERO codice/file completo con SOLO gli errori corretti, senza ottimizzazioni extra. MAI solo la funzione fixata: il blocco deve poter sostituire 1:1 il codice originale senza perdere righe]
 \`\`\`
@@ -40,7 +40,7 @@ const BASE_REVISION = `
 ## Errori Corretti
 [Elenco errori trovati con gravità, riga esatta e frammento di codice; se nessuno, scrivere "Nessun errore trovato."]
 
-## Codice Revisionato e Ottimizzato (FILE COMPLETO, mai frammenti)
+## Codice Revisionato e Ottimizzato
 \`\`\`{{LANG}}
 [Restituisci SEMPRE INTERO file completo revisionato (naming, DRY, leggibilita, performance, gestione errori). MAI solo frammenti: deve sostituire 1:1 originaleà, performance, gestione errori]
 \`\`\`
