@@ -44,7 +44,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { postChatStream, formatApiError } from "@/lib/playgroundApi";
 import CodeApplyModal from "./playground/CodeApplyModal";
-import { buildAnalysisSystemPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
+import { getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface Message {
@@ -135,6 +135,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
     <div className="relative text-left [&>*:first-child]:mt-0 min-w-0">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        disallowedElements={["img"]}
         components={{
           pre: ({ children }) => <>{children}</>,
           h1: ({ ...props }) => (
@@ -831,22 +832,9 @@ const DemoSection = () => {
     let accumulatedContent = "";
 
     try {
-      const lineCount = currentCode.split("\n").length;
-      const systemPrompt =
-        buildAnalysisSystemPrompt({
-          analysisType,
-          lang: detectedLang || "javascript",
-          needsLineRefs: lineCount > 50,
-          hasErrorContext: false,
-        }) +
-        "\nNon mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale.";
       const typeLabel = typeLabels[analysisType] || analysisType;
       await postChatStream(
         [
-          {
-            role: "system",
-            content: systemPrompt,
-          },
           {
             role: "user",
             content: uiLang === "en"
@@ -894,7 +882,7 @@ const DemoSection = () => {
           setIsLoading(false);
           setLoadingStartedAt(null);
         },
-        { analysisType },
+        { task: "analysis", analysisType, language: detectedLang || undefined },
       );
     } catch (error) {
       const err = error as ErrorWithStatus;
@@ -932,12 +920,11 @@ const DemoSection = () => {
     let accumulatedContent = "";
 
     try {
-      const typeLabel = typeLabels[analysisType] || analysisType;
       await postChatStream(
         [
           {
-            role: "system",
-            content: `Sei un esperto Code Reviewer italiano in modalità ${typeLabel}. Rispondi sempre nella stessa lingua del messaggio dell'utente (italiano o inglese), in modo chiaro e utile. ${REVIEWER_DEPTH_RULES} Il codice corrente${detectedLang ? ` (${detectedLang})` : ""} è:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\`\nNon mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale.`,
+            role: "user",
+            content: `Il codice corrente è:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\``,
           },
           ...updatedMessages,
         ],

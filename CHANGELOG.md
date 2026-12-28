@@ -52,6 +52,9 @@ Home rinnovata, tema chiaro di default
 
 ### Sicurezza
 
+- Le istruzioni dell’AI le scrive solo il server: chi usa la chat non può più sostituirle, e le istruzioni nascoste nel codice sono trattate come testo da analizzare
+- Le risposte dell’AI non caricano più immagini esterne
+- I limiti dei piani valgono sempre: modalità Creazione, numero di note e lunghezza dei messaggi
 - Il codice che collega l’estensione vale una volta sola
 - Dipendenze aggiornate: nessuna vulnerabilità nota
 

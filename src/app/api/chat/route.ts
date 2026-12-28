@@ -4,7 +4,8 @@ import { addTokens, peekTokens } from '@/lib/rateLimiter';
 import { getAuthUser } from '@/lib/api-auth';
 import { GUEST_COOKIE, generateGuestId } from '@/lib/guestSession';
 import { addUserTokens, findUserByEmail, updateUser } from '@/lib/supabase/db';
-import { chatWithAI, chatWithAIStream, type ChatMessage } from '@/lib/ai-provider';
+import { chatWithAI, chatWithAIStream } from '@/lib/ai-provider';
+import { buildSystemMessage, parseClientMessages, type ChatRequest } from '@/lib/chatPrompt';
 import {
   GUEST_DAILY_TOKEN_BUDGET,
   estimateMessagesTokens,
@@ -51,17 +52,19 @@ export async function POST(req: NextRequest) {
     // Autenticazione: sessione cookie (webapp) oppure Bearer token (estensione)
     const authUser = await getAuthUser(req);
     const email = authUser?.email || null;
-    const body: { messages?: unknown[]; stream?: boolean; analysisType?: string; totalChars?: number } = await req.json();
-    const messages = body.messages;
+    const body: ChatRequest & { stream?: boolean } = await req.json();
+    const clientMessages = parseClientMessages(body.messages);
     const wantsStream = body.stream !== false;
-    const analysisType = body.analysisType || 'full';
+    const analysisType = typeof body.analysisType === 'string' && body.analysisType ? body.analysisType : 'full';
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!clientMessages) {
       return new Response(JSON.stringify({ error: 'messages array is required' }), {
         status: 400,
         headers: { 'content-type': 'application/json' },
       });
     }
+
+    const messages = [buildSystemMessage(body, clientMessages), ...clientMessages];
 
     // Il modello lo decide il server: un valore scelto dal client permetterebbe
     // di usare modelli costosi a spese del progetto.
@@ -72,14 +75,14 @@ export async function POST(req: NextRequest) {
     let plan: string | null = null;
 
     // Stima dei token di input (conosciuti prima della risposta)
-    const inputTokens = estimateMessagesTokens(messages as ChatMessage[]);
+    const inputTokens = estimateMessagesTokens(messages);
 
     // Limite caratteri in base al piano (anche per guest)
     const provisionalPlan = email ? undefined : 'guest';
     // Per gli autenticati il plan verrà risolto dopo, ma applichiamo subito un controllo generico
     // per evitare payload enormi.
     const guestLimits = getPlanLimits('guest');
-    const totalInputChars = (messages as ChatMessage[]).reduce((acc, m) => acc + (m.content?.length || 0), 0);
+    const totalInputChars = clientMessages.reduce((acc, m) => acc + m.content.length, 0);
     const checkCharsLimit = (planId: string | null) => {
       const limits = getPlanLimits(planId);
       if (totalInputChars > limits.maxTotalChars) {
@@ -238,7 +241,7 @@ export async function POST(req: NextRequest) {
 
     if (!wantsStream) {
       try {
-        const result = await chatWithAI({ messages: messages as ChatMessage[], model });
+        const result = await chatWithAI({ messages, model });
         await consumeTokens(result.content);
 
         const res = new Response(JSON.stringify({ message: { content: result.content } }), {
@@ -261,7 +264,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const aiResponse = await chatWithAIStream({ messages: messages as ChatMessage[], model });
+      const aiResponse = await chatWithAIStream({ messages, model });
       const aiReader = aiResponse.body?.getReader();
       const decoder = new TextDecoder();
       let streamedText = '';

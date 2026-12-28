@@ -176,6 +176,18 @@ export const RELEASES: Release[] = [
       ],
       security: [
         {
+          it: 'Le istruzioni dell’AI le scrive solo il server: chi usa la chat non può più sostituirle, e le istruzioni nascoste nel codice sono trattate come testo da analizzare',
+          en: 'Only the server writes the AI instructions: chat users can no longer replace them, and instructions hidden in code are treated as text to analyze',
+        },
+        {
+          it: 'Le risposte dell’AI non caricano più immagini esterne',
+          en: 'AI answers no longer load external images',
+        },
+        {
+          it: 'I limiti dei piani valgono sempre: modalità Creazione, numero di note e lunghezza dei messaggi',
+          en: 'Plan limits always apply: Creation mode, number of notes and message length',
+        },
+        {
           it: 'Il codice che collega l’estensione vale una volta sola',
           en: 'The code that links the extension works only once',
         },

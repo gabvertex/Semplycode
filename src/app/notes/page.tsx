@@ -1029,7 +1029,7 @@ function NoteDetailModal({
               {t.explanation}
             </p>
             <div className="text-sm text-ink-2 leading-relaxed notes-markdown">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{note.explanation}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{note.explanation}</ReactMarkdown>
             </div>
           </div>
 

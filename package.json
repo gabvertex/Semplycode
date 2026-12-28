@@ -10,7 +10,7 @@
     "build:extension-codemirror": "esbuild extension/codemirror-entry.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=extension/codemirror-bundle.js",
     "start": "next start",
     "lint": "eslint",
-    "test": "esbuild tests/*.test.ts --bundle --platform=node --packages=external --outdir=.next/tests && node --test tests/code-detect.test.mjs .next/tests/agentcloud.test.js .next/tests/tokens.test.js .next/tests/files-prompt.test.js .next/tests/stripe-webhook.test.js",
+    "test": "esbuild tests/*.test.ts --bundle --platform=node --packages=external --outdir=.next/tests && node --test tests/code-detect.test.mjs .next/tests/agentcloud.test.js .next/tests/tokens.test.js .next/tests/files-prompt.test.js .next/tests/stripe-webhook.test.js .next/tests/chat-prompt.test.js",
     "changelog": "node scripts/gen-changelog.mts"
   },
   "dependencies": {

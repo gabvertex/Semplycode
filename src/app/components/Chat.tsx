@@ -16,7 +16,7 @@ import Onboarding, { ONBOARDING_KEY } from "./Onboarding";
 import QuotaBadge from "./QuotaBadge";
 import CodeApplyModal from "./playground/CodeApplyModal";
 import ModePicker from "./ModePicker";
-import { buildAnalysisSystemPrompt, buildFilesPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
+import { buildFilesPrompt, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
 import { postChat, postChatStream } from "@/lib/playgroundApi";
 import { mergeSuggestion } from "@/lib/codeMerge";
 import {
@@ -572,6 +572,8 @@ const FormattedAIResponse = ({
       <>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
+          // Un'immagine remota in una risposta manipolata invierebbe dati nell'URL.
+          disallowedElements={["img"]}
           components={mdComponents}
         >
           {markdownText}
@@ -2050,7 +2052,6 @@ export default function Chat() {
     });
 
     const lineCount = currentCode.split("\n").length;
-    const needsLineRefs = lineCount > 50;
     const en = uiLang === "en";
     const errorNote =
       errorContext.trim() && (analysisType === "debug" || errorContext.trim())
@@ -2059,20 +2060,10 @@ export default function Chat() {
           : `\n\nMessaggio / stack trace dell'utente:\n\`\`\`\n${errorContext.trim()}\n\`\`\``
         : "";
 
-    const systemPrompt =
-      buildAnalysisSystemPrompt({
-        analysisType,
-        lang,
-        needsLineRefs,
-        hasErrorContext: Boolean(errorContext.trim()),
-      }) +
-      "\nNon mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale.";
-
     let accumulatedContent = "";
 
     postChatStream(
         [
-          { role: "system", content: systemPrompt },
           {
             role: "user",
             content: multiFile
@@ -2102,7 +2093,7 @@ export default function Chat() {
           }
         },
         (error, code) => showRunError(key, error, code),
-        { signal },
+        { task: "analysis", analysisType, language: lang, hasErrorContext: Boolean(errorContext.trim()), signal },
       );
   };
 
@@ -2127,10 +2118,10 @@ export default function Chat() {
 
     let accumulatedContent = "";
     const currentCode = activeFile?.content ?? code;
-    const systemPrompt = `Sei un esperto Code Reviewer italiano. Rispondi sempre nella stessa lingua del messaggio dell'utente (italiano o inglese), in modo chiaro e utile. ${REVIEWER_DEPTH_RULES} Non mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale. Il codice corrente è:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\nContesto errore:\n${errorContext.trim()}` : ""}`;
+    const codeContext = `Il codice corrente è:\n\n\`\`\`${activeFile?.language || detectedLang}\n${currentCode}\n\`\`\`${errorContext.trim() ? `\n\nContesto errore:\n${errorContext.trim()}` : ""}`;
 
     postChatStream(
-      [{ role: "system", content: systemPrompt }, ...updatedMessages],
+      [{ role: "user", content: codeContext }, ...updatedMessages],
       (chunk) => {
         accumulatedContent += chunk;
         setLastAnswer(key, stripThinking(accumulatedContent));
@@ -2149,7 +2140,7 @@ export default function Chat() {
         }
       },
       (error, code) => showRunError(key, error, code),
-      { signal },
+      { analysisType, signal },
     );
   };
 

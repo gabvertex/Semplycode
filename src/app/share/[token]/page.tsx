@@ -63,7 +63,7 @@ export default function SharePage() {
               <p className="mb-8 text-sm text-muted">{t.languageLabel} {data.language}</p>
             )}
             <div className="notes-markdown text-[15px] leading-relaxed text-ink-2">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.analysis}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{data.analysis}</ReactMarkdown>
             </div>
           </article>
         )}
