@@ -16,7 +16,7 @@ const Chat = dynamic(() => import('@/app/components/Chat'), {
           className="rounded-xl"
           loading="eager"
         />
-        <span className="text-gray-500 font-medium">Inizializzazione...</span>
+        <span className="text-muted font-medium">Inizializzazione...</span>
       </div>
     </div>
   ),

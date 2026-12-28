@@ -38,6 +38,10 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi',
+          en: 'Changing plan updates your existing subscription: before, it opened a second one and charged both',
+        },
+        {
           it: 'Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri',
           en: 'With several files uploaded, the analysis reads all of them: before, the AI got the contents of the first and only the names of the others',
         },
@@ -88,6 +92,10 @@ export const RELEASES: Release[] = [
       ],
       added: [
         {
+          it: 'Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe',
+          en: 'Manage your subscription from Settings: cancel, change card and get invoices on Stripe',
+        },
+        {
           it: 'Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione',
           en: '3D objects on the home page: the logo braces around the title, the three steps, the notes drawer and the extension',
         },
@@ -130,6 +138,10 @@ export const RELEASES: Release[] = [
       ],
       changed: [
         {
+          it: 'Home senza linee e fasce di colore tra una sezione e l’altra',
+          en: 'Home page without lines or color bands between sections',
+        },
+        {
           it: 'Il modulo di supporto invia le email con FormSubmit al posto di Resend',
           en: 'The support form sends emails through FormSubmit instead of Resend',
         },
@@ -167,6 +179,18 @@ export const RELEASES: Release[] = [
         },
       ],
       security: [
+        {
+          it: 'Le istruzioni dell’AI le scrive solo il server: chi usa la chat non può più sostituirle, e le istruzioni nascoste nel codice sono trattate come testo da analizzare',
+          en: 'Only the server writes the AI instructions: chat users can no longer replace them, and instructions hidden in code are treated as text to analyze',
+        },
+        {
+          it: 'Le risposte dell’AI non caricano più immagini esterne',
+          en: 'AI answers no longer load external images',
+        },
+        {
+          it: 'I limiti dei piani valgono sempre: modalità Creazione, numero di note e lunghezza dei messaggi',
+          en: 'Plan limits always apply: Creation mode, number of notes and message length',
+        },
         {
           it: 'Il codice che collega l’estensione vale una volta sola',
           en: 'The code that links the extension works only once',

@@ -2,8 +2,7 @@
 
 import React, { useState, Suspense, ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Lock, ArrowRight, Loader2, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { AuthNotice, AuthPassword, AuthShell, AuthSubmit, authLink } from '@/app/components/AuthShell';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -15,13 +14,12 @@ function ResetPasswordForm() {
       done: 'Password aggiornata. Ti porto all’accesso…',
       mismatch: 'Le password non corrispondono',
       resetError: 'Errore durante il reset',
-      title: 'Reimposta Password',
-      subtitle: 'Scegli una nuova password sicura per il tuo account.',
-      newPassword: 'Nuova Password',
-      confirmPassword: 'Conferma Password',
-      minChars: 'Almeno 6 caratteri',
-      confirmPlaceholder: 'Conferma la password',
-      submit: 'Reimposta Password',
+      title: 'Scegli una nuova password',
+      subtitle: 'Dopo il salvataggio accedi con quella nuova.',
+      newPassword: 'Nuova password',
+      confirmPassword: 'Conferma password',
+      minChars: 'Almeno 8 caratteri',
+      submit: 'Salva password',
       remember: 'Ricordi la password?',
       login: 'Accedi',
     },
@@ -30,13 +28,12 @@ function ResetPasswordForm() {
       done: 'Password updated. Taking you to sign in…',
       mismatch: 'Passwords do not match',
       resetError: 'Error during reset',
-      title: 'Reset Password',
-      subtitle: 'Choose a new secure password for your account.',
-      newPassword: 'New Password',
-      confirmPassword: 'Confirm Password',
-      minChars: 'At least 6 characters',
-      confirmPlaceholder: 'Confirm your password',
-      submit: 'Reset Password',
+      title: 'Choose a new password',
+      subtitle: 'Once saved, log in with the new one.',
+      newPassword: 'New password',
+      confirmPassword: 'Confirm password',
+      minChars: 'At least 8 characters',
+      submit: 'Save password',
       remember: 'Remember your password?',
       login: 'Log in',
     },
@@ -45,8 +42,6 @@ function ResetPasswordForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [linkExpired, setLinkExpired] = useState(false);
   const [formData, setFormData] = useState({
     password: '',
@@ -100,129 +95,56 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-6 font-sans">
-      <div className="max-w-md w-full space-y-8 text-center">
-        <Link href="/" className="inline-flex items-center gap-2 mb-8">
-          <Image src="/semplycode.png" alt="Semplycode" width={40} height={40} className="rounded-xl shadow-lg shadow-primary/20" loading="eager" />
-          <span className="text-2xl font-bold tracking-tight text-primary">semplycode</span>
+    <AuthShell title={t.title} subtitle={t.subtitle}>
+      {error && (
+        <AuthNotice tone="error">
+          {error}
+          {linkExpired && (
+            <>
+              {' '}
+              <Link href="/forgot-password" className="font-medium underline underline-offset-4">{t.newLink}</Link>
+            </>
+          )}
+        </AuthNotice>
+      )}
+      {success && <AuthNotice tone="success">{success}</AuthNotice>}
+
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <AuthPassword
+          id="password"
+          label={t.newPassword}
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={formData.password}
+          onChange={handleChange}
+          placeholder={t.minChars}
+        />
+        <AuthPassword
+          id="confirmPassword"
+          label={t.confirmPassword}
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={formData.confirmPassword}
+          onChange={handleChange}
+        />
+        <AuthSubmit loading={isLoading}>{t.submit}</AuthSubmit>
+      </form>
+
+      <p className="mt-6 text-sm text-ink-2">
+        {t.remember}{' '}
+        <Link href="/login" className={authLink}>
+          {t.login}
         </Link>
-
-        <h2 className="text-3xl font-extrabold text-gray-900">{t.title}</h2>
-        <p className="mt-2 text-sm text-gray-600 text-center">
-          {t.subtitle}
-        </p>
-
-        {error && (
-          <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex gap-3 items-center text-red-700 text-sm text-left">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <span>
-              {error}
-              {linkExpired && (
-                <>
-                  {' '}
-                  <Link href="/forgot-password" className="font-medium underline">{t.newLink}</Link>
-                </>
-              )}
-            </span>
-          </div>
-        )}
-
-        {success && (
-          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex gap-3 items-center text-emerald-700 text-sm text-left">
-            <CheckCircle className="w-5 h-5 shrink-0" />
-            {success}
-          </div>
-        )}
-
-        <form className="mt-8 space-y-6 text-left" onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            <div className="relative">
-              <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block ml-1">
-                {t.newPassword}
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                  minLength={6}
-                  className="w-full pl-12 pr-12 py-4 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-base bg-white"
-                  placeholder={t.minChars}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="relative">
-              <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block ml-1">
-                {t.confirmPassword}
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  required
-                  minLength={6}
-                  className="w-full pl-12 pr-12 py-4 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all text-base bg-white"
-                  placeholder={t.confirmPlaceholder}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="group relative w-full flex items-center justify-center py-4 px-4 border border-transparent text-base font-bold rounded-2xl text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <Loader2 className="animate-spin w-5 h-5" />
-            ) : (
-              <>
-                {t.submit}
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="text-center text-sm text-gray-600">
-          {t.remember}{' '}
-          <Link href="/login" className="font-semibold text-primary hover:text-primary/80 transition-colors">
-            {t.login}
-          </Link>
-        </div>
-      </div>
-    </div>
+      </p>
+    </AuthShell>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
-      </div>
-    }>
+    <Suspense fallback={<div className="min-h-dvh bg-page" />}>
       <ResetPasswordForm />
     </Suspense>
   );

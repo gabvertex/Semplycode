@@ -4,15 +4,10 @@
  */
 
 .root {
-  --paper: #ffffff;
-  --raised: #f4f7f6;
-  --ink: #13211c;
-  --ink-2: #4b5b56;
-  --ink-3: #6f7d78;
-  --rule: rgba(19, 33, 28, 0.1);
-  --rule-strong: rgba(19, 33, 28, 0.18);
-  --accent: #047857;
-  --accent-wash: #e8f4ee;
+  --paper: var(--page);
+  --ink-3: var(--muted);
+  --accent: var(--brand-ink);
+  --accent-wash: var(--brand-wash);
   --error: #b42318;
   --error-wash: #fdecea;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -36,15 +31,6 @@
 }
 
 :global(html.dark) .root {
-  --paper: #080d14;
-  --raised: #0e151f;
-  --ink: #e6ecf2;
-  --ink-2: #a1adbb;
-  --ink-3: #75828f;
-  --rule: rgba(230, 236, 242, 0.09);
-  --rule-strong: rgba(230, 236, 242, 0.16);
-  --accent: #34d399;
-  --accent-wash: rgba(52, 211, 153, 0.1);
   --error: #f97066;
   --error-wash: rgba(249, 112, 102, 0.12);
   --code-bg: #0b1119;

@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     const limits = getPlanLimits(dbUser?.plan || 'free');
     if (limits.maxNotes !== null) {
       const supabase = getServiceClient();
-      const { count } = await supabase.from('notes').select('*', { count: 'exact', head: true }).eq('user_id', dbUser?.id || user.email);
+      const { count } = await supabase.from('notes').select('*', { count: 'exact', head: true }).eq('user_id', user.email);
       if ((count || 0) >= limits.maxNotes) {
         return NextResponse.json({ error: `Hai raggiunto il limite di ${limits.maxNotes} note per il piano ${dbUser?.plan || 'free'}. Passa a un piano superiore.` }, { status: 403 });
       }

@@ -1,15 +1,19 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import Scene3D from './scene3d/Scene3D';
 import step1 from '@/assets/3d/step-1.webp';
 import step2 from '@/assets/3d/step-2.webp';
 import step3 from '@/assets/3d/step-3.webp';
 
 // Stessa lastra in tre momenti: codice, riga sbagliata, riga corretta.
-const STEP_IMAGES = [step1, step2, step3];
+const STEPS_3D = [
+  { name: 'step-1', poster: step1 },
+  { name: 'step-2', poster: step2 },
+  { name: 'step-3', poster: step3 },
+] as const;
 
 type Step = { title: string; desc: string; slug: string };
 
@@ -77,14 +81,14 @@ const HowItWorks = () => {
         </div>
 
         {/* I tre passi sono una sequenza: numerati come righe di codice */}
-        <ol className="grid grid-cols-1 border-t border-rule md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-16">
           {t.steps.map((step, i) => (
             <li
               key={step.slug}
-              className="flex flex-col border-b border-rule py-8 md:border-b-0 md:px-8 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l"
+              className="flex flex-col"
             >
               <span className="mb-5 font-mono text-sm tabular-nums text-muted">{i + 1}</span>
-              <Image src={STEP_IMAGES[i]} alt="" sizes="280px" className="mb-6 w-full max-w-[280px]" />
+              <Scene3D {...STEPS_3D[i]} sizes="280px" className="mb-6 w-full max-w-[280px]" replayOnHover />
               <h3 className="mb-3 text-lg font-semibold text-ink">{step.title}</h3>
               <p className="mb-5 text-[15px] leading-relaxed text-ink-2">{step.desc}</p>
               <Link

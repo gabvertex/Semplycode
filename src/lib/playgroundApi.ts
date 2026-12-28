@@ -36,16 +36,22 @@ export async function postChatStream(
   onChunk: (content: string) => void,
   onDone: (fullContent: string) => void,
   onError: (error: string, code?: string) => void,
-  extra?: { analysisType?: string; signal?: AbortSignal },
+  extra?: {
+    task?: 'analysis' | 'chat';
+    analysisType?: string;
+    language?: string;
+    hasErrorContext?: boolean;
+    signal?: AbortSignal;
+  },
 ): Promise<AbortController> {
   const controller = new AbortController();
-  const signal = extra?.signal ?? controller.signal;
+  const { signal = controller.signal, ...options } = extra ?? {};
 
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, stream: true, analysisType: extra?.analysisType }),
+      body: JSON.stringify({ messages, stream: true, ...options }),
       signal,
     });
 

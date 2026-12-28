@@ -33,7 +33,7 @@ export default function FAQ() {
           </p>
         </div>
 
-        <div className="divide-y divide-rule border-y border-rule">
+        <div className="divide-y divide-rule">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (

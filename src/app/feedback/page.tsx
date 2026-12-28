@@ -1,46 +1,12 @@
 'use client';
 
 import React, { useEffect, useState, ChangeEvent, FormEvent } from 'react';
-import { motion } from 'framer-motion';
-import { Send, CheckCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
-import CodeFloatBackground from '@/app/components/CodeFloatBackground';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSupabaseSession } from '@/lib/auth';
 import { supportTier, type SupportTier } from '@/lib/support';
-
-function HeroBackground() {
-  return (
-    <>
-      {/* Background orbs - uguali a Hero */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute top-[-120px] left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(16,185,129,0.18) 0%, rgba(16,185,129,0.06) 40%, transparent 68%)",
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 65%)",
-          }}
-        />
-        <div
-          className="absolute top-1/2 right-[-80px] w-[360px] h-[360px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 65%)",
-          }}
-        />
-      </div>
-
-      {/* Background codice fluttuante (decorativo, aria-hidden) - uguale a Hero */}
-      <CodeFloatBackground />
-    </>
-  );
-}
 
 interface FormData {
   name: string;
@@ -58,21 +24,21 @@ export default function FeedbackPage() {
   const { language } = useLanguage();
   const t = {
     it: {
-      thanks: 'Grazie per il tuo feedback!',
-      thanksBody: "Il tuo messaggio è stato ricevuto. Ti risponderemo al più presto all'indirizzo email indicato.",
-      thanksMailto: "Il tuo messaggio è stato preparato nel client email. Inviacelo per completare l'invio.",
+      thanks: 'Messaggio ricevuto',
+      almostDone: 'Manca un passaggio',
+      thanksBody: "Ti rispondiamo all'email che ci hai indicato.",
+      thanksMailto: "Il messaggio è pronto nel tuo programma di posta: invialo da lì per farcelo arrivare.",
       backHome: 'Torna alla home',
-      goBack: 'Torna indietro',
-      title: 'Invia un Feedback',
-      subtitle: 'Il tuo parere è importante per noi. Compila il form e inviaci le tue impressioni, suggerimenti o segnalazioni.',
+      title: 'Scrivici',
+      subtitle: 'Segnala un bug, proponi un\'idea o chiedi aiuto con il tuo account.',
       name: 'Nome',
       namePh: 'Il tuo nome',
       emailPh: 'tua@email.com',
       category: 'Categoria',
       message: 'Il tuo messaggio',
-      messagePh: 'Descrivi il tuo feedback, suggerimento o problema...',
-      sending: 'Invio in corso...',
-      send: 'Invia Feedback',
+      messagePh: 'Cosa è successo, o cosa ti servirebbe?',
+      sending: 'Invio in corso',
+      send: 'Invia',
       footnote: "Cliccando “Invia” il messaggio viene spedito direttamente al team Semplycode.",
       categories: ['Feedback generale', 'Segnalazione bug', 'Richiesta funzionalità', 'Richiesta supporto', 'Altro'] as string[],
       accountEmail: "Email dell'account",
@@ -83,21 +49,21 @@ export default function FeedbackPage() {
       } as Record<SupportTier, (e: string) => string>,
     },
     en: {
-      thanks: 'Thanks for your feedback!',
-      thanksBody: 'Your message has been received. We will reply soon to the email address you provided.',
-      thanksMailto: 'Your message has been prepared in your email client. Send it to complete the submission.',
+      thanks: 'Message received',
+      almostDone: 'One step left',
+      thanksBody: "We'll reply to the email address you gave us.",
+      thanksMailto: 'Your message is ready in your email app: send it from there so it reaches us.',
       backHome: 'Back to home',
-      goBack: 'Go back',
-      title: 'Send Feedback',
-      subtitle: 'Your opinion matters to us. Fill in the form and send us your thoughts, suggestions or reports.',
+      title: 'Write to us',
+      subtitle: 'Report a bug, suggest an idea or get help with your account.',
       name: 'Name',
       namePh: 'Your name',
       emailPh: 'you@email.com',
       category: 'Category',
       message: 'Your message',
-      messagePh: 'Describe your feedback, suggestion or issue...',
-      sending: 'Sending...',
-      send: 'Send Feedback',
+      messagePh: 'What happened, or what do you need?',
+      sending: 'Sending',
+      send: 'Send',
       footnote: 'Clicking "Send" delivers the message directly to the Semplycode team.',
       categories: ['General feedback', 'Bug report', 'Feature request', 'Support request', 'Other'] as string[],
       accountEmail: 'Account email',
@@ -214,94 +180,72 @@ export default function FeedbackPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-white flex flex-col font-sans">
+      <div className="flex min-h-screen flex-col bg-page font-sans text-ink">
         <Navbar />
-        <div className="grow flex items-center justify-center px-4 relative overflow-hidden">
-          <HeroBackground />
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative z-10 max-w-md w-full text-center py-12 sm:py-16"
-          >
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-            <CheckCircle className="w-10 h-10 text-primary" />
+        <main className="flex grow items-center justify-center px-4 pb-16 pt-28">
+          <div className="max-w-md text-center">
+            <h1 className="mb-3 text-3xl font-semibold tracking-[-0.02em]">{viaMailto ? t.almostDone : t.thanks}</h1>
+            <p className="mb-8 text-ink-2">{viaMailto ? t.thanksMailto : t.thanksBody}</p>
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+            >
+              {t.backHome}
+            </Link>
           </div>
-          <h1 className="text-3xl font-bold text-[#0f172a] mb-3">{t.thanks}</h1>
-          <p className="text-[#64748b] mb-8">
-            {viaMailto ? t.thanksMailto : t.thanksBody}
-          </p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-primary hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t.backHome}
-          </Link>
-          </motion.div>
-        </div>
+        </main>
         <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans">
+    <div className="flex min-h-screen flex-col bg-page font-sans text-ink">
       <Navbar />
-      <div className="grow py-12 sm:py-16 px-4 sm:px-6 relative overflow-hidden">
-        <HeroBackground />
-        <div className="relative z-10 max-w-2xl 3xl:max-w-3xl mx-auto">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-[#64748b] hover:text-primary mb-8 transition-colors text-sm font-medium min-h-[44px]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {t.goBack}
-        </Link>
+      <main className="container mx-auto max-w-2xl grow pb-24 pt-28 sm:pt-32">
+        <h1 className="mb-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t.title}</h1>
+        <p className="mb-10 leading-relaxed text-ink-2 sm:text-lg">{t.subtitle}</p>
 
-        <div className="mb-8 sm:mb-10">
-          <h1 className="text-3xl sm:text-4xl 3xl:text-5xl font-bold text-[#0f172a] mb-3">{t.title}</h1>
-          <p className="text-[#475569] text-base sm:text-lg 3xl:text-xl">
-            {t.subtitle}
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-white border border-[#e2e8f0] rounded-2xl p-5 sm:p-8 space-y-6 shadow-sm">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className="block text-sm font-medium text-[#475569] mb-2">{t.name}</label>
+              <label htmlFor="fb-name" className="mb-1.5 block text-sm font-medium text-ink">{t.name}</label>
               <input
                 type="text"
-                name="name"
+                id="fb-name"
+              name="name"
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-[#0f172a] placeholder:text-[#64748b] focus:outline-none focus:border-primary"
+                className="w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm"
                 placeholder={t.namePh}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#475569] mb-2">{accountEmail ? t.accountEmail : 'Email'}</label>
+              <label htmlFor="fb-email" className="mb-1.5 block text-sm font-medium text-ink">{accountEmail ? t.accountEmail : 'Email'}</label>
               <input
                 type="email"
-                name="email"
+                id="fb-email"
+              name="email"
                 value={formData.email}
                 onChange={handleChange}
                 readOnly={!!accountEmail}
                 required
-                className="w-full bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-[#0f172a] placeholder:text-[#64748b] focus:outline-none focus:border-primary"
+                className="w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm"
                 placeholder={t.emailPh}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#475569] mb-2">{t.category}</label>
+            <label htmlFor="fb-category" className="mb-1.5 block text-sm font-medium text-ink">{t.category}</label>
             <select
+              id="fb-category"
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className="w-full bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-[#0f172a] focus:outline-none focus:border-primary"
+              className="w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm"
             >
               {categories.map((cat) => (
                 <option key={cat.value} value={cat.value}>
@@ -312,14 +256,15 @@ export default function FeedbackPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#475569] mb-2">{t.message}</label>
+            <label htmlFor="fb-message" className="mb-1.5 block text-sm font-medium text-ink">{t.message}</label>
             <textarea
+              id="fb-message"
               name="message"
               value={formData.message}
               onChange={handleChange}
               required
               rows={6}
-              className="w-full bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-[#0f172a] placeholder:text-[#64748b] focus:outline-none focus:border-primary resize-y"
+              className="w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm resize-y"
               placeholder={t.messagePh}
             />
           </div>
@@ -327,33 +272,25 @@ export default function FeedbackPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-3 bg-primary hover:bg-emerald-600 disabled:opacity-70 transition-colors text-white font-semibold py-4 rounded-xl text-base"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 disabled:opacity-60 transition-opacity xs:w-auto"
           >
-            {isSubmitting ? (
-              t.sending
-            ) : (
-              <>
-                <Send className="w-5 h-5" />
-                {t.send}
-              </>
-            )}
+            {isSubmitting ? t.sending : t.send}
           </button>
 
           {sendError && (
-            <p role="alert" className="text-sm text-center text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {sendError}
             </p>
           )}
 
-          <p className="text-sm text-center text-[#475569]">
+          <p className="text-sm text-ink-2">
             {t.tierNote[tier](accountEmail || formData.email)}
           </p>
-          <p className="text-xs text-center text-[#64748b]">
+          <p className="text-sm text-muted">
             {t.footnote}
           </p>
         </form>
-        </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

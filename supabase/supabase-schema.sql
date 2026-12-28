@@ -292,3 +292,11 @@ create table if not exists public.agentcloud_connections (
   connected_at  timestamptz not null default now()
 );
 alter table public.agentcloud_connections enable row level security;
+
+-- ------------------------------------------------------------
+-- Piano, crediti e chiavi si cambiano solo dal server. L'RLS senza policy
+-- basta già; togliendo anche i permessi, una policy aggiunta per errore non
+-- permetterebbe a un utente di assegnarsi un piano.
+-- ------------------------------------------------------------
+revoke all on public.users, public.shared_links, public.agentcloud_connections
+  from anon, authenticated;

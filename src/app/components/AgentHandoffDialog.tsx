@@ -48,9 +48,9 @@ async function api(path: string, init?: RequestInit): Promise<{ ok: boolean; dat
 }
 
 const FIELD =
-  "mt-1.5 w-full rounded-xl border border-emerald-900/40 bg-[#061014] px-3 py-2.5 text-sm font-normal text-gray-100 outline-none focus:border-primary disabled:opacity-60";
+  "mt-1.5 w-full rounded-xl border border-rule bg-raised px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-brand disabled:opacity-60";
 const PRIMARY =
-  "w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm disabled:opacity-50";
+  "w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm disabled:opacity-50";
 
 /** Passa una risposta della chat a un agente di AgentCloud e ne riporta la risposta. */
 export default function AgentHandoffDialog({
@@ -133,22 +133,22 @@ export default function AgentHandoffDialog({
       ref={dialog}
       onClose={onClose}
       aria-labelledby="handoff-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-emerald-900/40 bg-[#0d1117] p-6 text-gray-300 shadow-2xl backdrop:bg-black/70"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-rule bg-surface p-6 text-ink-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop:bg-black/70"
     >
       <div className="flex items-start justify-between gap-4">
-        <h3 id="handoff-title" className="text-lg font-bold text-white">{t.title}</h3>
+        <h3 id="handoff-title" className="text-lg font-semibold text-ink">{t.title}</h3>
         <button
           type="button"
           onClick={() => dialog.current?.close()}
           aria-label={t.close}
-          className="p-1 rounded-lg text-gray-400 hover:text-white"
+          className="p-1 rounded-lg text-ink-2 hover:text-ink"
         >
           <X size={16} />
         </button>
       </div>
 
       {agents === null ? (
-        <p role="status" className="mt-5 flex items-center gap-2 text-sm text-gray-400">
+        <p role="status" className="mt-5 flex items-center gap-2 text-sm text-ink-2">
           <Loader2 size={16} className="animate-spin" /> {t.loading}
         </p>
       ) : !connected ? (
@@ -183,7 +183,7 @@ export default function AgentHandoffDialog({
               className={FIELD}
             />
           </label>
-          <p className="text-xs text-gray-400">{t.note}</p>
+          <p className="text-xs text-ink-2">{t.note}</p>
           <button type="submit" disabled={busy || !instruction.trim()} className={PRIMARY}>
             {busy && <Loader2 size={16} className="animate-spin" />}
             {busy ? t.working : t.send}
@@ -191,8 +191,8 @@ export default function AgentHandoffDialog({
         </form>
       ) : null}
 
-      {!connected && error === null && <p className="mt-4 text-sm leading-relaxed text-gray-400">{t.intro}</p>}
-      {error !== null && <p role="alert" className="mt-4 text-sm text-red-400">{error || t.failed}</p>}
+      {!connected && error === null && <p className="mt-4 text-sm leading-relaxed text-ink-2">{t.intro}</p>}
+      {error !== null && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{error || t.failed}</p>}
     </dialog>
   );
 }

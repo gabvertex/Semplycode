@@ -4,22 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSupabaseSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
-import { motion, type Variants } from "framer-motion";
-import {
-  User,
-  Mail,
-  CreditCard,
-  LogOut,
-  Loader2,
-  Save,
-  Sun,
-  Moon,
-  Globe,
-  ChevronDown,
-  Crown,
-  Shield,
-  FolderDown,
-} from "lucide-react";
+import { User, Loader2, Save, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "../../context/LanguageContext";
 import { supportTier } from "@/lib/support";
@@ -42,38 +27,15 @@ interface FeedbackInfo {
   message: string;
 }
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.07, duration: 0.35, ease: "easeOut" as const },
-  }),
-};
+const section = "border-t border-rule py-8";
+const h2 = "mb-4 text-lg font-semibold text-ink";
+const field =
+  "w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm";
+const label = "mb-1.5 block text-sm font-medium text-ink";
+const secondary =
+  "inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors";
 
-function PlanBadge({ plan }: { plan: string }) {
-  const { language } = useLanguage();
-  const map: Record<string, { label: string; color: string }> = language === "en"
-    ? {
-        free:       { label: "Free Plan",     color: "bg-slate-100 text-slate-600 border-slate-200" },
-        starter:    { label: "Starter Plan",  color: "bg-blue-50 text-blue-600 border-blue-200" },
-        pro:        { label: "Pro Plan",      color: "bg-violet-50 text-violet-600 border-violet-200" },
-        enterprise: { label: "Enterprise",    color: "bg-amber-50 text-amber-600 border-amber-200" },
-      }
-    : {
-        free:       { label: "Piano Gratuito",  color: "bg-slate-100 text-slate-600 border-slate-200" },
-        starter:    { label: "Piano Starter",   color: "bg-blue-50 text-blue-600 border-blue-200" },
-        pro:        { label: "Piano Pro",       color: "bg-violet-50 text-violet-600 border-violet-200" },
-        enterprise: { label: "Enterprise",     color: "bg-amber-50 text-amber-600 border-amber-200" },
-      };
-  const { label, color } = map[plan] ?? map.free;
-  return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${color}`}>
-      <Crown className="w-3 h-3" />
-      {label}
-    </span>
-  );
-}
+const PLAN_NAME: Record<string, string> = { free: "Free", starter: "Starter", pro: "Pro", enterprise: "Team" };
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -85,77 +47,73 @@ export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
   const t = {
     it: {
-      activeAccount: "Account attivo",
       personalInfo: "Informazioni personali",
       firstName: "Nome",
       lastName: "Cognome",
-      emailLocked: "L'email non può essere modificata.",
+      emailLocked: "L'email non si può cambiare.",
       subscription: "Abbonamento",
-      support: { priority: "Supporto prioritario", email: "Supporto via email", standard: "Scrivici" },
+      support: { priority: "Supporto prioritario incluso.", email: "Supporto via email incluso.", standard: "Hai un problema o una domanda?" },
       supportCta: "Contatta il supporto",
-      tokensFree: "30 crediti / mese ≈ ~6 analisi",
-      tokensStarter: "1.500 crediti / mese ≈ ~300 analisi",
-      tokensPro: "3.000 crediti / mese ≈ ~600 analisi",
-      tokensEnterprise: "Team — lista d’attesa (crediti su richiesta)",
+      tokensFree: "30 crediti al mese, circa 6 analisi",
+      tokensStarter: "1.500 crediti al mese, circa 300 analisi",
+      tokensPro: "3.000 crediti al mese, circa 600 analisi",
+      tokensEnterprise: "Crediti su richiesta",
       language: "Lingua",
-      theme: "Tema",
+      title: "Impostazioni",
+      seePlans: "Vedi i piani",
+      manage: "Gestisci o disdici",
+      manageHint: "Su Stripe puoi disdire, cambiare carta e scaricare le fatture.",
+      manageFailed: "Non riusciamo ad aprire la gestione dell'abbonamento. Riprova tra poco.",
+      appearance: "Lingua e tema",
       darkTheme: "Tema scuro",
-      lightTheme: "Tema chiaro",
-      darkDesc: "Passa al tema chiaro per una visuale più luminosa",
-      lightDesc: "Passa al tema scuro per minore affaticamento visivo",
-      toggleTheme: "Cambia tema",
-      exportTitle: "Esportazione & Download",
-      customizable: "Personalizzabile",
-      exportDesc: "Configura il percorso o prefisso di salvataggio per i file di codice (.py, .ts, .js, .html, ecc.) e le chat AI esportate.",
-      exportPathLabel: "Cartella o Percorso di destinazione preferito",
+      exportTitle: "Esportazione",
+      exportDesc: "Vale per il codice e le chat che scarichi da questo browser.",
+      exportPathLabel: "Cartella preferita",
       exportPathPh: "es. C:/Progetti/Semplycode oppure Semplycode/Exports",
-      exportHint: "Suggerimento: puoi anche impostare la cartella dei download predefinita nelle impostazioni del tuo browser per salvare i file scaricati direttamente in questo percorso.",
-      prefixLabel: "Includi nome cartella come prefisso file",
-      prefixExA: "Es.",
-      prefixExB: "per identificare subito la provenienza del file.",
-      savedOk: "Modifiche e impostazioni di esportazione salvate con successo.",
+      exportHint: "Dove finiscono i file lo decide il browser: per cambiarlo, imposta la cartella dei download nelle sue impostazioni.",
+      prefixLabel: "Metti il nome della cartella davanti ai file",
+      prefixExA: "Per esempio",
+      savedOk: "Modifiche salvate.",
       saveFailed: "Salvataggio non riuscito",
       noChanges: "Nessuna modifica da salvare",
       saveChangesTitle: "Salva le modifiche",
-      saving: "Salvataggio...",
-      save: "Salva Modifiche",
+      saving: "Salvataggio",
+      save: "Salva modifiche",
       logout: "Esci dall'account",
     },
     en: {
-      activeAccount: "Active account",
       personalInfo: "Personal info",
       firstName: "First name",
       lastName: "Last name",
       emailLocked: "Email cannot be changed.",
       subscription: "Subscription",
-      support: { priority: "Priority support", email: "Email support", standard: "Write to us" },
+      support: { priority: "Priority support included.", email: "Email support included.", standard: "Have a problem or a question?" },
       supportCta: "Contact support",
-      tokensFree: "30 credits / mo ≈ ~6 analyses",
-      tokensStarter: "1,500 credits / mo ≈ ~300 analyses",
-      tokensPro: "3,000 credits / mo ≈ ~600 analyses",
-      tokensEnterprise: "Team — waitlist (credits on request)",
+      tokensFree: "30 credits a month, about 6 analyses",
+      tokensStarter: "1,500 credits a month, about 300 analyses",
+      tokensPro: "3,000 credits a month, about 600 analyses",
+      tokensEnterprise: "Credits on request",
       language: "Language",
-      theme: "Theme",
+      title: "Settings",
+      seePlans: "See plans",
+      manage: "Manage or cancel",
+      manageHint: "On Stripe you can cancel, change card and download invoices.",
+      manageFailed: "We can't open subscription management. Try again shortly.",
+      appearance: "Language and theme",
       darkTheme: "Dark theme",
-      lightTheme: "Light theme",
-      darkDesc: "Switch to the light theme for a brighter view",
-      lightDesc: "Switch to the dark theme for less eye strain",
-      toggleTheme: "Toggle theme",
-      exportTitle: "Export & Download",
-      customizable: "Customizable",
-      exportDesc: "Configure the save path or prefix for code files (.py, .ts, .js, .html, etc.) and exported AI chats.",
-      exportPathLabel: "Preferred destination folder or path",
+      exportTitle: "Export",
+      exportDesc: "Applies to the code and chats you download from this browser.",
+      exportPathLabel: "Preferred folder",
       exportPathPh: "e.g. C:/Projects/Semplycode or Semplycode/Exports",
-      exportHint: "Tip: you can also set the default download folder in your browser settings to save downloaded files directly to this path.",
-      prefixLabel: "Include folder name as file prefix",
-      prefixExA: "E.g.",
-      prefixExB: "to immediately identify the file origin.",
-      savedOk: "Changes and export settings saved successfully.",
+      exportHint: "The browser decides where files are saved: to change it, set the download folder in its settings.",
+      prefixLabel: "Add the folder name to file names",
+      prefixExA: "For example",
+      savedOk: "Changes saved.",
       saveFailed: "Save failed",
       noChanges: "No changes to save",
       saveChangesTitle: "Save changes",
-      saving: "Saving...",
-      save: "Save Changes",
+      saving: "Saving",
+      save: "Save changes",
       logout: "Log out",
     },
   }[language];
@@ -184,6 +142,28 @@ export default function SettingsPage() {
       router.push("/login");
     }
   }, [supabaseUser, status, router]);
+
+  const [portalLoading, setPortalLoading] = useState(false);
+  const [portalError, setPortalError] = useState("");
+  // Team si attiva a mano, senza abbonamento Stripe.
+  const hasSubscription = user?.plan === "starter" || user?.plan === "pro";
+
+  const openPortal = async () => {
+    setPortalLoading(true);
+    setPortalError("");
+    try {
+      const response = await fetch("/api/billing/portal", { method: "POST" });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setPortalError(data.error || t.manageFailed);
+    } catch {
+      setPortalError(t.manageFailed);
+    }
+    setPortalLoading(false);
+  };
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -274,277 +254,182 @@ export default function SettingsPage() {
     <>
       <Navbar />
 
-      <div className="w-full max-w-2xl 3xl:max-w-3xl mx-auto px-4 sm:px-6 mt-20 sm:mt-24 mb-16 space-y-4">
+      <main className="container mx-auto max-w-3xl pb-24 pt-28 sm:pt-32">
+        <h1 className="mb-8 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">{t.title}</h1>
 
-        {/* ── Profile hero card ─────────────────────────── */}
-        <motion.div
-          custom={0} variants={cardVariants} initial="hidden" animate="visible"
-          className="relative overflow-hidden bg-white border border-[#e2e8f0] rounded-3xl shadow-xl shadow-black/5 p-6 sm:p-8"
-        >
-          {/* decorative glow */}
-          <div className="absolute -top-20 -right-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none" />
-
-          <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-5">
-            {/* Avatar */}
-            <div className="relative shrink-0">
-              {user.avatarUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={user.avatarUrl}
-                  alt="Avatar"
-                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-emerald-500/20"
-                />
-              ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl font-bold ring-4 ring-emerald-500/20 shadow-lg shadow-emerald-500/25">
-                  {initials}
-                </div>
-              )}
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-400 rounded-full border-2 border-white" />
+        <div className="mb-8 flex items-center gap-4">
+          {user.avatarUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={user.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-rule bg-raised text-lg font-medium text-ink-2">
+              {initials}
             </div>
-
-            {/* Name + email + plan */}
-            <div className="flex-1 text-center sm:text-left min-w-0">
-              <h1 className="text-2xl font-bold text-[#0f172a] truncate">
-                {user.firstName} {user.lastName}
-              </h1>
-              <p className="text-sm text-[#64748b] mt-0.5 truncate">{user.email}</p>
-              <div className="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start">
-                <PlanBadge plan={user.plan} />
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-600 border-emerald-200">
-                  <Shield className="w-3 h-3" />
-                  {t.activeAccount}
-                </span>
-              </div>
-            </div>
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-medium text-ink">
+              {user.firstName} {user.lastName}
+            </p>
+            <p className="truncate text-sm text-muted">{user.email}</p>
           </div>
-        </motion.div>
+        </div>
 
-        {/* ── Edit name ─────────────────────────────────── */}
-        <motion.div
-          custom={1} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-[#0f172a] mb-4 flex items-center gap-2">
-            <User className="w-4 h-4 text-emerald-500" /> {t.personalInfo}
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-3">
+        <section className={section}>
+          <h2 className={h2}>{t.personalInfo}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-[#64748b] mb-1.5">{t.firstName}</label>
+              <label htmlFor="first-name" className={label}>{t.firstName}</label>
               <input
+                id="first-name"
                 type="text"
+                autoComplete="given-name"
                 value={user.firstName}
                 onChange={(e) => setUser({ ...user, firstName: e.target.value })}
-                className="w-full px-4 py-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+                className={field}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#64748b] mb-1.5">{t.lastName}</label>
+              <label htmlFor="last-name" className={label}>{t.lastName}</label>
               <input
+                id="last-name"
                 type="text"
+                autoComplete="family-name"
                 value={user.lastName}
                 onChange={(e) => setUser({ ...user, lastName: e.target.value })}
-                className="w-full px-4 py-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+                className={field}
               />
             </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="email" className={label}>Email</label>
+              <input id="email" type="email" value={user.email} disabled className={`${field} cursor-not-allowed bg-raised text-muted`} />
+              <p className="mt-1.5 text-sm text-muted">{t.emailLocked}</p>
+            </div>
           </div>
-        </motion.div>
+        </section>
 
-        {/* ── Email (readonly) ──────────────────────────── */}
-        <motion.div
-          custom={2} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-[#0f172a] mb-4 flex items-center gap-2">
-            <Mail className="w-4 h-4 text-emerald-500" /> Email
-          </h2>
-          <input
-            type="email"
-            value={user.email}
-            disabled
-            className="w-full px-4 py-2.5 bg-[#f1f5f9] border border-[#e2e8f0] rounded-xl text-sm text-[#94a3b8] cursor-not-allowed"
-          />
-          <p className="text-xs text-[#94a3b8] mt-2">{t.emailLocked}</p>
-        </motion.div>
-
-        {/* ── Piano ─────────────────────────────────────── */}
-        <motion.div
-          custom={3} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-[#0f172a] mb-4 flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-emerald-500" /> {t.subscription}
-          </h2>
-          <div className="flex items-center justify-between bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-4">
+        <section className={section}>
+          <h2 className={h2}>{t.subscription}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <PlanBadge plan={user.plan} />
-              <p className="text-xs text-[#64748b] mt-2">{tokenLabel}</p>
+              <p className="font-medium text-ink">{PLAN_NAME[user.plan] ?? PLAN_NAME.free}</p>
+              <p className="text-sm text-ink-2">{tokenLabel}</p>
             </div>
             {user.plan === "free" && (
-              <Link
-                href="/pricing"
-                className="shrink-0 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold rounded-xl shadow shadow-emerald-500/20 hover:brightness-110 transition-all"
-              >
-                Upgrade
+              <Link href="/pricing" className={secondary}>
+                {t.seePlans}
               </Link>
             )}
+            {hasSubscription && (
+              <button type="button" onClick={openPortal} disabled={portalLoading} className={`${secondary} gap-2 disabled:opacity-60`}>
+                {portalLoading && <Loader2 size={16} className="animate-spin" />}
+                {t.manage}
+              </button>
+            )}
           </div>
-          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
-            <span className="text-[#64748b]">{t.support[supportTier(user.plan)]}</span>
-            <Link href="/feedback?topic=support" className="font-medium text-emerald-700 hover:underline">
+          {portalError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{portalError}</p>}
+          {hasSubscription && <p className="mt-4 text-sm text-ink-2">{t.manageHint}</p>}
+          <p className="mt-4 text-sm text-ink-2">
+            {t.support[supportTier(user.plan)]}{" "}
+            <Link
+              href="/feedback?topic=support"
+              className="text-brand-ink underline decoration-brand-rule underline-offset-4 hover:decoration-current transition-colors"
+            >
               {t.supportCta}
             </Link>
-          </div>
-        </motion.div>
+          </p>
+        </section>
 
         <AgentCloudSettings />
 
-        {/* ── Lingua ────────────────────────────────────── */}
-        <motion.div
-          custom={4} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-[#0f172a] mb-4 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-emerald-500" /> {t.language}
-          </h2>
-          <div className="relative">
-            <select
-              value={language}
-              onChange={(e) => toggleLanguage(e.target.value as "it" | "en")}
-              className="appearance-none w-full px-4 py-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all cursor-pointer"
-            >
-              <option value="it">Italiano</option>
-              <option value="en">English</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94a3b8]" />
-          </div>
-        </motion.div>
-
-        {/* ── Tema ──────────────────────────────────────── */}
-        <motion.div
-          custom={5} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-[#0f172a] mb-4 flex items-center gap-2">
-            {theme === "dark" ? <Sun className="w-4 h-4 text-emerald-500" /> : <Moon className="w-4 h-4 text-emerald-500" />}
-            {t.theme}
-          </h2>
-          <div className="flex items-center justify-between">
+        <section className={section}>
+          <h2 className={h2}>{t.appearance}</h2>
+          <div className="grid items-end gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-sm font-medium text-[#0f172a]">
-                {theme === "dark" ? t.darkTheme : t.lightTheme}
-              </p>
-              <p className="text-xs text-[#64748b] mt-0.5">
-                {theme === "dark" ? t.darkDesc : t.lightDesc}
-              </p>
+              <label htmlFor="language" className={label}>{t.language}</label>
+              <div className="relative">
+                <select
+                  id="language"
+                  value={language}
+                  onChange={(e) => toggleLanguage(e.target.value as "it" | "en")}
+                  className={`${field} cursor-pointer appearance-none pr-10`}
+                >
+                  <option value="it">Italiano</option>
+                  <option value="en">English</option>
+                </select>
+                <ChevronDown size={16} strokeWidth={1.5} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+              </div>
             </div>
-            {/* Toggle switch */}
-            <button
-              onClick={toggleTheme}
-              aria-label={t.toggleTheme}
-              className={`relative w-14 h-7 rounded-full transition-colors duration-300 ${
-                theme === "dark" ? "bg-emerald-500" : "bg-[#cbd5e1]"
-              }`}
+            <div className="flex h-11 items-center justify-between gap-4">
+              <span id="dark-theme" className="text-sm font-medium text-ink">{t.darkTheme}</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme === "dark"}
+                aria-labelledby="dark-theme"
+                onClick={toggleTheme}
+                className={`h-7 w-12 rounded-full p-1 transition-colors ${theme === "dark" ? "bg-brand" : "bg-rule-strong"}`}
+              >
+                <span className={`block h-5 w-5 rounded-full bg-surface transition-transform ${theme === "dark" ? "translate-x-5" : ""}`} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className={section}>
+          <h2 className={`${h2} !mb-1`}>{t.exportTitle}</h2>
+          <p className="mb-4 text-sm text-ink-2">{t.exportDesc}</p>
+          <label htmlFor="export-path-input" className={label}>{t.exportPathLabel}</label>
+          <input
+            id="export-path-input"
+            type="text"
+            value={exportPath}
+            onChange={(e) => setExportPath(e.target.value)}
+            placeholder={t.exportPathPh}
+            className={`${field} font-mono`}
+          />
+          <p className="mt-1.5 text-sm text-muted">{t.exportHint}</p>
+          <label className="mt-4 flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={exportAutoPrefix}
+              onChange={(e) => setExportAutoPrefix(e.target.checked)}
+              className="mt-0.5 h-4 w-4 cursor-pointer accent-brand"
+            />
+            <span className="text-sm">
+              <span className="block font-medium text-ink">{t.prefixLabel}</span>
+              <span className="text-muted">
+                {t.prefixExA} <code className="font-mono text-ink-2">Exports_solution.py</code>
+              </span>
+            </span>
+          </label>
+        </section>
+
+        <div className={section}>
+          {feedback && (
+            <p
+              role={feedback.type === "error" ? "alert" : "status"}
+              className={`mb-4 text-sm ${feedback.type === "success" ? "text-brand-ink" : "text-red-600 dark:text-red-400"}`}
             >
-              <div
-                className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300 ${
-                  theme === "dark" ? "left-[1.875rem]" : "left-0.5"
-                }`}
-              />
+              {feedback.message}
+            </p>
+          )}
+          <div className="flex flex-col justify-between gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={loading || !isDirty}
+              title={!isDirty ? t.noChanges : t.saveChangesTitle}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 transition-opacity"
+            >
+              {loading && <Loader2 size={16} className="animate-spin" />}
+              {loading ? t.saving : t.save}
+            </button>
+            <button type="button" onClick={handleLogout} className={secondary}>
+              {t.logout}
             </button>
           </div>
-        </motion.div>
-
-        {/* ── Configurazione Percorso Esportazione ──────── */}
-        <motion.div
-          custom={6} variants={cardVariants} initial="hidden" animate="visible"
-          className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-[#0f172a] flex items-center gap-2">
-              <FolderDown className="w-4 h-4 text-emerald-500" /> {t.exportTitle}
-            </h2>
-            <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-              {t.customizable}
-            </span>
-          </div>
-          <p className="text-xs text-[#64748b] mb-4 leading-relaxed">
-            {t.exportDesc}
-          </p>
-
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="export-path-input" className="block text-xs font-semibold text-[#334155] mb-1.5">
-                {t.exportPathLabel}
-              </label>
-              <input
-                id="export-path-input"
-                type="text"
-                value={exportPath}
-                onChange={(e) => setExportPath(e.target.value)}
-                placeholder={t.exportPathPh}
-                className="w-full px-4 py-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-xs text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-mono transition-all"
-              />
-              <p className="text-[11px] text-[#94a3b8] mt-1.5 leading-relaxed">
-                {t.exportHint}
-              </p>
-            </div>
-
-            <label className="flex items-center gap-3 p-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
-              <input
-                type="checkbox"
-                checked={exportAutoPrefix}
-                onChange={(e) => setExportAutoPrefix(e.target.checked)}
-                className="rounded border-[#cbd5e1] text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
-              />
-              <div className="text-xs">
-                <span className="font-semibold text-[#0f172a] block">{t.prefixLabel}</span>
-                <span className="text-[#64748b] text-[11px]">
-                  {t.prefixExA} <code className="text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded">Exports_solution.py</code> {t.prefixExB}
-                </span>
-              </div>
-            </label>
-          </div>
-        </motion.div>
-
-        {/* ── Feedback ──────────────────────────────────── */}
-        {feedback && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-            className={`rounded-xl px-4 py-3 text-sm font-medium border ${
-              feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                : "bg-red-50 text-red-600 border-red-200"
-            }`}
-          >
-            {feedback.message}
-          </motion.div>
-        )}
-
-        {/* ── Actions ───────────────────────────────────── */}
-        <motion.div
-          custom={6} variants={cardVariants} initial="hidden" animate="visible"
-          className="flex flex-col sm:flex-row gap-3 pb-2"
-        >
-          <button
-            onClick={handleSave}
-            disabled={loading || !isDirty}
-            title={!isDirty ? t.noChanges : t.saveChangesTitle}
-            className="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-semibold shadow shadow-emerald-500/20 hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allow disabled:hover:brightness-100"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {loading ? t.saving : t.save}
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="flex-1 py-3 border border-red-200 text-red-500 rounded-xl text-sm font-semibold hover:bg-red-50 transition-colors flex items-center justify-center gap-2"
-          >
-            <LogOut className="w-4 h-4" />
-            {t.logout}
-          </button>
-        </motion.div>
-
-      </div>
+        </div>
+      </main>
 
       <Footer />
     </>

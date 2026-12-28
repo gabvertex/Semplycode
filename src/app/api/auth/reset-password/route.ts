@@ -16,8 +16,8 @@ export async function POST(req: NextRequest) {
     if (password !== confirmPassword) {
       return NextResponse.json({ error: tr(req, 'Le password non corrispondono', 'Passwords don\'t match') }, { status: 400 });
     }
-    if (password.length < 6) {
-      return NextResponse.json({ error: tr(req, 'La password deve contenere almeno 6 caratteri', 'The password must be at least 6 characters') }, { status: 400 });
+    if (password.length < 8) {
+      return NextResponse.json({ error: tr(req, 'La password deve contenere almeno 8 caratteri', 'The password must be at least 8 characters') }, { status: 400 });
     }
 
     const supabase = await createClient();

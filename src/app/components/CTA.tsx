@@ -102,7 +102,7 @@ const CTA = () => {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleClick}
-              className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full text-base font-bold transition-all group"
+              className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full text-base font-bold transition-colors group"
               style={{
                 background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
                 color: "#fff",

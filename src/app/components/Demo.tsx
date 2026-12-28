@@ -44,7 +44,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { postChatStream, formatApiError } from "@/lib/playgroundApi";
 import CodeApplyModal from "./playground/CodeApplyModal";
-import { buildAnalysisSystemPrompt, REVIEWER_DEPTH_RULES, getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
+import { getAnalysisTypeLabels, getAnalysisTypeDescriptions } from "@/lib/analysisPrompts";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface Message {
@@ -127,7 +127,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
   const copyLabel = lang === "en" ? "Copy" : "Copia";
   const applyLabel = lang === "en" ? "Apply" : "Applica";
   const renderInlineCode = (children: React.ReactNode) => (
-    <code className="bg-emerald-950/80 px-1.5 py-0.5 rounded text-emerald-300 text-[13px] font-mono whitespace-nowrap">
+    <code className="bg-brand-wash px-1.5 py-0.5 rounded text-brand-ink text-[13px] font-mono whitespace-nowrap">
       {children}
     </code>
   );
@@ -135,28 +135,29 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
     <div className="relative text-left [&>*:first-child]:mt-0 min-w-0">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        disallowedElements={["img"]}
         components={{
           pre: ({ children }) => <>{children}</>,
           h1: ({ ...props }) => (
-            <h1 className="text-base font-bold text-white mb-3 mt-1 first:mt-0" {...props} />
+            <h1 className="text-base font-semibold text-ink mb-3 mt-1 first:mt-0" {...props} />
           ),
           h2: ({ ...props }) => (
-            <h2 className="text-[15px] font-bold text-white mt-6 mb-3 first:mt-0 pt-4 border-t border-emerald-900/30 first:border-t-0 first:pt-0" {...props} />
+            <h2 className="text-[15px] font-semibold text-ink mt-6 mb-3 first:mt-0 pt-4 border-t border-rule first:border-t-0 first:pt-0" {...props} />
           ),
           h3: ({ ...props }) => (
-            <h3 className="text-sm font-semibold text-primary mt-4 mb-2 first:mt-0" {...props} />
+            <h3 className="text-sm font-semibold text-brand-ink mt-4 mb-2 first:mt-0" {...props} />
           ),
           h4: ({ ...props }) => (
-            <h4 className="text-sm font-medium text-gray-200 mt-3 mb-1.5" {...props} />
+            <h4 className="text-sm font-medium text-ink mt-3 mb-1.5" {...props} />
           ),
           p: ({ ...props }) => (
-            <p className="mb-3 last:mb-0 text-sm leading-relaxed text-gray-300" {...props} />
+            <p className="mb-3 last:mb-0 text-sm leading-relaxed text-ink-2" {...props} />
           ),
           ul: ({ ...props }) => (
-            <ul className="my-3 space-y-2 pl-5 list-disc marker:text-primary/70 text-gray-300" {...props} />
+            <ul className="my-3 space-y-2 pl-5 list-disc marker:text-brand-ink text-ink-2" {...props} />
           ),
           ol: ({ ...props }) => (
-            <ol className="my-3 space-y-2 pl-5 list-decimal text-sm text-gray-300 marker:text-primary/80" {...props} />
+            <ol className="my-3 space-y-2 pl-5 list-decimal text-sm text-ink-2 marker:text-brand-ink" {...props} />
           ),
           li: ({ children, ...props }: { children?: React.ReactNode }) => (
             <li className="text-sm leading-relaxed [&>p]:mb-1.5 [&>p]:last:mb-0" {...props}>
@@ -164,13 +165,13 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
             </li>
           ),
           blockquote: ({ ...props }) => (
-            <blockquote className="my-3 pl-3 border-l-2 border-primary/50 text-gray-400 text-sm" {...props} />
+            <blockquote className="my-3 pl-3 border-l-2 border-brand-rule text-ink-2 text-sm" {...props} />
           ),
           strong: ({ ...props }) => (
-            <strong className="font-semibold text-emerald-300" {...props} />
+            <strong className="font-semibold text-brand-ink" {...props} />
           ),
           a: ({ ...props }) => (
-            <a className="text-primary underline underline-offset-2 hover:text-primary/80" target="_blank" rel="noopener noreferrer" {...props} />
+            <a className="text-brand-ink underline underline-offset-2 hover:text-ink" target="_blank" rel="noopener noreferrer" {...props} />
           ),
           // NOTA react-markdown v10: la prop `inline` non esiste più.
           // I blocchi hanno className "language-xxx", l'inline no.
@@ -191,15 +192,15 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
               return renderInlineCode(raw.trim());
             }
             return (
-              <div className="my-4 w-full max-w-full rounded-xl overflow-hidden border border-emerald-800/40 bg-[#010409]">
-                <div className="flex items-center justify-between gap-2 px-3 py-2 bg-emerald-950/60 border-b border-emerald-900/30">
-                  <span className="text-[11px] font-mono text-gray-400 truncate">
+              <div className="my-4 w-full max-w-full rounded-xl overflow-hidden border border-rule bg-page">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 bg-brand-wash border-b border-rule">
+                  <span className="text-[11px] font-mono text-ink-2 truncate">
                     {codeLang}
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      className="text-[11px] px-2.5 py-1 rounded-md bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600/40 transition-colors"
+                      className="text-[11px] px-2.5 py-1 rounded-md bg-brand-wash text-brand-ink hover:bg-brand/20 transition-colors"
                       onClick={() => {
                         try {
                           navigator.clipboard.writeText(raw);
@@ -212,7 +213,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
                     </button>
                     <button
                       type="button"
-                      className="text-[11px] px-2.5 py-1 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors"
+                      className="text-[11px] px-2.5 py-1 rounded-md bg-brand text-on-brand hover:opacity-90 transition-colors"
                       onClick={() => {
                         window.dispatchEvent(
                           new CustomEvent("semplycode:previewApply", {
@@ -225,8 +226,8 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
                     </button>
                   </span>
                 </div>
-                <pre className="p-4 overflow-x-auto m-0 max-h-80 demo-scroll">
-                  <code className="text-[13px] font-mono leading-relaxed text-gray-200 whitespace-pre">
+                <pre className="p-4 overflow-x-auto m-0 max-h-80">
+                  <code className="text-[13px] font-mono leading-relaxed text-ink whitespace-pre">
                     {children}
                   </code>
                 </pre>
@@ -257,28 +258,28 @@ interface DemoMessageProps {
  */
 const DemoAvatar = ({ streaming }: { streaming: boolean }) => (
   <div
-    className="relative mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-[#0b1714] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+    className="relative mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-rule bg-surface"
     aria-hidden="true"
   >
     <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
       <path
         d="M11 8.5c-2 0-3 1-3 3v2c0 1.3-.7 2-2 2.5 1.3.5 2 1.2 2 2.5v2c0 2 1 3 3 3"
-        stroke="#34d399"
+        stroke="var(--brand)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M21 8.5c2 0 3 1 3 3v2c0 1.3.7 2 2 2.5-1.3.5-2 1.2-2 2.5v2c0 2-1 3-3 3"
-        stroke="#34d399"
+        stroke="var(--brand)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {streaming ? (
-        <rect x="15" y="11" width="2" height="10" rx="1" fill="#a7f3d0" className="demo-caret" />
+        <rect x="15" y="11" width="2" height="10" rx="1" fill="var(--ink-2)" className="demo-caret" />
       ) : (
-        <rect x="13" y="19" width="6" height="2" rx="1" fill="#a7f3d0" />
+        <rect x="13" y="19" width="6" height="2" rx="1" fill="var(--ink-2)" />
       )}
     </svg>
   </div>
@@ -305,13 +306,13 @@ const DemoMessage = ({ message, lang, isLastAssistant, isStreaming = false, onRe
       {!isUser && <DemoAvatar streaming={isStreaming} />}
       <div
         className={`${isUser ? "max-w-[85%]" : "flex-1 min-w-0"} rounded-2xl ${isUser
-          ? "bg-primary/20 border border-primary/30 text-gray-100 px-4 py-3"
-          : "bg-[#061014]/90 border border-emerald-900/25 text-gray-300 px-5 py-4"
+          ? "bg-brand-wash border border-brand-rule text-ink px-4 py-3"
+          : "bg-raised border border-rule text-ink-2 px-5 py-4"
           }`}
       >
         {!isUser && (
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-medium text-emerald-300/90">
+            <p className="text-xs font-medium text-brand-ink">
               Semplycode AI
             </p>
           </div>
@@ -324,11 +325,11 @@ const DemoMessage = ({ message, lang, isLastAssistant, isStreaming = false, onRe
           <>
             <DemoAIResponse content={displayContent} lang={lang} />
             {displayContent && (
-              <div className="flex items-center gap-1 mt-3 pt-2 border-t border-emerald-900/15">
+              <div className="flex items-center gap-1 mt-3 pt-2 border-t border-rule">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-primary rounded-md hover:bg-emerald-900/15 transition-all"
+                  className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors"
                   title={lang === "en" ? "Copy answer" : "Copia risposta"}
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
@@ -338,7 +339,7 @@ const DemoMessage = ({ message, lang, isLastAssistant, isStreaming = false, onRe
                   <button
                     type="button"
                     onClick={onRegenerate}
-                    className="flex items-center gap-1 px-2 py-1 text-[10px] text-gray-500 hover:text-emerald-400 rounded-md hover:bg-emerald-900/15 transition-all ml-auto"
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] text-muted hover:text-ink rounded-md hover:bg-raised transition-colors ml-auto"
                     title={lang === "en" ? "Regenerate" : "Rielabora"}
                   >
                     <RefreshCw size={12} />
@@ -831,22 +832,9 @@ const DemoSection = () => {
     let accumulatedContent = "";
 
     try {
-      const lineCount = currentCode.split("\n").length;
-      const systemPrompt =
-        buildAnalysisSystemPrompt({
-          analysisType,
-          lang: detectedLang || "javascript",
-          needsLineRefs: lineCount > 50,
-          hasErrorContext: false,
-        }) +
-        "\nNon mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale.";
       const typeLabel = typeLabels[analysisType] || analysisType;
       await postChatStream(
         [
-          {
-            role: "system",
-            content: systemPrompt,
-          },
           {
             role: "user",
             content: uiLang === "en"
@@ -894,7 +882,7 @@ const DemoSection = () => {
           setIsLoading(false);
           setLoadingStartedAt(null);
         },
-        { analysisType },
+        { task: "analysis", analysisType, language: detectedLang || undefined },
       );
     } catch (error) {
       const err = error as ErrorWithStatus;
@@ -932,12 +920,11 @@ const DemoSection = () => {
     let accumulatedContent = "";
 
     try {
-      const typeLabel = typeLabels[analysisType] || analysisType;
       await postChatStream(
         [
           {
-            role: "system",
-            content: `Sei un esperto Code Reviewer italiano in modalità ${typeLabel}. Rispondi sempre nella stessa lingua del messaggio dell'utente (italiano o inglese), in modo chiaro e utile. ${REVIEWER_DEPTH_RULES} Il codice corrente${detectedLang ? ` (${detectedLang})` : ""} è:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\`\nNon mostrare mai il tuo ragionamento interno e non usare tag <think>: restituisci solo la risposta finale.`,
+            role: "user",
+            content: `Il codice corrente è:\n\n\`\`\`${detectedLang || ""}\n${code}\n\`\`\``,
           },
           ...updatedMessages,
         ],
@@ -1271,7 +1258,7 @@ const DemoSection = () => {
                   setUploadedFiles([]);
                   setLimitCTA(null);
                 }}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-rule-strong text-ink-2 hover:text-red-600 hover:bg-raised transition-colors text-xs font-medium"
+                className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-rule-strong text-ink-2 hover:text-red-600 dark:hover:text-red-400 hover:bg-raised transition-colors text-xs font-medium"
                 title={t.clearAll}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1281,8 +1268,8 @@ const DemoSection = () => {
         </div>
       </div>
 
-      <motion.div layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-h-[380px] xs:min-h-[440px] lg:min-h-[580px] 2xl:min-h-[660px] 3xl:min-h-[720px]">
-        <motion.div layout transition={{ type: "spring", stiffness: 260, damping: 28 }} className={`flex flex-col min-h-[300px] lg:min-h-0 bg-raised border border-rule rounded-xl overflow-hidden ${!hasInteracted && !code.trim() ? "lg:col-span-2 max-w-2xl w-full mx-auto" : ""}`}>
+      <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-h-[380px] xs:min-h-[440px] lg:min-h-[580px] 2xl:min-h-[660px] 3xl:min-h-[720px]">
+        <motion.div layout transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className={`flex flex-col min-h-[300px] lg:min-h-0 bg-raised border border-rule rounded-xl overflow-hidden ${!hasInteracted && !code.trim() ? "lg:col-span-2 max-w-2xl w-full mx-auto" : ""}`}>
           <div className="flex items-center gap-2.5 px-4 sm:px-5 py-3 bg-surface border-b border-rule">
             <Code2 className="text-muted w-4 h-4" strokeWidth={1.5} />
             {detectedLang ? (
@@ -1292,7 +1279,7 @@ const DemoSection = () => {
             ) : null}
           </div>
 
-          <div className="flex-1 min-h-0 max-h-[720px] font-mono text-sm overflow-auto demo-scroll">
+          <div className="flex-1 min-h-0 max-h-[720px] font-mono text-sm overflow-auto">
             <CodeMirror
               value={code}
               onChange={(val: string) => {
@@ -1367,15 +1354,15 @@ const DemoSection = () => {
             ref={messagesScrollRef}
             onScroll={handleDemoScroll}
             style={{ paddingBottom: inputH + 16, scrollPaddingBottom: inputH + 16 }}
-            className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#0f172a] max-h-[720px] min-h-[220px] demo-scroll"
+            className="flex-1 overflow-y-auto p-4 sm:p-5 bg-surface max-h-[720px] min-h-[220px]"
           >
             {messages.length === 0 && !isLoading && (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-5">
                 <div className="space-y-2">
-                  <p className="text-lg font-medium text-slate-200">
+                  <p className="text-lg font-medium text-ink">
                     {t.emptyTitle}
                   </p>
-                  <p className="text-sm text-slate-400 max-w-70 leading-relaxed mx-auto">
+                  <p className="text-sm text-muted max-w-70 leading-relaxed mx-auto">
                     {t.emptyBodyA}
                   </p>
                 </div>
@@ -1417,12 +1404,12 @@ const DemoSection = () => {
                   if (!isLoading || isStreamingContent) return null;
                   return (
                     <div className="flex justify-start">
-                      <div className="flex items-center gap-2.5 rounded-2xl px-4 py-3 bg-[#061014]/90 border border-emerald-900/25">
-                        <Loader2 size={15} className="animate-spin text-primary shrink-0" />
-                        <span className="text-xs text-gray-300">
+                      <div className="flex items-center gap-2.5 rounded-2xl px-4 py-3 bg-raised border border-rule">
+                        <Loader2 size={15} className="animate-spin text-brand-ink shrink-0" />
+                        <span className="text-xs text-ink-2">
                           {t.analyzingStatus}
                         </span>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20 tabular-nums">
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand-wash text-brand-ink border border-brand-rule tabular-nums">
                           {elapsedSec}s
                         </span>
                       </div>
@@ -1431,11 +1418,11 @@ const DemoSection = () => {
                 })()}
                 {limitCTA && !isLoading && (
                   <div className="flex justify-start">
-                    <div className="flex-1 min-w-0 rounded-2xl bg-[#061014]/90 border border-amber-500/30 px-5 py-4">
-                      <p className="text-xs font-medium text-amber-300 mb-2">
+                    <div className="flex-1 min-w-0 rounded-2xl bg-raised border border-amber-500/30 px-5 py-4">
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-2">
                         {t.creditsOut}
                       </p>
-                      <p className="text-sm text-gray-300 leading-relaxed mb-4">
+                      <p className="text-sm text-ink-2 leading-relaxed mb-4">
                         {uiLang === "en"
                           ? (isGuestLimit(limitCTA.message, limitCTA.code) ? t.limitGuestMsg : t.limitPlanMsg)
                           : limitCTA.message}
@@ -1445,13 +1432,13 @@ const DemoSection = () => {
                           <>
                             <Link
                               href="/register"
-                              className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors"
+                              className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm hover:opacity-90 transition-colors"
                             >
                               {t.createAccount}
                             </Link>
                             <Link
                               href="/pricing"
-                              className="flex-1 text-center py-2.5 rounded-xl border border-emerald-900/30 text-gray-300 text-sm hover:text-primary hover:border-primary/40 transition-colors"
+                              className="flex-1 text-center py-2.5 rounded-xl border border-rule text-ink-2 text-sm hover:text-ink hover:border-rule-strong transition-colors"
                             >
                               {t.seePlans}
                             </Link>
@@ -1460,14 +1447,14 @@ const DemoSection = () => {
                           <>
                             <Link
                               href="/pricing"
-                              className="flex-1 text-center py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors"
+                              className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm hover:opacity-90 transition-colors"
                             >
                               {t.upgrade}
                             </Link>
                             <button
                               type="button"
                               onClick={() => setLimitCTA(null)}
-                              className="flex-1 py-2.5 rounded-xl border border-emerald-900/30 text-gray-400 text-sm hover:text-primary transition-colors"
+                              className="flex-1 py-2.5 rounded-xl border border-rule text-ink-2 text-sm hover:text-ink transition-colors"
                             >
                               {t.close}
                             </button>
@@ -1489,7 +1476,7 @@ const DemoSection = () => {
                 setIsNearBottom(true);
                 scrollDemoToBottom(true);
               }}
-              className="absolute z-20 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-lg hover:bg-emerald-500 transition-colors"
+              className="absolute z-20 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand text-on-brand text-xs font-semibold hover:opacity-90 transition-colors"
               style={{ bottom: inputH + 24 }}
               aria-label={uiLang === "en" ? "Scroll to bottom" : "Vai in fondo"}
             >
@@ -1498,7 +1485,7 @@ const DemoSection = () => {
           )}
 
           {/* Input fluttuante sopra i messaggi: la lista riserva sotto lo spazio misurato (inputH) */}
-          <div ref={inputWrapRef} className="absolute bottom-0 inset-x-0 z-10 p-2.5 sm:p-4 pt-8 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/85 to-transparent rounded-b-2xl sm:rounded-b-3xl">
+          <div ref={inputWrapRef} className="absolute bottom-0 inset-x-0 z-10 border-t border-rule bg-surface p-2.5 sm:p-4">
             <input
               ref={fileInputRef}
               type="file"
@@ -1533,9 +1520,8 @@ const DemoSection = () => {
                 e.target.value = "";
               }}
             />
-            {/* Box stile AI Mode: vetro flottante con profondità 3D, niente bordi verdi in focus */}
             <div
-              className="relative rounded-2xl border border-emerald-900/30 bg-[#0d1117]/60 backdrop-blur-xl ring-1 ring-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8),0_2px_6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]"
+              className="relative rounded-xl border border-rule-strong bg-surface"
             >
               <textarea
                 value={chatInput}
@@ -1553,7 +1539,7 @@ const DemoSection = () => {
                   el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
                 }}
                 placeholder={t.askPlaceholder}
-                className="demo-chat-input w-full bg-transparent px-4 pt-3 pb-1 text-sm text-white placeholder:text-gray-500 focus:outline-none resize-none max-h-[140px] demo-scroll"
+                className="demo-chat-input w-full bg-transparent px-4 pt-3 pb-1 text-sm text-ink placeholder:text-muted focus:outline-none resize-none max-h-[140px]"
                 disabled={isLoading || !code.trim()}
               />
               <div className="flex items-center gap-1 px-2.5 pb-2.5">
@@ -1571,7 +1557,7 @@ const DemoSection = () => {
                   onClick={() => fileInputRef.current?.click()}
                   title={t.attachFile}
                   aria-label={t.attachFile}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                 >
                   <FileText size={15} />
                 </button>
@@ -1580,7 +1566,7 @@ const DemoSection = () => {
                   onClick={() => folderInputRef.current?.click()}
                   title={t.uploadFolder}
                   aria-label={t.folderLabel}
-                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0"
+                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0"
                 >
                   <FolderPlus size={15} />
                 </button>
@@ -1590,7 +1576,7 @@ const DemoSection = () => {
                   onClick={() => zipInputRef.current?.click()}
                   title={t.zipLabel}
                   aria-label={t.zipLabel}
-                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-900/20 transition-colors shrink-0 disabled:opacity-50"
+                  className="w-8 h-8 rounded-full hidden xs:flex items-center justify-center text-muted hover:text-ink hover:bg-raised transition-colors shrink-0 disabled:opacity-50"
                 >
                   <Archive size={15} />
                 </button>
@@ -1600,12 +1586,12 @@ const DemoSection = () => {
                   aria-expanded={showGithubComposer}
                   title={t.githubLabel}
                   aria-label={t.githubLabel}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-primary bg-primary/10" : "text-gray-500 hover:text-primary hover:bg-emerald-900/20"}`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${showGithubComposer ? "text-brand-ink bg-brand-wash" : "text-muted hover:text-ink hover:bg-raised"}`}
                 >
                   <Github size={15} />
                 </button>
                 {uploadedFiles.length > 0 && (
-                  <span className="text-[10px] text-primary font-mono ml-0.5">
+                  <span className="text-[11px] text-brand-ink font-mono ml-0.5">
                     {uploadedFiles.length}/{MAX_DEMO_FILES}
                   </span>
                 )}
@@ -1615,7 +1601,7 @@ const DemoSection = () => {
                   onClick={() => sendChatMessage(chatInput)}
                   disabled={!chatInput.trim() || isLoading || !code.trim()}
                   aria-label={t.sendLabel}
-                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90 disabled:opacity-50 transition-all"
+                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
                 >
                   {isLoading ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -1638,13 +1624,13 @@ const DemoSection = () => {
                     }
                   }}
                   placeholder="https://github.com/.../blob/main/file.js"
-                  className="flex-1 bg-[#010409]/80 backdrop-blur border border-emerald-900/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-gray-600 focus:outline-none"
+                  className="flex-1 bg-page/80 border border-rule rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={isGithubLoading || !githubUrl.trim()}
                   onClick={importFromGitHub}
-                  className="px-3 py-2 text-xs font-semibold bg-primary/20 text-primary rounded-xl hover:bg-primary/30 disabled:opacity-50"
+                  className="px-3 py-2 text-xs font-semibold bg-brand-wash text-brand-ink rounded-xl hover:bg-brand/20 disabled:opacity-50"
                 >
                   {isGithubLoading ? "…" : t.importBtn}
                 </button>
@@ -1656,15 +1642,15 @@ const DemoSection = () => {
                   <span
                     key={`${file.path ?? file.name}-${index}`}
                     title={file.path ?? file.name}
-                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#061014] border border-emerald-900/30 text-[11px] text-gray-300"
+                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-raised border border-rule text-[11px] text-ink-2"
                   >
-                    <FileText size={11} className="text-primary/70" />
+                    <FileText size={11} className="text-brand-ink" />
                     <span className="max-w-[200px] truncate">{file.path ?? file.name}</span>
                     <button
                       type="button"
                       aria-label={`${t.removePrefix} ${file.path ?? file.name}`}
                       onClick={() => removeAttachment(index)}
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors"
                     >
                       <X size={11} />
                     </button>
@@ -1672,43 +1658,12 @@ const DemoSection = () => {
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-gray-600 mt-1.5 text-center">
+            <p className="text-[11px] text-muted mt-1.5 text-center">
               {t.hintA} &middot; {t.hintB} &middot; {t.hintC}
             </p>
           </div>
         </div>
       </motion.div>
-      <style jsx global>{`
-        .demo-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: #064e3b transparent;
-        }
-        .demo-scroll::-webkit-scrollbar {
-          width: 4px;
-          height: 4px;
-        }
-        .demo-scroll::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .demo-scroll::-webkit-scrollbar-thumb {
-          background: #064e3b;
-          border-radius: 8px;
-        }
-        .demo-scroll::-webkit-scrollbar-thumb:hover {
-          background: #065f46;
-        }
-        .demo-scroll .cm-scroller::-webkit-scrollbar {
-          width: 4px;
-          height: 4px;
-        }
-        .demo-scroll .cm-scroller::-webkit-scrollbar-thumb {
-          background: #064e3b;
-          border-radius: 8px;
-        }
-        .text-shadow-glow {
-          text-shadow: 0 0 10px rgba(6, 78, 59, 0.5);
-        }
-      `}</style>
       </section>
       {applyModal && (
         <CodeApplyModal

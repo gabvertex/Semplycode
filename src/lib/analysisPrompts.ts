@@ -148,7 +148,7 @@ export function buildAnalysisSystemPrompt({
   const raw = (analysisType || '').toLowerCase().trim();
   const normalized = normalizeAnalysisType(analysisType);
   // Il focus specifico (es. Sicurezza, Performance) ha precedenza su quello normalizzato.
-  const focusRaw = TYPE_FOCUS[raw] || TYPE_FOCUS[normalized] || TYPE_FOCUS.correction;
+  const focusRaw = TYPE_FOCUS[Object.hasOwn(TYPE_FOCUS, raw) ? raw : normalized];
   const focus = focusRaw.replace(/\{\{LANG\}\}/g, lang);
   const lineRule = needsLineRefs
     ? ' Per codici oltre 50 righe, cita SEMPRE le righe con "riga XX".'
@@ -186,7 +186,7 @@ function normalizeAnalysisType(t: string): string {
   if (['performance', 'prestazioni'].includes(v)) return 'revision';
   if (['style', 'stile'].includes(v)) return 'revision';
   if (['debug'].includes(v)) return 'correction';
-  return v || 'correction';
+  return 'correction';
 }
 
 export const ANALYSIS_TYPE_LABELS: Record<string, string> = {

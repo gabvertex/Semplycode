@@ -21,13 +21,13 @@ export default function SharePage() {
   const t = {
     it: {
       loadError: 'Impossibile caricare la condivisione',
-      back: '← Torna a Semplycode',
+      back: 'Vai a Semplycode',
       sharedTitle: 'Analisi condivisa',
       languageLabel: 'Linguaggio:',
     },
     en: {
       loadError: 'Could not load the shared analysis',
-      back: '← Back to Semplycode',
+      back: 'Go to Semplycode',
       sharedTitle: 'Shared analysis',
       languageLabel: 'Language:',
     },
@@ -47,23 +47,23 @@ export default function SharePage() {
   }, [token, t.loadError]);
 
   return (
-    <div className="min-h-screen bg-white text-[#0f172a]">
+    <div className="min-h-screen bg-page text-ink">
       <Navbar />
-      <main className="max-w-3xl mx-auto px-6 md:px-12 py-12">
-        <Link href="/" className="text-sm text-emerald-400 hover:underline mb-6 inline-block">
+      <main className="container mx-auto max-w-3xl pb-24 pt-28 sm:pt-32">
+        <Link href="/" className="mb-6 inline-block text-sm text-brand-ink underline decoration-brand-rule underline-offset-4 hover:decoration-current">
           {t.back}
         </Link>
-        {error && <p className="text-red-500">{error}</p>}
+        {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
         {data && (
-          <article className="prose max-w-none">
-            <h1 className="text-2xl font-bold text-[#0f172a] mb-2">
+          <article className="max-w-none">
+            <h1 className="mb-2 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
               {data.title || t.sharedTitle}
             </h1>
             {data.language && (
-              <p className="text-xs text-[#64748b] mb-6">{t.languageLabel} {data.language}</p>
+              <p className="mb-8 text-sm text-muted">{t.languageLabel} {data.language}</p>
             )}
-            <div className="ai-response-markdown text-sm text-[#334155]">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.analysis}</ReactMarkdown>
+            <div className="notes-markdown text-[15px] leading-relaxed text-ink-2">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{data.analysis}</ReactMarkdown>
             </div>
           </article>
         )}

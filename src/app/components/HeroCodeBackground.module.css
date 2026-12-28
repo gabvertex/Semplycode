@@ -1,5 +1,5 @@
 /*
- * Sfondo della hero: codice vero, senza contenitori, che galleggia piano
+ * Sfondo della hero: codice vero, senza contenitori, fermo
  * ai lati del titolo. Colori come variabili: chiaro di default, scuro con html.dark.
  */
 
@@ -61,21 +61,6 @@
   }
   to {
     opacity: var(--code-opacity);
-  }
-}
-
-/* Galleggiamento lento: su e giù di pochi pixel, ognuno col suo ritmo. */
-.float {
-  animation: drift var(--float-dur, 18s) ease-in-out var(--float-delay, 0s) infinite alternate;
-  will-change: transform;
-}
-
-@keyframes drift {
-  from {
-    transform: translate3d(0, calc(var(--float-y, 12px) * -1), 0);
-  }
-  to {
-    transform: translate3d(4px, var(--float-y, 12px), 0);
   }
 }
 
@@ -148,9 +133,5 @@
   .slot {
     animation: none;
     opacity: var(--code-opacity);
-  }
-
-  .float {
-    animation: none;
   }
 }

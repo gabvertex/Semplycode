@@ -85,7 +85,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="border-t border-rule bg-raised py-14 sm:py-16">
+    <footer className="bg-page py-14 sm:py-16">
       <div className="container mx-auto max-w-6xl">
         <div className="mb-12 flex flex-col justify-between gap-10 lg:flex-row lg:gap-16">
           <div className="max-w-xs">
@@ -114,7 +114,7 @@ const Footer = () => {
           </nav>
         </div>
 
-        <div className="border-t border-rule pt-6 text-sm text-muted">
+        <div className="text-sm text-muted">
           © {new Date().getFullYear()} Semplycode. {t.rights}
         </div>
       </div>

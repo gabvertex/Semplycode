@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { useSupabaseSession } from "@/lib/auth";
 import { useLanguage } from "@/context/LanguageContext";
 import { AlertTriangle } from "lucide-react";
 import HeroCodeBackground from "./HeroCodeBackground";
+import Scene3D from "./scene3d/Scene3D";
 import braceLeft from "@/assets/3d/brace-left.webp";
 import braceRight from "@/assets/3d/brace-right.webp";
 
 const COPY = {
   it: {
-    titleA: "Smetti di combattere con il codice.",
-    titleB: "Inizia a capirlo.",
+    titleA: "Trova l'errore nel codice",
+    titleB: "e capisci perché succede",
     subtitle:
       "Incolla il codice: Semplycode trova gli errori, ti dice in che riga sono e perché succedono, e propone la correzione. In italiano, in più di 20 linguaggi.",
     ctaPrimary: "Prova gratis",
@@ -38,8 +38,8 @@ const COPY = {
     caption: "Esempio di analisi: errore con la riga, causa e correzione",
   },
   en: {
-    titleA: "Stop fighting your code.",
-    titleB: "Start understanding it.",
+    titleA: "Find the bug in your code",
+    titleB: "and see why it happens",
     subtitle:
       "Paste your code: Semplycode finds the errors, tells you which line they're on and why they happen, and suggests the fix. In plain language, across 20+ programming languages.",
     ctaPrimary: "Try it free",
@@ -82,16 +82,15 @@ const Hero = () => {
   });
 
   // Le graffe arrivano dai lati e si fermano attorno al titolo.
-  // unoptimized: sono file statici da 15 KB, pronti senza passare dal ridimensionamento.
+  // Poi si girano verso il puntatore; un clic fa fare loro un giro.
   const hug = (from: number) => ({
     initial: { opacity: 0, x: from },
     animate: { opacity: 1, x: 0 },
     transition: { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] as const },
   });
-  // Metà larghezza del titolo più un respiro: segue il clamp() del corpo del testo.
-  // Sotto i 1120 px il titolo italiano sta su due righe larghe e non c'è posto.
-  const braceInset = language === "en" ? "calc(50% + min(27.3vw, 393px) + 30px)" : "calc(50% + max(300px, min(25.2vw, 364px)))";
-  const brace = "pointer-events-none absolute -top-10 hidden w-[min(11.5vw,176px)] select-none min-[1120px]:block";
+  // Metà larghezza del titolo (5.8em, uguale nelle due lingue) più un respiro: segue il clamp() del corpo.
+  const braceInset = "calc(50% + min(30.2vw, 418px) + 20px)";
+  const brace = "absolute -top-10 hidden w-[min(11.5vw,176px)] select-none min-[1120px]:block";
 
   const goToApp = () => {
     window.location.href = status === "authenticated" ? "/chat" : "/login";
@@ -105,14 +104,14 @@ const Hero = () => {
       <div className="container relative z-10 mx-auto max-w-5xl 2xl:max-w-6xl">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-0">
           <div className="relative mb-6">
-            <div aria-hidden="true" className={brace} style={{ right: braceInset }}>
+            <div className={brace} style={{ right: braceInset }}>
               <motion.div {...hug(-72)}>
-                <Image src={braceLeft} alt="" unoptimized />
+                <Scene3D name="brace-left" poster={braceLeft} />
               </motion.div>
             </div>
-            <div aria-hidden="true" className={brace} style={{ left: braceInset }}>
+            <div className={brace} style={{ left: braceInset }}>
               <motion.div {...hug(72)}>
-                <Image src={braceRight} alt="" unoptimized />
+                <Scene3D name="brace-right" poster={braceRight} />
               </motion.div>
             </div>
             <motion.h1

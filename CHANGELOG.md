@@ -10,6 +10,7 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Gestione dell’abbonamento dalle Impostazioni: disdetta, carta e fatture su Stripe
 - Oggetti 3D nella home: le graffe del logo attorno al titolo, i tre passi, il cassetto delle note e l’estensione
 - Collegamento con AgentCloud: passa una risposta della chat a un tuo agente e leggi il risultato nella stessa chat
 - Estensione: accesso con il codice della webapp, senza aspettare l’email
@@ -23,6 +24,7 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Home senza linee e fasce di colore tra una sezione e l’altra
 - Il modulo di supporto invia le email con FormSubmit al posto di Resend
 - Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace
 - Nuovo avatar della chat demo: le graffe del marchio, con un cursore che lampeggia mentre l’AI scrive
@@ -35,6 +37,7 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Chi cambia piano aggiorna l’abbonamento che ha: prima ne apriva un secondo e pagava entrambi
 - Con più file caricati l’analisi li legge tutti: prima l’AI riceveva il contenuto del primo e solo i nomi degli altri
 - Se il codice supera la lunghezza del piano, il messaggio dice qual è il limite
 - Puoi aprire un’altra chat mentre l’AI risponde: ogni risposta arriva nella sua conversazione, anche con più richieste insieme
@@ -50,6 +53,9 @@ Home rinnovata, tema chiaro di default
 
 ### Sicurezza
 
+- Le istruzioni dell’AI le scrive solo il server: chi usa la chat non può più sostituirle, e le istruzioni nascoste nel codice sono trattate come testo da analizzare
+- Le risposte dell’AI non caricano più immagini esterne
+- I limiti dei piani valgono sempre: modalità Creazione, numero di note e lunghezza dei messaggi
 - Il codice che collega l’estensione vale una volta sola
 - Dipendenze aggiornate: nessuna vulnerabilità nota
 

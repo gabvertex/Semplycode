@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { MousePointerClick, PanelRight, Bookmark, Clock } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import Scene3D from "./scene3d/Scene3D";
 import extension from "@/assets/3d/extension.webp";
 
 const COPY = {
@@ -72,7 +72,12 @@ export default function ExtensionSection() {
           </p>
         </div>
 
-        <Image src={extension} alt="" sizes="(min-width: 1024px) 544px, 92vw" className="mx-auto w-full max-w-[560px]" />
+        <Scene3D
+          name="extension"
+          poster={extension}
+          sizes="(min-width: 1024px) 544px, 92vw"
+          className="mx-auto w-full max-w-[560px] cursor-pointer"
+        />
       </div>
     </section>
   );

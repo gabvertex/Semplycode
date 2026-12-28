@@ -76,21 +76,17 @@ const SLOTS: { file: string; side: "l" | "r"; top: string; inset: string; tier: 
 
 const BY_FILE = new Map(HERO_SNIPPETS.map((sn) => [sn.file, sn]));
 
-/** Sfondo della hero: codice vero in più linguaggi che galleggia ai lati del titolo. */
+/** Sfondo della hero: codice vero in più linguaggi ai lati del titolo. */
 export default function HeroCodeBackground() {
   return (
     <div aria-hidden="true" className={s.root}>
       {SLOTS.map((slot, i) => {
         const snippet = BY_FILE.get(slot.file);
         if (!snippet) return null;
-        // Ritmo diverso per ogni blocco, così non si muovono all'unisono.
         const style = {
           top: slot.top,
           "--inset": slot.inset,
           "--i": i % 4,
-          "--float-dur": `${16 + ((i * 5) % 9)}s`,
-          "--float-delay": `${-((i * 3.7) % 12)}s`,
-          "--float-y": `${10 + ((i * 7) % 8)}px`,
         } as CSSProperties;
         return (
           <div
@@ -98,9 +94,7 @@ export default function HeroCodeBackground() {
             className={`${s.slot} ${slot.side === "l" ? s.left : s.right} ${s[`tier${slot.tier}`] ?? ""}`}
             style={style}
           >
-            <div className={s.float}>
-              <RawCode snippet={snippet} />
-            </div>
+            <RawCode snippet={snippet} />
           </div>
         );
       })}

@@ -313,10 +313,18 @@ export async function createLearningPath(
     .single();
   if (error) throw new Error(`createLearningPath: ${error.message}`);
 
-  if (noteIds.length) {
+  // Solo note dell'utente: la service role key ignora l'RLS.
+  const { data: owned, error: ownErr } = noteIds.length
+    ? await supabase.from('notes').select('id').eq('user_id', userId).in('id', noteIds)
+    : { data: [], error: null };
+  if (ownErr) throw new Error(`createLearningPath(notes): ${ownErr.message}`);
+  const ownedIds = new Set((owned || []).map((n) => n.id));
+  const links = noteIds.filter((id) => ownedIds.has(id));
+
+  if (links.length) {
     const { error: linkErr } = await supabase
       .from('learning_path_notes')
-      .insert(noteIds.map((note_id, position) => ({ path_id: data.id, note_id, position })));
+      .insert(links.map((note_id, position) => ({ path_id: data.id, note_id, position })));
     if (linkErr) throw new Error(`createLearningPath(links): ${linkErr.message}`);
   }
 

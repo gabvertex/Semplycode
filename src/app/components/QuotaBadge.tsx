@@ -115,7 +115,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
 
   if (!stats) {
     // Stessa larghezza della barra: niente salti quando arrivano i dati.
-    return <div className={`h-7 w-[104px] rounded-md bg-white/[0.04] ${className}`} aria-hidden="true" />;
+    return <div className={`h-7 w-[104px] rounded-md bg-surface ${className}`} aria-hidden="true" />;
   }
 
   const unlimited = stats.tokenLimit == null || stats.remainingTokens == null;
@@ -130,7 +130,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
   const lit = unlimited ? lines : Math.round(ratio * lines);
 
   const tone = unlimited || ratio > 0.2 ? "ok" : ratio > 0 ? "low" : "empty";
-  const litColor = tone === "ok" ? "#34d399" : tone === "low" ? "#fbbf24" : "#f87171";
+  const litColor = tone === "ok" ? "var(--brand-ink)" : tone === "low" ? "#d97706" : "#ef4444";
   const planLabel = (PLAN_LABEL[stats.plan] ?? PLAN_LABEL.free)[lang];
   const nf = new Intl.NumberFormat(lang === "en" ? "en-US" : "it-IT");
 
@@ -142,7 +142,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={unlimited ? t.unlimited : t.aria(left)}
-        className="flex h-7 items-center gap-2 rounded-md px-2 text-xs text-gray-300 hover:bg-white/[0.06] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+        className="flex h-7 items-center gap-2 rounded-md px-2 text-xs text-ink-2 hover:bg-surface transition-colors "
       >
         {/* Minimappa: righe come codice, accese quelle che restano */}
         <span
@@ -159,14 +159,14 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
               className="block h-[2px] rounded-full transition-[background-color,opacity] duration-500"
               style={{
                 width: LINE_WIDTHS[i % LINE_WIDTHS.length],
-                background: i < lit ? litColor : "rgba(255,255,255,0.14)",
+                background: i < lit ? litColor : "var(--rule-strong)",
               }}
             />
           ))}
         </span>
         <span className="font-mono tabular-nums" style={tone === "ok" ? undefined : { color: litColor }}>
           {unlimited ? "∞" : nf.format(left)}
-          <span className="ml-1 font-sans text-gray-500">{t.credits}</span>
+          <span className="ml-1 font-sans text-muted">{t.credits}</span>
         </span>
       </button>
 
@@ -175,12 +175,12 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
           id={panelId}
           role="dialog"
           aria-label={t.detail}
-          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-white/10 bg-[#11161d] p-4 text-sm text-gray-300 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-rule bg-surface p-4 text-sm text-ink-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         >
           <div className="mb-3 flex items-baseline justify-between">
-            <span className="font-medium text-gray-100">{planLabel}</span>
+            <span className="font-medium text-ink">{planLabel}</span>
             {!unlimited && (
-              <span className="font-mono text-xs tabular-nums text-gray-400">
+              <span className="font-mono text-xs tabular-nums text-ink-2">
                 {nf.format(left)} {t.of} {nf.format(total)}
               </span>
             )}
@@ -190,15 +190,15 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
             <p>{t.unlimited}</p>
           ) : (
             <>
-              <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-raised">
                 <div
                   className="h-full rounded-full transition-[width] duration-500"
                   style={{ width: `${Math.round(ratio * 100)}%`, background: litColor }}
                 />
               </div>
-              <p className="mb-1 text-gray-100">{left === 0 ? t.empty : t.analyses(analysesLeft)}</p>
-              <p className="mb-1 text-gray-400">{t.perAnalysis}</p>
-              <p className="text-gray-400">
+              <p className="mb-1 text-ink">{left === 0 ? t.empty : t.analyses(analysesLeft)}</p>
+              <p className="mb-1 text-ink-2">{t.perAnalysis}</p>
+              <p className="text-ink-2">
                 {stats.plan === "guest" ? t.resetDaily : t.resetMonthly(nextMonthlyReset(lang))}
               </p>
             </>
@@ -207,7 +207,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
           {stats.plan === "guest" ? (
             <Link
               href="/register"
-              className="mt-4 flex h-9 items-center justify-center rounded-md bg-emerald-400 text-sm font-medium text-[#04261a] hover:bg-emerald-300 transition-colors"
+              className="mt-4 flex h-9 items-center justify-center rounded-md bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
             >
               {t.signup}
             </Link>
@@ -217,7 +217,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
             tone !== "ok" && (
               <Link
                 href="/pricing"
-                className="mt-4 flex h-9 items-center justify-center rounded-md bg-emerald-400 text-sm font-medium text-[#04261a] hover:bg-emerald-300 transition-colors"
+                className="mt-4 flex h-9 items-center justify-center rounded-md bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
               >
                 {t.upgrade}
               </Link>

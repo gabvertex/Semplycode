@@ -1,18 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { findUserById, findUserByStripeCustomerId, updateUser } from '@/lib/supabase/db';
+import { getStripe, planFromPrice } from '@/lib/stripe';
 
-let stripe: Stripe | null = null;
-
-function getStripe(): Stripe {
-  if (!stripe) {
-    const key = process.env.STRIPE_SECRET_KEY;
-    if (!key) {
-      throw new Error('STRIPE_SECRET_KEY non configurata');
-    }
-    stripe = new Stripe(key);
-  }
-  return stripe;
+/** Chi cambia piano può avere ancora il vecchio abbonamento: i suoi eventi non toccano quello attuale. */
+function isCurrent(user: { subscription_id?: string | null }, subscription: Stripe.Subscription) {
+  return !user.subscription_id || user.subscription_id === subscription.id;
 }
 
 /** Estrae l'id della subscription dall'evento checkout.session.completed. */
@@ -67,10 +60,10 @@ export async function POST(req: NextRequest) {
         const customerId = subscription.customer as string;
 
         const user = await findUserByStripeCustomerId(customerId);
-        if (user) {
+        if (user && isCurrent(user, subscription)) {
           const updates: Record<string, unknown> = {
             subscription_status: subscription.status,
-            plan: subscription.metadata?.planId || user.plan,
+            plan: planFromPrice(subscription.items?.data?.[0]?.price) || subscription.metadata?.planId || user.plan,
           };
           // In Stripe v20 il periodo corrente sta sul subscription item.
           const periodEnd = subscription.items?.data?.[0]?.current_period_end;
@@ -87,7 +80,7 @@ export async function POST(req: NextRequest) {
         const customerId = subscription.customer as string;
 
         const user = await findUserByStripeCustomerId(customerId);
-        if (user) {
+        if (user && isCurrent(user, subscription)) {
           await updateUser(user.email, {
             subscription_status: 'canceled',
             plan: 'free',

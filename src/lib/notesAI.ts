@@ -1,4 +1,6 @@
 import { chatWithAI } from '@/lib/ai-provider';
+import { AI_DATA_RULES } from '@/lib/chatPrompt';
+import { once } from '@/lib/rateLimiter';
 import {
   buildCategorizationPrompt,
   buildQuizPrompt,
@@ -19,6 +21,20 @@ import type { Note, Category, NoteWithRelations } from '@/lib/supabase/types';
 const CATEGORY_MODEL =
   process.env.NOTES_AI_MODEL || process.env.AI_MODEL || 'qwen/qwen3-coder-plus:free';
 
+/** Chiamate AI del cassetto: non usano crediti, quindi hanno un tetto orario per utente. */
+async function askNotesAI(userId: string, role: string, prompt: string) {
+  if (!(await once(`notes-ai:${userId}`, 60 * 60 * 1000, 60)).allowed) {
+    throw new Error('Troppe richieste, riprova più tardi');
+  }
+  return chatWithAI({
+    messages: [
+      { role: 'system', content: `${role} Rispondi solo con JSON.\n\n${AI_DATA_RULES}` },
+      { role: 'user', content: prompt },
+    ],
+    model: CATEGORY_MODEL,
+  });
+}
+
 /**
  * Categorizza una nota in background: riusa le categorie esistenti
  * dell'account e crea solo quelle mancanti. Idempotente (sostituisce
@@ -38,23 +54,22 @@ export async function categorizeNoteWithAI(
       existingCategories,
     });
 
-    const result = await chatWithAI({
-      messages: [
-        { role: 'system', content: 'Sei un sistema di classificazione. Rispondi solo con JSON.' },
-        { role: 'user', content: prompt },
-      ],
-      model: CATEGORY_MODEL,
-    });
+    const result = await askNotesAI(userId, 'Sei un sistema di classificazione.', prompt);
 
     const parsed = extractJson<CategorizationResult>(result.content);
     if (!parsed || !Array.isArray(parsed.category_ids)) {
       throw new Error('Categorizzazione: risposta AI non valida');
     }
 
-    // Reconciliare i nomi nuovi contro l'esistente (case-insensitive)
-    const newCategories = await getOrCreateCategories(userId, parsed.new_categories || []);
+    // La risposta può essere manipolata dal testo della nota: valgono solo gli id
+    // dell'utente e una nuova categoria breve, come chiede il prompt.
+    const names = (Array.isArray(parsed.new_categories) ? parsed.new_categories : [])
+      .filter((n) => typeof n === 'string')
+      .slice(0, 1)
+      .map((n) => n.slice(0, 40));
+    const newCategories = await getOrCreateCategories(userId, names);
     const categoryIds = [
-      ...(parsed.category_ids || []),
+      ...existingCategories.map((c) => c.id).filter((id) => parsed.category_ids.includes(id)),
       ...newCategories.map((c) => c.id),
     ];
 
@@ -79,13 +94,7 @@ export async function generateQuizForNote(userId: string, note: Note): Promise<Q
     language: note.language,
   });
 
-  const result = await chatWithAI({
-    messages: [
-      { role: 'system', content: 'Sei un tutor di programmazione. Rispondi solo con JSON.' },
-      { role: 'user', content: prompt },
-    ],
-    model: CATEGORY_MODEL,
-  });
+  const result = await askNotesAI(userId, 'Sei un tutor di programmazione.', prompt);
 
   const parsed = extractJson<QuizResult>(result.content);
   if (
@@ -93,18 +102,18 @@ export async function generateQuizForNote(userId: string, note: Note): Promise<Q
     typeof parsed.question !== 'string' ||
     !Array.isArray(parsed.options) ||
     parsed.options.length !== 4 ||
+    !parsed.options.every((o) => typeof o === 'string') ||
     typeof parsed.correct !== 'number' ||
     parsed.correct < 0 ||
     parsed.correct > 3
   ) {
     throw new Error('Quiz: risposta AI non valida');
   }
-  void userId;
   return {
     question: parsed.question,
     options: parsed.options,
     correct: parsed.correct,
-    explanation: parsed.explanation || '',
+    explanation: typeof parsed.explanation === 'string' ? parsed.explanation : '',
   };
 }
 
@@ -125,13 +134,7 @@ export async function findRelatedNotesWithAI(
       candidates: candidates.map((c) => ({ id: c.id, title: c.title, explanation: c.explanation })),
     });
 
-    const result = await chatWithAI({
-      messages: [
-        { role: 'system', content: 'Sei un tutor di programmazione. Rispondi solo con JSON.' },
-        { role: 'user', content: prompt },
-      ],
-      model: CATEGORY_MODEL,
-    });
+    const result = await askNotesAI(userId, 'Sei un tutor di programmazione.', prompt);
 
     const parsed = extractJson<{ related_ids: string[] }>(result.content);
     if (!parsed || !Array.isArray(parsed.related_ids)) return [];

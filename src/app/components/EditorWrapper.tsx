@@ -168,7 +168,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
   }));
 
   if (!CM) {
-    return <div className="h-full w-full flex items-center justify-center text-sm text-gray-500">{language === "en" ? "Loading editor…" : "Caricamento editor…"}</div>;
+    return <div className="h-full w-full flex items-center justify-center text-sm text-muted">{language === "en" ? "Loading editor…" : "Caricamento editor…"}</div>;
   }
 
    

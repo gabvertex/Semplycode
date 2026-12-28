@@ -4,13 +4,6 @@ import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Features from "./components/Features";
-import HowItWorks from "./components/HowItWorks";
-import Pricing from "./components/Pricing";
-import Footer from "./components/Footer";
-import FAQ from "./components/FAQ";
-import ImportCodeSection from "./components/ImportCodeSection";
-import ExtensionSection from "./components/ExtensionSection";
 
 const belowFoldLoaders = {
   HowItWorks: dynamic(() => import("./components/HowItWorks"), { ssr: true }),

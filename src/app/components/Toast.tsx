@@ -25,17 +25,15 @@ export default function Toast({ toast }: { toast: { message: string; tone: Toast
     <AnimatePresence>
       {toast && (
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 text-white text-sm font-medium rounded-xl px-4 py-2.5 shadow-xl flex items-center gap-2 ${
-            isError ? "bg-red-900/95 border border-red-500/30" : "bg-[#0f172a]"
-          }`}
+          exit={{ opacity: 0, y: 8 }}
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-page shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         >
           {isError ? (
-            <AlertCircle size={15} className="text-red-400" />
+            <AlertCircle size={15} className="text-red-400 dark:text-red-600" />
           ) : (
-            <Check size={15} className="text-emerald-400" />
+            <Check size={15} className="text-emerald-400 dark:text-emerald-700" />
           )}
           {toast.message}
         </motion.div>
