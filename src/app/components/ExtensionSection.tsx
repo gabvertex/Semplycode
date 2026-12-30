@@ -4,8 +4,8 @@ import React from "react";
 import { MousePointerClick, PanelRight, Bookmark, Clock } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CHROME_STORE_URL } from "@/lib/extension";
-import ChromeLogo from "./ChromeLogo";
 import DemoVideo from "./DemoVideo";
+import ExtensionButtons from "./ExtensionButtons";
 import Scene3D from "./scene3d/Scene3D";
 import extension from "@/assets/3d/extension.webp";
 
@@ -21,8 +21,6 @@ const COPY = {
     ],
     video: "Il codice di una pagina di appunti, analizzato senza uscire dalla pagina.",
     status: "Prossimamente",
-    add: "Aggiungi a Chrome",
-    soon: "Non è ancora sul Chrome Web Store",
   },
   en: {
     title: "Analyze code where you find it",
@@ -35,13 +33,8 @@ const COPY = {
     ],
     video: "Code from a page of notes, analyzed without leaving the page.",
     status: "Coming soon",
-    add: "Add to Chrome",
-    soon: "Not on the Chrome Web Store yet",
   },
 };
-
-const BUTTON =
-  "inline-flex h-12 items-center justify-center gap-2.5 rounded-lg border border-rule-strong bg-surface px-6 text-base font-medium";
 
 export default function ExtensionSection() {
   const { language } = useLanguage();
@@ -79,18 +72,7 @@ export default function ExtensionSection() {
             ))}
           </ul>
 
-          {CHROME_STORE_URL ? (
-            <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer" className={`${BUTTON} text-ink transition-colors hover:bg-raised`}>
-              <ChromeLogo className="h-4 w-4" /> {t.add}
-            </a>
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <button type="button" disabled className={`${BUTTON} cursor-not-allowed text-muted`}>
-                <ChromeLogo className="h-4 w-4" /> {t.add}
-              </button>
-              <span className="text-sm text-muted">{t.soon}</span>
-            </div>
-          )}
+          <ExtensionButtons />
         </div>
 
         <DemoVideo name="extension" caption={t.video} />

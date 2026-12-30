@@ -181,7 +181,7 @@ export default function CodeApplyModal({ oldCode, newCode, filePath, onApply, on
             <button
               type="button"
               onClick={() => onApply(merge.merged)}
-              className="px-4 py-2 text-sm font-semibold bg-brand text-on-brand rounded-xl hover:opacity-90"
+              className="key key-brand px-4 py-2 text-sm font-semibold rounded-xl"
             >
               {t.applyPatch}
             </button>

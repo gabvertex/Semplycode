@@ -70,7 +70,7 @@ export default function FAQ() {
         <p className="mb-8 text-base text-ink-2 sm:text-lg">{t.end}</p>
         <Link
           href="/register"
-          className="inline-flex h-12 items-center rounded-lg bg-brand px-6 text-base font-medium text-on-brand transition-opacity hover:opacity-90"
+          className="key key-brand inline-flex h-12 items-center rounded-lg px-6 text-base font-medium"
         >
           {t.start}
         </Link>

@@ -100,7 +100,7 @@ const Hero = () => {
             <button
               type="button"
               onClick={goToApp}
-              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-brand px-6 text-base font-medium text-on-brand hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] xs:w-auto"
+              className="key key-brand inline-flex h-12 w-full items-center justify-center rounded-lg px-6 text-base font-medium xs:w-auto"
             >
               {t.ctaPrimary}
             </button>
@@ -109,7 +109,7 @@ const Hero = () => {
               onClick={() =>
                 document.getElementById("come-funziona")?.scrollIntoView({ behavior: "smooth" })
               }
-              className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-rule-strong bg-surface px-6 text-base font-medium text-ink hover:bg-raised transition-colors xs:w-auto"
+              className="key inline-flex h-12 w-full items-center justify-center rounded-lg px-6 text-base font-medium xs:w-auto"
             >
               {t.ctaSecondary}
             </button>

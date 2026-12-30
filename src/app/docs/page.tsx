@@ -7,7 +7,10 @@ import Footer from "@/app/components/Footer";
 import { Inline } from "@/app/components/docs/Inline";
 import { LeitnerFigure, ReportFigure } from "@/app/components/docs/DocFigures";
 import s from "@/app/components/docs/docs.module.css";
+import DemoVideo from "@/app/components/DemoVideo";
+import ExtensionButtons from "@/app/components/ExtensionButtons";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTheme } from "@/context/ThemeContext";
 import { DOCS, type DocBlock, type DocsCopy } from "@/lib/docs/guide";
 
 function Block({ block, copy, lang }: { block: DocBlock; copy: DocsCopy; lang: "it" | "en" }) {
@@ -51,6 +54,13 @@ function Block({ block, copy, lang }: { block: DocBlock; copy: DocsCopy; lang: "
           </table>
         </div>
       );
+    case "extension":
+      return (
+        <div className={s.extension}>
+          <DemoVideo name="extension-dark" caption={block.caption} />
+          <ExtensionButtons />
+        </div>
+      );
     case "figure":
       return block.name === "report"
         ? <ReportFigure f={copy.figures} lang={lang} />
@@ -89,6 +99,13 @@ export default function DocsPage() {
   const lang = language === "en" ? "en" : "it";
   const copy = DOCS[lang];
   const active = useActiveSection(SECTION_IDS);
+  const { forceTheme } = useTheme();
+
+  // Sempre scura, come la chat: la preferenza salvata non cambia.
+  useEffect(() => {
+    forceTheme("dark");
+    return () => forceTheme(null);
+  }, [forceTheme]);
 
   return (
     <>

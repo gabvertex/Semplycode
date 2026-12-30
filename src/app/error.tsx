@@ -42,14 +42,14 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={reset}
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+            className="key key-brand inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
           >
             {t.retry}
           </button>
 
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+            className="key inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
           >
             {t.home}
           </Link>

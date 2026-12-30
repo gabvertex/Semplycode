@@ -188,7 +188,7 @@ export default function FeedbackPage() {
             <p className="mb-8 text-ink-2">{viaMailto ? t.thanksMailto : t.thanksBody}</p>
             <Link
               href="/"
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+              className="key inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
             >
               {t.backHome}
             </Link>
@@ -272,7 +272,7 @@ export default function FeedbackPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 disabled:opacity-60 transition-opacity xs:w-auto"
+            className="key key-brand inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-medium disabled:opacity-60 xs:w-auto"
           >
             {isSubmitting ? t.sending : t.send}
           </button>

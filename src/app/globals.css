@@ -28,6 +28,10 @@
   --on-brand: #ffffff;
   --brand-wash: #ecf8f3;
   --brand-rule: rgba(4, 120, 87, 0.22);
+  /* Pulsanti: faccia e bordo del tasto */
+  --key-face: #ffffff;
+  --key-edge: #c5ceda;
+  --key-brand-edge: #034a37;
 }
 
 .dark {
@@ -45,6 +49,9 @@
   --on-brand: #04261a;
   --brand-wash: rgba(52, 211, 153, 0.1);
   --brand-rule: rgba(52, 211, 153, 0.28);
+  --key-face: #232e3d;
+  --key-edge: #3a485b;
+  --key-brand-edge: #0f7a55;
 }
 
 @theme inline {
@@ -228,6 +235,83 @@ textarea:focus-visible {
 a:focus,
 button:focus {
   outline: none;
+}
+
+/* ========================================
+   Pulsanti: tasti di una tastiera
+   Hanno uno spessore, scendono quando li premi e restano giù mentre lavorano.
+   Una funzione non ancora disponibile non ha spessore (.key-off).
+   ======================================== */
+.key {
+  --face: var(--key-face);
+  --edge: var(--key-edge);
+  --lift: 4px;
+  background: var(--face);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--edge), 0 var(--lift) 0 1px var(--edge);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 150ms ease-out;
+}
+.key-brand {
+  --face: var(--brand);
+  --edge: var(--key-brand-edge);
+  color: var(--on-brand);
+}
+.key-sm { --lift: 2px; }
+.key:hover { background: color-mix(in srgb, var(--face) 92%, var(--ink)); }
+.key-brand:hover { background: color-mix(in srgb, var(--face) 90%, #fff); }
+.key:active,
+.key:disabled {
+  transform: translateY(var(--lift));
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.key:focus-visible {
+  color: var(--ink);
+  text-decoration: none;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 1px var(--edge), 0 var(--lift) 0 1px var(--edge);
+}
+.key-brand:focus-visible { color: var(--on-brand); }
+.key-off,
+.key-off:hover,
+.key-off:disabled {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--rule-strong);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .key { transition: none; }
+}
+
+/* Card dei prezzi: stesso spessore dei tasti. Pro è l'unica piena, Team (lista d'attesa) è piatta. */
+.plan {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--key-edge), 0 6px 0 1px var(--key-edge);
+}
+.plan-off {
+  background: transparent;
+  outline: 1px dashed var(--rule-strong);
+  box-shadow: none;
+}
+.plan-featured {
+  /* Colori scuri del brand in entrambi i temi: testo 13:1, secondario 8:1 */
+  --ink: #f0fbf6;
+  --ink-2: #b9dccd;
+  --muted: #9cc7b6;
+  --rule-strong: rgba(240, 251, 246, 0.18);
+  --brand: #34d399;
+  --brand-ink: #6ee7b7;
+  --on-brand: #04261a;
+  --brand-wash: rgba(110, 231, 183, 0.14);
+  --key-brand-edge: #0f7a55;
+  background: #06382a;
+  box-shadow: 0 0 0 1px #021c15, 0 6px 0 1px #021c15;
+}
+.dark .plan-featured {
+  background: #0a3d2e;
+  box-shadow: 0 0 0 1px #17694f, 0 6px 0 1px #17694f;
 }
 
 /* Input chat della demo e della pagina chat: nessun box/ring in focus, resta invisibile. */

@@ -50,7 +50,7 @@ async function api(path: string, init?: RequestInit): Promise<{ ok: boolean; dat
 const FIELD =
   "mt-1.5 w-full rounded-xl border border-rule bg-raised px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-brand disabled:opacity-60";
 const PRIMARY =
-  "w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm disabled:opacity-50";
+  "key key-brand w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm disabled:opacity-50";
 
 /** Passa una risposta della chat a un agente di AgentCloud e ne riporta la risposta. */
 export default function AgentHandoffDialog({

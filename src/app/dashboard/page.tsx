@@ -300,7 +300,7 @@ export default function DashboardPage() {
           </div>
           <Link
             href="/chat"
-            className="inline-flex h-10 items-center justify-center self-start rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity sm:self-auto"
+            className="key key-brand inline-flex h-10 items-center justify-center self-start rounded-lg px-4 text-sm font-medium sm:self-auto"
           >
             {t.newAnalysis}
           </Link>
@@ -323,7 +323,7 @@ export default function DashboardPage() {
             <p className="mx-auto mb-6 max-w-md text-ink-2">{t.emptyBody}</p>
             <Link
               href="/chat"
-              className="inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+              className="key key-brand inline-flex h-11 items-center rounded-lg px-5 text-sm font-medium"
             >
               {t.emptyCta}
             </Link>

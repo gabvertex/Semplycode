@@ -1,6 +1,6 @@
 /*
  * Stili condivisi da /docs e /changelog.
- * Colori come variabili: chiaro di default, scuro quando <html> ha .dark.
+ * Colori come variabili: chiaro di default, scuro dentro .dark (la guida lo è sempre).
  */
 
 .root {
@@ -30,7 +30,7 @@
   line-height: 1.65;
 }
 
-:global(html.dark) .root {
+:global(.dark) .root {
   --error: #f97066;
   --error-wash: rgba(249, 112, 102, 0.12);
   --code-bg: #0b1119;
@@ -238,6 +238,12 @@
   border-radius: 0 8px 8px 0;
   font-size: 15px;
   color: var(--ink-2);
+}
+
+.extension {
+  display: grid;
+  gap: 24px;
+  margin: 8px 0 32px;
 }
 
 .code {
@@ -449,6 +455,7 @@
   background: var(--code-ok);
   border-radius: 6px;
   padding: 4px 10px;
+  box-shadow: 0 0 0 1px #0f7a55, 0 2px 0 1px #0f7a55;
 }
 
 /* ─── Figura: schedario del ripasso ───────────────────────── */

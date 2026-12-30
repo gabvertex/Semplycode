@@ -112,7 +112,7 @@ export default function AgentCloudSettings() {
           type="button"
           onClick={status?.connected ? disconnect : connect}
           disabled={busy || !status}
-          className="shrink-0 inline-flex h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors disabled:opacity-50 border border-rule-strong bg-surface text-ink hover:bg-raised"
+          className="key shrink-0 inline-flex h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium disabled:opacity-50"
         >
           {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {status?.connected ? t.unlink : t.link}

@@ -524,7 +524,7 @@ const FormattedAIResponse = ({
                 </button>
                 <button
                   type="button"
-                  className="text-[11px] px-2.5 py-1 rounded-md bg-brand text-on-brand hover:opacity-90 transition-colors"
+                  className="key key-brand key-sm text-[11px] px-2.5 py-1 rounded-md"
                   onClick={() => {
                     window.dispatchEvent(
                       new CustomEvent("semplycode:previewApply", {
@@ -2416,7 +2416,7 @@ export default function Chat() {
             <nav className="flex-1 py-5 px-4 min-h-0 overflow-y-auto overflow-x-hidden">
               {!showSidebarLabels ? (
                 <div className="flex flex-col items-center gap-3 py-2">
-                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} data-tour="history" className="w-10 h-10 rounded-xl bg-brand hover:opacity-90 text-on-brand flex items-center justify-center transition-colors">
+                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} data-tour="history" className="key key-brand key-sm w-10 h-10 rounded-xl flex items-center justify-center">
                     <Plus size={18} />
                   </button>
                   <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.searchChats} aria-label={t.searchChats} className="w-10 h-10 rounded-xl bg-raised border border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex items-center justify-center transition-colors">
@@ -2436,7 +2436,7 @@ export default function Chat() {
                       <button
                         type="button"
                         onClick={startNewChat}
-                        className="w-full flex items-center gap-3.5 p-3.5 rounded-xl bg-brand hover:opacity-90 text-on-brand transition-colors"
+                        className="key key-brand w-full flex items-center gap-3.5 p-3.5 rounded-xl"
                       >
                         <Plus size={20} className="shrink-0" />
                         <span className="text-[15px] font-semibold whitespace-nowrap">
@@ -2516,7 +2516,7 @@ export default function Chat() {
                             <div className="flex gap-1.5 pt-1">
                               <button
                                 type="submit"
-                                className="flex-1 py-1 bg-brand hover:opacity-90 text-on-brand text-[11px] font-semibold rounded-md transition-colors"
+                                className="key key-brand key-sm flex-1 py-1 text-[11px] font-semibold rounded-md"
                               >
                                 {t.create}
                               </button>
@@ -2890,7 +2890,7 @@ export default function Chat() {
                       </Link>
                       <Link
                         href="/register"
-                        className="block text-center text-xs font-semibold py-2 rounded-lg bg-brand text-on-brand"
+                        className="key key-brand key-sm block text-center text-xs font-semibold py-2 rounded-lg"
                       >
                         {t.registerFree}
                       </Link>
@@ -3339,7 +3339,7 @@ export default function Chat() {
                             onClick={() => sendChatMessage(chatInput)}
                             disabled={!chatInput.trim() || isLoading}
                             aria-label={t.sendMessage}
-                            className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
+                            className="key key-brand key-sm flex items-center justify-center w-9 h-9 shrink-0 rounded-full disabled:opacity-50"
                           >
                             {isLoading ? (
                               <Loader2 size={16} className="animate-spin" />
@@ -3656,7 +3656,7 @@ export default function Chat() {
                 setIsNearBottom(true);
                 scrollToBottom(true);
               }}
-              className="absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand text-on-brand text-xs font-semibold hover:opacity-90 transition-colors"
+              className="key key-brand key-sm absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
               aria-label="Vai in fondo"
             >
               <ChevronDown size={14} />
@@ -3747,7 +3747,7 @@ export default function Chat() {
                   onClick={() => sendChatMessage(chatInput)}
                   disabled={!chatInput.trim() || isLoading}
                   aria-label={t.sendMessage}
-                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
+                  className="key key-brand key-sm flex items-center justify-center w-9 h-9 shrink-0 rounded-full disabled:opacity-50"
                 >
                   {isLoading ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -3867,7 +3867,7 @@ export default function Chat() {
               {limitModal.code === "GUEST_LIMIT" ? (
                 <Link
                   href="/register"
-                  className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm"
+                  className="key key-brand flex-1 text-center py-2.5 rounded-xl font-semibold text-sm"
                   onClick={() => setLimitModal(null)}
                 >
                   {t.createFreeAccount}
@@ -3875,7 +3875,7 @@ export default function Chat() {
               ) : (
                 <Link
                   href="/pricing"
-                  className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm"
+                  className="key key-brand flex-1 text-center py-2.5 rounded-xl font-semibold text-sm"
                   onClick={() => setLimitModal(null)}
                 >
                   {t.upgrade}

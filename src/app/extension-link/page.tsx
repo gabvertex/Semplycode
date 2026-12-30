@@ -114,7 +114,7 @@ export default function ExtensionLinkPage() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+                    className="key key-brand flex h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium"
                   >
                     {copied ? <Check size={15} /> : <Copy size={15} />}
                     {copied ? t.copied : t.copy}
