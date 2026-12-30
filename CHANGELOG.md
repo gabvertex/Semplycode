@@ -43,6 +43,8 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- Il tour iniziale della chat mostra tutti e 6 i passi, anche su telefono, ed evidenzia ogni volta l’elemento di cui parla: prima ne saltava almeno la metà
+- A barra laterale chiusa le icone (nuova chat, cerca, progetti, chat recenti) sono di nuovo visibili
 - Estensione: niente più testi sovrapposti o tagliati nel pannello stretto, in chat, note, account, accesso e guida
 - L’AI risponde nella lingua dell’interfaccia: prima chi usava il sito in inglese poteva ricevere risposte in italiano
 - I numeri di riga restano nel testo delle risposte: prima sparivano

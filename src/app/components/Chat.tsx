@@ -12,7 +12,7 @@ import AgentHandoffDialog from "./AgentHandoffDialog";
 import { createClient } from "@/lib/supabase/client";
 import dynamic from "next/dynamic";
 import EditorWrapper from "./EditorWrapper";
-import Onboarding, { ONBOARDING_KEY } from "./Onboarding";
+import Onboarding, { ONBOARDING_KEY, type TourStepId } from "./Onboarding";
 import QuotaBadge from "./QuotaBadge";
 import CodeApplyModal from "./playground/CodeApplyModal";
 import ModePicker from "./ModePicker";
@@ -987,6 +987,7 @@ export default function Chat() {
       registerFree: "Registrati gratis",
       dashboard: "Dashboard",
       settings: "Impostazioni",
+      openMenu: "Apri menu",
       switchToLight: "Passa al tema chiaro",
       switchToDark: "Passa al tema scuro",
       changeTheme: "Cambia tema",
@@ -1104,6 +1105,7 @@ export default function Chat() {
       registerFree: "Sign up free",
       dashboard: "Dashboard",
       settings: "Settings",
+      openMenu: "Open menu",
       switchToLight: "Switch to light theme",
       switchToDark: "Switch to dark theme",
       changeTheme: "Change theme",
@@ -1313,6 +1315,14 @@ export default function Chat() {
       if (!shown) setShowOnboarding(true);
     } catch { /* storage non disponibile: non mostrare */ }
   }, []);
+
+  // Su mobile editor e chat sono due pannelli alternativi: il tour mostra quello
+  // che contiene l'elemento del passo, altrimenti non lo trova.
+  const showTourStep = (id: TourStepId) => {
+    if (window.matchMedia("(min-width: 768px)").matches) return;
+    setIsMobileSidebarOpen(false);
+    setActiveMobilePanel(id === "editor" || id === "history" ? "editor" : "insights");
+  };
 
   // Applica un suggerimento con merge intelligente: mai wipe del resto del file.
   // I frammenti AI vengono patchati sul blocco omonimo; solo i file completi
@@ -2413,10 +2423,10 @@ export default function Chat() {
               )}
             </div>
 
-            <nav className="flex-1 py-5 px-4 min-h-0 overflow-y-auto overflow-x-hidden">
+            <nav data-tour="history" className="flex-1 py-5 px-4 min-h-0 overflow-y-auto overflow-x-hidden">
               {!showSidebarLabels ? (
-                <div className="flex flex-col items-center gap-3 py-2">
-                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} data-tour="history" className="key key-brand key-sm w-10 h-10 rounded-xl flex items-center justify-center">
+                <div className="-mx-4 flex flex-col items-center gap-3 py-2" style={{ width: SIDEBAR_COLLAPSED }}>
+                  <button type="button" onClick={startNewChat} title={t.newChatA11y} aria-label={t.newChatA11y} className="key key-brand key-sm w-10 h-10 rounded-xl flex items-center justify-center">
                     <Plus size={18} />
                   </button>
                   <button type="button" onClick={() => setIsSidebarExpanded(true)} title={t.searchChats} aria-label={t.searchChats} className="w-10 h-10 rounded-xl bg-raised border border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex items-center justify-center transition-colors">
@@ -3008,6 +3018,8 @@ export default function Chat() {
           <div className="flex items-center justify-between px-4 h-12">
             <button
               onClick={() => setIsMobileSidebarOpen(true)}
+              aria-label={t.openMenu}
+              data-tour="history"
               className="p-2 hover:bg-raised rounded-lg text-ink-2"
             >
               <Menu size={20} />
@@ -3290,6 +3302,7 @@ export default function Chat() {
                               closeLabel={t.close}
                             />
                           </span>
+                          <span data-tour="upload" className="contents">
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
@@ -3328,6 +3341,7 @@ export default function Chat() {
                           >
                             <Github size={15} />
                           </button>
+                          </span>
                           {uploadedFiles.length > 0 && (
                             <span className="text-[11px] text-brand-ink font-mono ml-0.5">
                               {uploadedFiles.length}/{MAX_UPLOAD_FILES}
@@ -3686,7 +3700,7 @@ export default function Chat() {
                 className="chat-composer-input w-full bg-transparent px-4 pt-2 pb-1 text-sm text-ink placeholder:text-muted focus:outline-none resize-none max-h-[140px]"
                 disabled={isLoading}
               />
-              <div className="flex items-center gap-1 px-2.5 pb-2.5" data-tour="upload">
+              <div className="flex items-center gap-1 px-2.5 pb-2.5">
                 <span data-tour="modes" className="contents">
                   <ModePicker
                     value={analysisType}
@@ -3698,6 +3712,7 @@ export default function Chat() {
                     closeLabel={t.close}
                   />
                 </span>
+                <span data-tour="upload" className="contents">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -3736,6 +3751,7 @@ export default function Chat() {
                 >
                   <Github size={15} />
                 </button>
+                </span>
                 {uploadedFiles.length > 0 && (
                   <span className="text-[11px] text-brand-ink font-mono ml-0.5">
                     {uploadedFiles.length}/{MAX_UPLOAD_FILES}
@@ -3815,7 +3831,13 @@ export default function Chat() {
       </main>
 
       {showOnboarding && (
-        <Onboarding onClose={() => setShowOnboarding(false)} />
+        <Onboarding
+          onStep={showTourStep}
+          onClose={() => {
+            setShowOnboarding(false);
+            if (!isDesktop) setActiveMobilePanel("editor");
+          }}
+        />
       )}
 
       {applyModal && (

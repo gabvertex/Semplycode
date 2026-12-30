@@ -38,6 +38,14 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'Il tour iniziale della chat mostra tutti e 6 i passi, anche su telefono, ed evidenzia ogni volta l’elemento di cui parla: prima ne saltava almeno la metà',
+          en: 'The chat’s first-run tour shows all 6 steps, on phones too, and highlights what each one is about: before, it skipped at least half of them',
+        },
+        {
+          it: 'A barra laterale chiusa le icone (nuova chat, cerca, progetti, chat recenti) sono di nuovo visibili',
+          en: 'With the sidebar collapsed, its icons (new chat, search, projects, recent chats) are visible again',
+        },
+        {
           it: 'Estensione: niente più testi sovrapposti o tagliati nel pannello stretto, in chat, note, account, accesso e guida',
           en: 'Extension: no more overlapping or cut-off text in the narrow panel, across chat, notes, account, sign-in and tour',
         },
