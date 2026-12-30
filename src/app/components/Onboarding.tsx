@@ -295,7 +295,7 @@ export default function Onboarding({ onClose }: OnboardingProps) {
                 )}
                 <button
                   onClick={goNext}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+                  className="key key-brand key-sm inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-medium"
                 >
                   {step < total - 1 ? <>{t.next} <ArrowRight size={14} /></> : t.start}
                 </button>

@@ -166,6 +166,14 @@ export const RELEASES: Release[] = [
       ],
       changed: [
         {
+          it: 'Guida d’uso sempre con il tema scuro, con video e pulsanti dell’estensione',
+          en: 'User guide always in the dark theme, with the extension’s video and buttons',
+        },
+        {
+          it: 'Pulsanti e card dei prezzi ridisegnati come tasti: scendono quando li premi',
+          en: 'Buttons and pricing cards redesigned as keys: they go down when you press them',
+        },
+        {
           it: 'Estensione Chrome indicata come “Prossimamente” finché non è sul Chrome Web Store',
           en: 'Chrome extension marked as “Coming soon” until it’s on the Chrome Web Store',
         },

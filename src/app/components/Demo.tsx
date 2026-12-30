@@ -213,7 +213,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
                     </button>
                     <button
                       type="button"
-                      className="text-[11px] px-2.5 py-1 rounded-md bg-brand text-on-brand hover:opacity-90 transition-colors"
+                      className="key key-brand key-sm text-[11px] px-2.5 py-1 rounded-md"
                       onClick={() => {
                         window.dispatchEvent(
                           new CustomEvent("semplycode:previewApply", {
@@ -1594,7 +1594,7 @@ const DemoSection = () => {
                           <>
                             <Link
                               href="/register"
-                              className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm hover:opacity-90 transition-colors"
+                              className="key key-brand flex-1 text-center py-2.5 rounded-xl font-semibold text-sm"
                             >
                               {t.createAccount}
                             </Link>
@@ -1609,7 +1609,7 @@ const DemoSection = () => {
                           <>
                             <Link
                               href="/pricing"
-                              className="flex-1 text-center py-2.5 rounded-xl bg-brand text-on-brand font-semibold text-sm hover:opacity-90 transition-colors"
+                              className="key key-brand flex-1 text-center py-2.5 rounded-xl font-semibold text-sm"
                             >
                               {t.upgrade}
                             </Link>
@@ -1638,7 +1638,7 @@ const DemoSection = () => {
                 setIsNearBottom(true);
                 scrollDemoToBottom(true);
               }}
-              className="absolute z-20 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand text-on-brand text-xs font-semibold hover:opacity-90 transition-colors"
+              className="key key-brand key-sm absolute z-20 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
               style={{ bottom: inputH + 24 }}
               aria-label={uiLang === "en" ? "Scroll to bottom" : "Vai in fondo"}
             >
@@ -1763,7 +1763,7 @@ const DemoSection = () => {
                   onClick={() => sendChatMessage(chatInput)}
                   disabled={!chatInput.trim() || isLoading || !code.trim()}
                   aria-label={t.sendLabel}
-                  className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand hover:opacity-90 disabled:opacity-50 transition-colors"
+                  className="key key-brand key-sm flex items-center justify-center w-9 h-9 shrink-0 rounded-full disabled:opacity-50"
                 >
                   {isLoading ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -1838,7 +1838,7 @@ const DemoSection = () => {
       <div className="flex justify-center mt-6 sm:mt-8">
         <Link
           href="/chat"
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+          className="key inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
         >
           {t.tryChat}
         </Link>

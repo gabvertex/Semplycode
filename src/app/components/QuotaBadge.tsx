@@ -207,7 +207,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
           {stats.plan === "guest" ? (
             <Link
               href="/register"
-              className="mt-4 flex h-9 items-center justify-center rounded-md bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+              className="key key-brand key-sm mt-4 flex h-9 items-center justify-center rounded-md text-sm font-medium"
             >
               {t.signup}
             </Link>
@@ -217,7 +217,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
             tone !== "ok" && (
               <Link
                 href="/pricing"
-                className="mt-4 flex h-9 items-center justify-center rounded-md bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+                className="key key-brand key-sm mt-4 flex h-9 items-center justify-center rounded-md text-sm font-medium"
               >
                 {t.upgrade}
               </Link>

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-type DemoVideoName = "main" | "files" | "question" | "agent" | "quiz" | "extension";
+type DemoVideoName = "main" | "files" | "question" | "agent" | "quiz" | "extension" | "extension-dark";
 
 /**
  * Registrazione dell'app, muta e in loop: parte quando si vede, si ferma quando esce.

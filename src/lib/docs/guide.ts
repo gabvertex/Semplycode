@@ -17,7 +17,8 @@ export type DocBlock =
   | { type: 'list'; items: string[] }
   | { type: 'note'; text: string }
   | { type: 'table'; head: string[]; rows: string[][] }
-  | { type: 'figure'; name: 'report' | 'leitner' };
+  | { type: 'figure'; name: 'report' | 'leitner' }
+  | { type: 'extension'; caption: string };
 
 export type DocSection = {
   id: string;
@@ -261,8 +262,8 @@ const it: DocsCopy = {
           text: 'L’estensione apre Semplycode nel pannello laterale di Chrome, così puoi analizzare codice trovato su una pagina (documentazione, Stack Overflow, una pull request) senza copiarlo altrove.',
         },
         {
-          type: 'note',
-          text: 'Prossimamente: l’estensione non è ancora sul Chrome Web Store. Qui sotto trovi come funzionerà.',
+          type: 'extension',
+          caption: 'Il codice di una pagina di appunti, analizzato nel pannello laterale.',
         },
         { type: 'h3', text: 'Accesso' },
         {
@@ -648,8 +649,8 @@ const en: DocsCopy = {
           text: 'The extension opens Semplycode in Chrome’s side panel, so you can analyze code found on a page (documentation, Stack Overflow, a pull request) without copying it elsewhere.',
         },
         {
-          type: 'note',
-          text: 'Coming soon: the extension is not on the Chrome Web Store yet. Below is how it will work.',
+          type: 'extension',
+          caption: 'Code from a page of notes, analyzed in the side panel.',
         },
         { type: 'h3', text: 'Signing in' },
         {

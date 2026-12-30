@@ -556,7 +556,7 @@ export default function NotesPage() {
                   type="button"
                   onClick={() => createPath(s)}
                   disabled={creatingPath === s.categoryName}
-                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-60"
+                  className="key key-brand key-sm shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold rounded-lg px-3 py-1.5 disabled:opacity-60"
                 >
                   {creatingPath === s.categoryName ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -680,7 +680,7 @@ export default function NotesPage() {
                   </p>
                   <Link
                     href="/chat"
-                    className="mt-6 inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+                    className="key key-brand mt-6 inline-flex h-11 items-center rounded-lg px-5 text-sm font-medium"
                   >
                     {t.analyzeCode}
                   </Link>
@@ -942,7 +942,7 @@ function NoteDetailModal({
               type="button"
               onClick={onQuiz}
               disabled={quizLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-2 transition-colors disabled:opacity-60"
+              className="key key-brand key-sm inline-flex items-center gap-1.5 text-xs font-semibold rounded-lg px-3 py-2 disabled:opacity-60"
             >
               {quizLoading ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -1200,7 +1200,7 @@ function QuizModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-xs font-semibold text-on-brand bg-brand hover:opacity-90 rounded-lg px-3 py-1.5 transition-colors"
+                className="key key-brand key-sm text-xs font-semibold rounded-lg px-3 py-1.5"
               >
                 {t.continue}
               </button>

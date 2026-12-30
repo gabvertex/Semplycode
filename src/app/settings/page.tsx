@@ -33,7 +33,7 @@ const field =
   "w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand transition-colors sm:text-sm";
 const label = "mb-1.5 block text-sm font-medium text-ink";
 const secondary =
-  "inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors";
+  "key inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium";
 
 const PLAN_NAME: Record<string, string> = { free: "Free", starter: "Starter", pro: "Pro", enterprise: "Team" };
 
@@ -419,7 +419,7 @@ export default function SettingsPage() {
               onClick={handleSave}
               disabled={loading || !isDirty}
               title={!isDirty ? t.noChanges : t.saveChangesTitle}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 transition-opacity"
+              className="key key-brand inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
               {loading ? t.saving : t.save}

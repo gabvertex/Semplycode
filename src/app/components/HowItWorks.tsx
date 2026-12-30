@@ -104,7 +104,7 @@ const HowItWorks = () => {
         <div className="mt-12">
           <a
             href="#demo"
-            className="inline-flex h-11 items-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+            className="key inline-flex h-11 items-center rounded-lg px-5 text-sm font-medium"
           >
             {t.cta}
           </a>

@@ -90,7 +90,7 @@ export function AuthSubmit({ loading, children }: { loading: boolean; children: 
       type="submit"
       disabled={loading}
       aria-busy={loading}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 disabled:opacity-60 transition-opacity"
+      className="key key-brand flex h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium disabled:opacity-60"
     >
       {loading && <Loader2 size={16} className="animate-spin" />}
       {children}
@@ -118,7 +118,7 @@ export function AuthNotice({ tone, children }: { tone: "error" | "success"; chil
 }
 
 const oauthButton =
-  "flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-rule-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-raised transition-colors";
+  "key flex h-11 w-full items-center justify-center gap-3 rounded-lg px-4 text-sm font-medium";
 
 export function AuthProviders() {
   const t = useCopy();

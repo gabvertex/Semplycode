@@ -61,6 +61,9 @@ const PRICES: Record<"starter" | "pro", PlanPrice> = {
 };
 const FREE: PlanPrice = { monthly: 0, annual: 0, annualBilled: 0 };
 
+/** Crediti al mese rispetto a Pro (3.000): lunghezza della barra nella card. */
+const CREDIT_SHARE: Partial<Record<Plan["id"], number>> = { free: 1, starter: 50, pro: 100 };
+
 const T: Record<"it" | "en", SectionTranslation> = {
   it: {
     title: "Prezzi",
@@ -310,27 +313,30 @@ const Pricing = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {current.plans.map((plan) => {
             const isLoading = loading === plan.id;
             const isFree = plan.price?.monthly === 0;
             const price = plan.price;
+            const share = CREDIT_SHARE[plan.id];
+            // Nei piani con crediti la prima voce sta sopra la barra, non nell'elenco.
+            const features = share ? plan.features.slice(1) : plan.features;
             const shown = price ? (billingCycle === "annual" ? price.annual : price.monthly) : null;
 
             return (
               <div
                 key={plan.id}
-                className={`flex flex-col rounded-xl border bg-surface p-6 ${
-                  plan.recommended ? "border-brand shadow-[0_0_0_1px_var(--brand)]" : "border-rule"
+                className={`plan flex flex-col rounded-2xl p-6 ${
+                  plan.recommended ? "plan-featured" : plan.isWaitlist ? "plan-off" : ""
                 }`}
               >
                 <div className="mb-5 flex items-baseline justify-between gap-2">
                   <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
-                  {plan.recommended && <span className="text-xs font-medium text-brand-ink">{current.recommended}</span>}
+                  {plan.recommended && <span className="rounded-md bg-brand-wash px-2 py-0.5 text-xs font-medium text-brand-ink">{current.recommended}</span>}
                 </div>
-                <p className="-mt-4 mb-5 text-sm text-muted">{plan.tagline}</p>
+                <p className="-mt-4 mb-5 text-sm text-muted sm:min-h-10">{plan.tagline}</p>
 
-                <div className="mb-6 min-h-[64px]">
+                <div className="mb-6 min-h-[64px] sm:min-h-[84px]">
                   {shown === null ? (
                     <>
                       <p className="text-2xl font-semibold leading-none text-ink">{current.waitlistPrice}</p>
@@ -355,8 +361,17 @@ const Pricing = () => {
                   )}
                 </div>
 
-                <ul className="mb-6 grow space-y-2.5 border-t border-rule pt-5">
-                  {plan.features.map((feature) => (
+                {share && (
+                  <div className="mb-5">
+                    <p className="mb-2 text-sm font-medium leading-snug text-ink">{plan.features[0]}</p>
+                    <div className="h-2 overflow-hidden rounded-full bg-rule-strong" aria-hidden="true">
+                      <div className="h-full min-w-2 rounded-full bg-brand" style={{ width: `${share}%` }} />
+                    </div>
+                  </div>
+                )}
+
+                <ul className="mb-7 grow space-y-2.5">
+                  {features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug text-ink-2">
                       <Check size={16} strokeWidth={1.75} className="mt-px shrink-0 text-brand-ink" />
                       {feature}
@@ -368,10 +383,8 @@ const Pricing = () => {
                   type="button"
                   onClick={() => handleCheckout(plan)}
                   disabled={loading !== null}
-                  className={`inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-medium transition-[opacity,background-color] disabled:cursor-not-allowed disabled:opacity-40 ${
-                    plan.recommended
-                      ? "bg-brand text-on-brand hover:opacity-90"
-                      : "border border-rule-strong bg-surface text-ink hover:bg-raised"
+                  className={`key inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
+                    plan.recommended ? "key-brand" : ""
                   }`}
                 >
                   {isLoading ? (

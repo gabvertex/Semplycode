@@ -332,13 +332,13 @@ export default function GuidePage() {
         <div className="flex flex-col gap-3 xs:flex-row">
           <Link
             href="/chat"
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+            className="key key-brand inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
           >
             {guide.cta}
           </Link>
           <Link
             href={guide.step < 3 ? `/guide/${SLUGS[guide.step]}` : "/#come-funziona"}
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
+            className="key inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-medium"
           >
             {guide.step < 3 ? (en ? "Next step" : "Passo successivo") : en ? "See all steps" : "Vedi tutti i passi"}
           </Link>

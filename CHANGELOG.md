@@ -26,6 +26,8 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Guida d’uso sempre con il tema scuro, con video e pulsanti dell’estensione
+- Pulsanti e card dei prezzi ridisegnati come tasti: scendono quando li premi
 - Estensione Chrome indicata come “Prossimamente” finché non è sul Chrome Web Store
 - Home riordinata: prima il prodotto in azione, poi la prova, le funzioni, i prezzi e le domande
 - Home senza linee e fasce di colore tra una sezione e l’altra

@@ -122,7 +122,7 @@ const Navbar = () => {
   const navLinkClass =
     "px-3 py-2 rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-raised transition-colors";
   const primaryBtnClass =
-    "inline-flex items-center justify-center h-9 px-4 rounded-lg whitespace-nowrap text-sm font-medium bg-brand text-on-brand hover:opacity-90 active:scale-[0.98] transition-[opacity,transform]";
+    "key key-brand key-sm inline-flex items-center justify-center h-9 px-4 rounded-lg whitespace-nowrap text-sm font-medium";
   // Senza display: ogni uso decide se è visibile (es. "hidden sm:inline-flex").
   const quietBtnClass =
     "items-center gap-1.5 h-9 px-3 whitespace-nowrap rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-raised transition-colors";
@@ -274,18 +274,18 @@ const Navbar = () => {
                   </button>
                 </>
               ) : (
-                <div className="flex flex-col gap-2 pt-1">
+                <div className="flex flex-col gap-3 pt-1 pb-1">
                   <Link
                     href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex h-11 items-center justify-center rounded-lg border border-rule text-sm font-medium text-ink hover:bg-raised transition-colors"
+                    className="key flex h-11 items-center justify-center rounded-lg text-sm font-medium"
                   >
                     {t.login}
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex h-11 items-center justify-center rounded-lg bg-brand text-sm font-medium text-on-brand hover:opacity-90 transition-opacity"
+                    className="key key-brand flex h-11 items-center justify-center rounded-lg text-sm font-medium"
                   >
                     {t.getStarted}
                   </Link>

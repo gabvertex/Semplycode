@@ -8,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // .dark già nell'HTML: la guida è sempre scura, senza lampo bianco al caricamento.
+  return <div className="dark bg-page text-ink">{children}</div>;
 }
